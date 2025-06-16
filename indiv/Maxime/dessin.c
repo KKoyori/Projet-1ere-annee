@@ -61,12 +61,13 @@ void draw_decor(SDL_Renderer *renderer, int w, int h) {
     SDL_RenderFillRect(renderer, &rectangle);
   }
 
-  SDL_SetRenderDrawColor(renderer, 255, 165, 0, 255);
+  /*SDL_SetRenderDrawColor(renderer, 255, 165, 0, 255);
   rectangle.x = w / 2 - 75;
   rectangle.y = h - 25;
   rectangle.w = 100;
   rectangle.h = 25;
-  SDL_RenderFillRect(renderer, &rectangle);
+  SDL_RenderFillRect(renderer, &rectangle);*/
+  // A FAIRE SI ON VEUT FAIRE UN PION JOUEUR
 
   // SDL_RenderDrawLine(renderer, 0, 0, // x,y du point de la première extrémité
   //                   400, 400);      // x,y seconde extrémité
