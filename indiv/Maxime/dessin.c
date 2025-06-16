@@ -3,6 +3,12 @@
 #include <stdio.h>
 #include <string.h>
 
+typedef struct {
+  int x, y;
+  int dx, dy;
+  int radius;
+} Ball;
+
 /*********************************************************************************************************************/
 /*                              Programme d'exemple de création de rendu +
  * dessin                                    */
@@ -40,7 +46,7 @@ void end_sdl(char ok,                  // fin normale : ok = 0 ; anormale ok = 1
   }
 }
 
-void draw(SDL_Renderer *renderer, int w, int h) {
+void draw_decor(SDL_Renderer *renderer, int w, int h) {
   SDL_Rect rectangle;
 
   SDL_SetRenderDrawColor(renderer, 139, 69,
@@ -79,6 +85,19 @@ void draw(SDL_Renderer *renderer, int w, int h) {
   }*/
 }
 
+void draw_balle(SDL_Renderer *renderer, Ball *ball) {
+  SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
+  for (int w = 0; w < ball->radius * 2; w++) {
+    for (int h = 0; h < ball->radius * 2; h++) {
+      int dx = ball->radius - w;
+      int dy = ball->radius - h;
+      if ((dx * dx + dy * dy) <= (ball->radius * ball->radius)) {
+        SDL_RenderDrawPoint(renderer, ball->x + dx, ball->y + dy);
+      }
+    }
+  }
+}
+
 int main(int argc, char **argv) {
   (void)argc;
   (void)argv;
@@ -110,14 +129,19 @@ int main(int argc, char **argv) {
   if (renderer == NULL)
     end_sdl(0, "ERROR RENDERER CREATION", window, renderer);
 
+  int screen_w = screen.w * 0.66;
+  int screen_h = screen.h * 0.66;
+
+  Ball ball = {screen_w / 2, screen_h / 2, 5, -5, 10};
+
   /*********************************************************************************************************************/
   /*                                     On dessine dans le renderer */
   /*********************************************************************************************************************/
   /*             Cette partie pourrait avantageusement être remplacée par la
    * boucle évènementielle                     */
-  draw(renderer, screen.w * 0.66,
-       screen.h * 0.66);       // appel de la fonction qui crée l'image
-  SDL_RenderPresent(renderer); // affichage
+  /*draw_decor(renderer, screen_w,
+             screen_h);        // appel de la fonction qui crée l'image
+  SDL_RenderPresent(renderer); // affichage*/
 
   SDL_bool running = SDL_TRUE;
 
@@ -148,6 +172,15 @@ int main(int argc, char **argv) {
         break;
       }
     }
+
+    SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
+    SDL_RenderClear(renderer);
+
+    draw_decor(renderer, screen_w, screen_h);
+    draw_balle(renderer, &ball);
+
+    SDL_RenderPresent(renderer);
+    SDL_Delay(16);
   }
 
   /* on referme proprement la SDL */
