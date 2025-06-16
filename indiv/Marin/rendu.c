@@ -240,7 +240,7 @@ int main(int argc, char **argv) {
       directionX = 1;  // rebond vers la droite
       xBalle = radius; // on place la balle pile au bord gauche
       compteurRebonds++;
-      radius += 2;
+      radius += 1;
       if (radius > 100)
         radius = 100;
     }
@@ -249,7 +249,7 @@ int main(int argc, char **argv) {
       directionX = -1;                  // rebond vers la gauche
       xBalle = largeurFenetre - radius; // place pile au bord droit
       compteurRebonds++;
-      radius += 2;
+      radius += 1;
       if (radius > 100)
         radius = 100;
     }
@@ -258,7 +258,7 @@ int main(int argc, char **argv) {
       directionY = 1;  // rebond vers le bas
       yBalle = radius; // bord haut
       compteurRebonds++;
-      radius += 2;
+      radius += 1;
       if (radius > 100)
         radius = 100;
     }
@@ -267,7 +267,7 @@ int main(int argc, char **argv) {
       directionY = -1;                  // rebond vers le haut
       yBalle = hauteurFenetre - radius; // bord bas
       compteurRebonds++;
-      radius += 10;
+      radius += 1;
       if (radius > 100)
         radius = 100;
     }
