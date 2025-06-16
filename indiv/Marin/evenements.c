@@ -1,10 +1,6 @@
 #include <SDL2/SDL.h>
 #include <stdio.h>
 
-/************************************/
-/*  exemple de création de fenêtres */
-/************************************/
-
 int main(int argc, char **argv) {
   (void)argc;
   (void)argv;
@@ -70,7 +66,6 @@ int main(int argc, char **argv) {
         switch (event.key.keysym.sym) { // la touche appuyée est ...
 
         case SDLK_ESCAPE: // echap
-
           program_on = SDL_FALSE;
           event_utile = SDL_TRUE;
           break;

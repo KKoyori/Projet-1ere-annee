@@ -3,10 +3,6 @@
 #include <stdio.h>
 #include <string.h>
 
-/*********************************************************************************************************************/
-/*                              Programme d'exemple de création de rendu +
- * dessin                                    */
-/*********************************************************************************************************************/
 void end_sdl(char ok,                  // fin normale : ok = 0 ; anormale ok = 1
              char const *msg,          // message à afficher
              SDL_Window *window,       // fenêtre à fermer
@@ -40,35 +36,21 @@ void end_sdl(char ok,                  // fin normale : ok = 0 ; anormale ok = 1
   }
 }
 
-void draw(
-    SDL_Renderer *renderer) { // Je pense que vous allez faire moins laid :)
-  SDL_Rect rectangle;
+SDL_bool program_on = SDL_TRUE, event_utile = SDL_FALSE;
+SDL_Event event;
 
-  SDL_SetRenderDrawColor(renderer, 50, 0,
-                         0,    // mode Red, Green, Blue (tous dans 0..255)
-                         255); // 0 = transparent ; 255 = opaque
-  rectangle.x = 0;             // x haut gauche du rectangle
-  rectangle.y = 0;             // y haut gauche du rectangle
-  rectangle.w = 400;           // sa largeur (w = width)
-  rectangle.h = 400;           // sa hauteur (h = height)
-
-  SDL_RenderFillRect(renderer, &rectangle);
-
-  SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
-  SDL_RenderDrawLine(renderer, 0, 0, // x,y du point de la première extrémité
-                     400, 400);      // x,y seconde extrémité
-
-  /* tracer un cercle n'est en fait pas trivial, voilà le résultat sans algo
-   * intelligent ... */
-  for (float angle = 0; angle < 2 * M_PI; angle += M_PI / 4000) {
-    SDL_SetRenderDrawColor(renderer,
-                           (cos(angle * 2) + 1) * 255 / 2, // quantité de Rouge
-                           (cos(angle * 5) + 1) * 255 / 2, //          de vert
-                           (cos(angle) + 1) * 255 / 2,     //          de bleu
-                           255);                           // opacité = opaque
-    SDL_RenderDrawPoint(renderer,
-                        200 + 100 * cos(angle),  // coordonnée en x
-                        200 + 150 * sin(angle)); //            en y
+void drawBall(SDL_Renderer *renderer, int x, int y, int radius, int r, int g,
+              int b, int h) {
+  // Dessine un cercle plein
+  SDL_SetRenderDrawColor(renderer, r, g, b, h); // Couleur rouge
+  for (int w = 0; w < radius * 2; w++) {
+    for (int h = 0; h < radius * 2; h++) {
+      int dx = radius - w; // Distance horizontale du centre
+      int dy = radius - h; // Distance verticale du centre
+      if ((dx * dx + dy * dy) <= (radius * radius)) {
+        SDL_RenderDrawPoint(renderer, x + dx, y + dy);
+      }
+    }
   }
 }
 
@@ -78,41 +60,66 @@ int main(int argc, char **argv) {
 
   SDL_Window *window = NULL;
   SDL_Renderer *renderer = NULL;
-
   SDL_DisplayMode screen;
 
-  /*********************************************************************************************************************/
-  /*                         Initialisation de la SDL  + gestion de l'échec
-   * possible                                   */
   if (SDL_Init(SDL_INIT_VIDEO) != 0)
     end_sdl(0, "ERROR SDL INIT", window, renderer);
 
   SDL_GetCurrentDisplayMode(0, &screen);
-  printf("Résolution écran\n\tw : %d\n\th : %d\n", screen.w, screen.h);
 
-  /* Création de la fenêtre */
   window = SDL_CreateWindow("Premier dessin", SDL_WINDOWPOS_CENTERED,
                             SDL_WINDOWPOS_CENTERED, screen.w * 0.66,
-                            screen.h * 0.66, SDL_WINDOW_OPENGL);
+                            screen.h * 0.66, SDL_WINDOW_SHOWN);
   if (window == NULL)
     end_sdl(0, "ERROR WINDOW CREATION", window, renderer);
 
-  /* Création du renderer */
   renderer = SDL_CreateRenderer(
       window, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
   if (renderer == NULL)
     end_sdl(0, "ERROR RENDERER CREATION", window, renderer);
 
-  /*********************************************************************************************************************/
-  /*                                     On dessine dans le renderer */
-  /*********************************************************************************************************************/
-  /*             Cette partie pourrait avantageusement être remplacée par la
-   * boucle évènementielle                     */
-  draw(renderer);              // appel de la fonction qui crée l'image
-  SDL_RenderPresent(renderer); // affichage
-  SDL_Delay(5000);             // Pause exprimée en ms
+  SDL_bool program_on = SDL_TRUE;
+  SDL_Event event;
 
-  /* on referme proprement la SDL */
+  while (program_on) {
+    // Gérer les événements
+    while (SDL_PollEvent(&event)) {
+      switch (event.type) {
+      case SDL_QUIT:
+        program_on = SDL_FALSE;
+        break;
+
+      case SDL_KEYDOWN:
+        switch (event.key.keysym.sym) {
+        case SDLK_ESCAPE:
+          program_on = SDL_FALSE;
+          break;
+        case SDLK_EQUALS:
+          SDL_SetWindowSize(window, screen.w * 0.75, screen.h * 0.75);
+          break;
+        case SDLK_MINUS:
+          SDL_SetWindowSize(window, screen.w * 0.5, screen.h * 0.5);
+          break;
+        default:
+          break;
+        }
+        break;
+      default:
+        break;
+      }
+    }
+
+    // Mise à jour graphique
+    SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255); // noir
+    SDL_RenderClear(renderer);
+
+    drawBall(renderer, 200, 200, 100, 255, 255, 0, 255); // jaune
+
+    SDL_RenderPresent(renderer);
+
+    SDL_Delay(16); // limite à ~60 FPS
+  }
+
   end_sdl(1, "Normal ending", window, renderer);
   return EXIT_SUCCESS;
 }
