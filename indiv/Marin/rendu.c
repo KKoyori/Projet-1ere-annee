@@ -250,8 +250,8 @@ int main(int argc, char **argv) {
       xBalle = largeurFenetre - radius; // place pile au bord droit
       compteurRebonds++;
       radius += 1;
-      if (radius > 100)
-        radius = 100;
+      if (radius > 50)
+        radius = 50;
     }
 
     if (yBalle - radius < 0) {
@@ -259,8 +259,8 @@ int main(int argc, char **argv) {
       yBalle = radius; // bord haut
       compteurRebonds++;
       radius += 1;
-      if (radius > 100)
-        radius = 100;
+      if (radius > 50)
+        radius = 50;
     }
 
     if (yBalle + radius > hauteurFenetre) {
@@ -268,8 +268,8 @@ int main(int argc, char **argv) {
       yBalle = hauteurFenetre - radius; // bord bas
       compteurRebonds++;
       radius += 1;
-      if (radius > 100)
-        radius = 100;
+      if (radius > 50)
+        radius = 50;
     }
 
     // Mise à jour graphique
