@@ -52,8 +52,6 @@ void end_sdl(char ok,                  // fin normale : ok = 0 ; anormale ok = 1
 }
 
 void draw_bricks(SDL_Renderer *renderer, Brick *bricks, int brick_count) {
-  SDL_Rect rectangle;
-
   SDL_SetRenderDrawColor(renderer, 139, 69,
                          19,   // mode Red, Green, Blue (tous dans 0..255)
                          255); // 0 = transparent ; 255 = opaque
@@ -63,15 +61,18 @@ void draw_bricks(SDL_Renderer *renderer, Brick *bricks, int brick_count) {
       SDL_RenderFillRect(renderer, &bricks[i].rect);
     }
   }
+}
 
-  /*SDL_SetRenderDrawColor(renderer, 255, 165, 0, 255);
+/*void draw_player(SDL_Renderer *renderer, int w, int h) {
+// à faire si on veut un joueur
+  SDL_Rect rectangle;
+  SDL_SetRenderDrawColor(renderer, 255, 165, 0, 255);
   rectangle.x = w / 2 - 75;
   rectangle.y = h - 25;
   rectangle.w = 100;
   rectangle.h = 25;
-  SDL_RenderFillRect(renderer, &rectangle);*/
-  // A FAIRE SI ON VEUT FAIRE UN PION JOUEUR
-}
+  SDL_RenderFillRect(renderer, &rectangle);
+}*/
 
 void draw_balle(SDL_Renderer *renderer, Ball *ball) {
   SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
@@ -102,6 +103,27 @@ void move_ball(Ball *ball, int screen_w, int screen_h) {
     // ball->dx = -ball->dx;
     ball->dy = -ball->dy;
   }
+}
+
+int check_collision(Ball *ball, Brick *brick) {
+  if (!brick->active) {
+    return 0;
+  }
+  int ball_left = ball->x - ball->radius;
+  int ball_right = ball->x + ball->radius;
+  int ball_top = ball->y - ball->radius;
+  int ball_bottom = ball->y + ball->radius;
+
+  int brick_left = brick->rect.x;
+  int brick_right = brick->rect.x + brick->rect.w;
+  int brick_top = brick->rect.y;
+  int brick_bottom = brick->rect.y + brick->rect.h;
+
+  if (ball_right >= brick_left && ball_left <= brick_right &&
+      ball_bottom >= brick_top && ball_top <= brick_bottom) {
+    return 1;
+  }
+  return 0;
 }
 
 int main(int argc, char **argv) {
