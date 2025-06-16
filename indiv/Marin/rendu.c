@@ -3,7 +3,44 @@
 #include <stdio.h>
 #include <string.h>
 
-#define LONGUEUR_TRAINEE 100
+#define LONGUEUR_TRAINEE 200
+
+void HSVtoRGB(float h, float s, float v, int *r, int *g, int *b) {
+  float c = v * s;
+  float x = c * (1 - fabs(fmod(h / 60.0, 2) - 1));
+  float m = v - c;
+  float r1, g1, b1;
+
+  if (h < 60) {
+    r1 = c;
+    g1 = x;
+    b1 = 0;
+  } else if (h < 120) {
+    r1 = x;
+    g1 = c;
+    b1 = 0;
+  } else if (h < 180) {
+    r1 = 0;
+    g1 = c;
+    b1 = x;
+  } else if (h < 240) {
+    r1 = 0;
+    g1 = x;
+    b1 = c;
+  } else if (h < 300) {
+    r1 = x;
+    g1 = 0;
+    b1 = c;
+  } else {
+    r1 = c;
+    g1 = 0;
+    b1 = x;
+  }
+
+  *r = (int)((r1 + m) * 255);
+  *g = (int)((g1 + m) * 255);
+  *b = (int)((b1 + m) * 255);
+}
 
 void end_sdl(char ok,                  // fin normale : ok = 0 ; anormale ok = 1
              char const *msg,          // message à afficher
@@ -217,8 +254,16 @@ int main(int argc, char **argv) {
 
     for (int i = 0; i < LONGUEUR_TRAINEE; i++) {
       int index = (traineeIndice + i) % LONGUEUR_TRAINEE;
+
+      int r, g, b;
+      float hue = (360.0f * i) / LONGUEUR_TRAINEE; // teinte de 0 à 360
+      HSVtoRGB(hue, 1.0f, 1.0f, &r, &g, &b);
+
+      int alpha =
+          50 + (205 * i) / LONGUEUR_TRAINEE; // plus transparent vers la fin
+
       drawBall(renderer, traineeX[index], traineeY[index], radius, r, g, b,
-               -100);
+               alpha);
     }
 
     drawBall(renderer, xBalle, yBalle, radius, r, g, b, h);
