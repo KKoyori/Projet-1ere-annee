@@ -5,41 +5,44 @@
 
 #define LONGUEUR_TRAINEE 20
 
-void HSVtoRGB(float h, float s, float v, int *r, int *g, int *b) {
-  float c = v * s;
-  float x = c * (1 - fabs(fmod(h / 60.0, 2) - 1));
-  float m = v - c;
-  float r1, g1, b1;
-
-  if (h < 60) {
-    r1 = c;
-    g1 = x;
-    b1 = 0;
-  } else if (h < 120) {
-    r1 = x;
-    g1 = c;
-    b1 = 0;
-  } else if (h < 180) {
-    r1 = 0;
-    g1 = c;
-    b1 = x;
-  } else if (h < 240) {
-    r1 = 0;
-    g1 = x;
-    b1 = c;
-  } else if (h < 300) {
-    r1 = x;
-    g1 = 0;
-    b1 = c;
-  } else {
-    r1 = c;
-    g1 = 0;
-    b1 = x;
+void getCouleurArcEnCiel(int i, int *r, int *g, int *b) {
+  switch (i % 7) {
+  case 0:
+    *r = 255;
+    *g = 0;
+    *b = 0;
+    break; // Rouge
+  case 1:
+    *r = 255;
+    *g = 127;
+    *b = 0;
+    break; // Orange
+  case 2:
+    *r = 255;
+    *g = 255;
+    *b = 0;
+    break; // Jaune
+  case 3:
+    *r = 0;
+    *g = 255;
+    *b = 0;
+    break; // Vert
+  case 4:
+    *r = 0;
+    *g = 0;
+    *b = 255;
+    break; // Bleu
+  case 5:
+    *r = 75;
+    *g = 0;
+    *b = 130;
+    break; // Indigo
+  case 6:
+    *r = 148;
+    *g = 0;
+    *b = 211;
+    break; // Violet
   }
-
-  *r = (int)((r1 + m) * 255);
-  *g = (int)((g1 + m) * 255);
-  *b = (int)((b1 + m) * 255);
 }
 
 void end_sdl(char ok,                  // fin normale : ok = 0 ; anormale ok = 1
@@ -222,6 +225,9 @@ int main(int argc, char **argv) {
 
     if (debug) {
       printf("Position de la balle : %d, %d\n", xBalle, yBalle);
+      printf("Vitesse de la balle : %d, %d\n", vitesseX, vitesseY);
+      printf("Direction de la balle : %d, %d\n", directionX, directionY);
+      printf("Compteur de rebonds : %d\n", compteurRebonds);
     }
 
     // On récupère la taille de la fenêtre
@@ -280,8 +286,7 @@ int main(int argc, char **argv) {
       int index = (traineeIndice + i) % LONGUEUR_TRAINEE;
 
       int r, g, b;
-      float hue = (360.0f * i) / LONGUEUR_TRAINEE; // teinte de 0 à 360
-      HSVtoRGB(hue, 1.0f, 1.0f, &r, &g, &b);
+      getCouleurArcEnCiel(i, &r, &g, &b); // Remplace HSV par couleur fixe
 
       int alpha = 255 - (255 * i) / LONGUEUR_TRAINEE;
       if (alpha < 50)
