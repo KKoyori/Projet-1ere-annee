@@ -67,9 +67,9 @@ int main(int argc, char **argv) {
 
   SDL_GetCurrentDisplayMode(0, &screen);
 
-  window = SDL_CreateWindow("Premier dessin", SDL_WINDOWPOS_CENTERED,
+  window = SDL_CreateWindow("Balle qui rebondit", SDL_WINDOWPOS_CENTERED,
                             SDL_WINDOWPOS_CENTERED, screen.w * 0.66,
-                            screen.h * 0.66, SDL_WINDOW_SHOWN);
+                            screen.w * 0.33, SDL_WINDOW_RESIZABLE);
   if (window == NULL)
     end_sdl(0, "ERROR WINDOW CREATION", window, renderer);
 
@@ -83,6 +83,17 @@ int main(int argc, char **argv) {
 
   SDL_bool touche_d_deja_traitee = SDL_FALSE;
   SDL_bool debug = SDL_FALSE;
+
+  int radius = 15;
+  int r = 255, g = 255, b = 255, h = 255;
+
+  int largeurFenetre, hauteurFenetre;
+  SDL_GetWindowSize(window, &largeurFenetre, &hauteurFenetre);
+  int xBalle = largeurFenetre / 2;
+  int yBalle = hauteurFenetre / 2;
+  int vitesseX = 10, vitesseY = 10; // Vitesse de la balle
+  int directionX = 1;               // 1 = droite, -1 = gauche
+  int directionY = 1;               // 1 = bas, -1 = haut
 
   while (program_on) {
     // Gérer les événements
@@ -99,30 +110,37 @@ int main(int argc, char **argv) {
           break;
 
         case SDLK_o:
-          SDL_SetWindowSize(window, screen.w * 0.75, screen.h * 0.75);
+          SDL_GetWindowSize(window, &largeurFenetre, &hauteurFenetre);
+          SDL_SetWindowSize(window, largeurFenetre + 15, hauteurFenetre + 15);
           break;
 
         case SDLK_i:
-          SDL_SetWindowSize(window, screen.w * 0.5, screen.h * 0.5);
+          SDL_GetWindowSize(window, &largeurFenetre, &hauteurFenetre);
+          SDL_SetWindowSize(window, largeurFenetre - 15, hauteurFenetre - 15);
+          break;
+
+        case SDLK_UP:
+          vitesseX += 2; // Augmenter la vitesse horizontale
+          vitesseY += 2; // Augmenter la vitesse verticale
+          break;
+
+        case SDLK_DOWN:
+          if (vitesseX > 2)
+            vitesseX -= 2;
+          if (vitesseY > 2)
+            vitesseY -= 2;
           break;
 
         case SDLK_d:
           if (!touche_d_deja_traitee) {
             touche_d_deja_traitee = SDL_TRUE;
             if (debug) {
-              SDL_Log("Debug mode désactivé");
+              printf("-- Debug mode désactivé --\n");
               debug = SDL_FALSE;
             } else {
-              SDL_Log("Debug mode activé");
+              printf("-- Debug mode activé --\n");
               debug = SDL_TRUE;
             }
-          }
-          event_utile = SDL_TRUE;
-          break;
-
-        case SDL_KEYUP: // Le type de event est : une touche relâchée
-          if (event.key.keysym.sym == SDLK_d) {
-            touche_d_deja_traitee = SDL_FALSE;
           }
           event_utile = SDL_TRUE;
           break;
@@ -131,20 +149,38 @@ int main(int argc, char **argv) {
           break;
         }
         break;
+
+      case SDL_KEYUP: // Le type de event est : une touche relâchée
+        if (event.key.keysym.sym == SDLK_d) {
+          touche_d_deja_traitee = SDL_FALSE;
+        }
+        event_utile = SDL_TRUE;
+        break;
+        break;
       default:
         break;
       }
     }
-    int largeurFenetre, hauteurFenetre;
-    SDL_GetWindowSize(window, &largeurFenetre, &hauteurFenetre);
-    int xBalle = largeurFenetre / 2;
-    int yBalle = hauteurFenetre / 2;
+
     if (debug) {
       printf("Position de la balle : %d, %d\n", xBalle, yBalle);
     }
 
-    int radius = 50;
-    int r = 255, g = 255, b = 0, h = 255; // Couleur rouge
+    // On récupère la taille de la fenêtre
+    SDL_GetWindowSize(window, &largeurFenetre, &hauteurFenetre);
+
+    // Mise à jour de la position de la balle
+    xBalle += directionX * vitesseX;
+    yBalle += directionY * vitesseY;
+
+    // Vérification des collisions avec les bords de la fenêtre
+    if (xBalle - radius < 0 || xBalle + radius > largeurFenetre) {
+      directionX = -directionX;
+    }
+
+    if (yBalle - radius < 0 || yBalle + radius > hauteurFenetre) {
+      directionY = -directionY;
+    }
 
     // Mise à jour graphique
     SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255); // noir
