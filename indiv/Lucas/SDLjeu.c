@@ -9,8 +9,7 @@
 
 #define NBR_ENNEMI 2
 
-typedef struct ennemi
-{ // modélisation d'un ennemi
+typedef struct ennemi{ // modélisation d'un ennemi
     int x, y;
     int dir_x;
     int dir_y;
@@ -18,7 +17,7 @@ typedef struct ennemi
 
 ennemi enemies[NBR_ENNEMI];
 
-// Grille simple : 1 = mur, 2 = point, 0 = vide
+// grille : 1 = mur, 2 = point, 0 = vide
 int grille[HAUTEUR_GRILLE][LARGEUR_GRILLE] = {
     {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1},
     {1, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 1},
@@ -30,22 +29,20 @@ int grille[HAUTEUR_GRILLE][LARGEUR_GRILLE] = {
     {1, 2, 1, 0, 1, 0, 0, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1, 0, 2, 1},
     {1, 2, 2, 0, 1, 0, 1, 0, 2, 2, 2, 0, 1, 0, 1, 0, 2, 2, 2, 1},
     {1, 1, 1, 0, 1, 0, 1, 0, 1, 1, 1, 0, 1, 0, 1, 0, 1, 1, 1, 1},
-    {1, 2, 2, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 2, 2, 2, 1},
-    {1, 2, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1},
-    {1, 2, 2, 2, 2, 2, 2, 2, 2, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1},
+    {1, 2, 2, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 2, 2, 2, 1},
+    {1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1},
+    {1, 2, 2, 2, 2, 2, 2, 2, 2, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1},
     {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1},
     {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1},
 };
 
-int pacman_x = 1; // Position initiale (en cases)
+int pacman_x = 1; // spawn pacman
 int pacman_y = 1;
 int score = 0;
 
-ennemi creer_ennemi()
-{
+ennemi creer_ennemi(){
     ennemi e;
     int x, y;
-
     do
     {
         x = rand() % LARGEUR_GRILLE;
@@ -56,4 +53,107 @@ ennemi creer_ennemi()
     e.dir_y = 0;
 
     return e;
+}
+
+void dessine_grille_sdl(SDL_Renderer *renderer){
+    SDL_Rect r;
+    r.w = TAILLE_CASE;
+    r.h = TAILLE_CASE;
+
+    for (int y = 0; y < HAUTEUR_GRILLE; y++)
+    {
+        for (int x = 0; x < LARGEUR_GRILLE; x++)
+        {
+            int cell = grille[y][x];
+            r.x = x * TAILLE_CASE;
+            r.y = y * TAILLE_CASE;
+
+            if (cell == 1)
+            {
+                //on met le fond en bleu
+                SDL_SetRenderDrawColor(renderer, 0, 0, 255, 255);
+                SDL_RenderFillRect(renderer, &r);
+            }
+            else
+            {
+                //pour le reste (les cases)
+                SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
+                SDL_RenderFillRect(renderer, &r);
+
+                if (cell == 2)
+                {
+                    // point à manger en blanc 
+                    SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
+                    SDL_Rect point = {r.x + TAILLE_CASE / 3, r.y + TAILLE_CASE / 3, TAILLE_CASE / 3, TAILLE_CASE / 3};
+                    SDL_RenderFillRect(renderer, &point);
+                }
+            }
+        }
+    }
+}
+
+void dessine_pacman(SDL_Renderer *renderer) {
+    SDL_Rect r = {pacman_x * TAILLE_CASE, pacman_y * TAILLE_CASE, TAILLE_CASE, TAILLE_CASE};
+    SDL_SetRenderDrawColor(renderer, 255, 20, 147, 255); // rose
+    SDL_RenderFillRect(renderer, &r);
+}
+
+int main(int argc, char** argv) {
+    (void)argc;
+    (void)argv;
+    SDL_Init(SDL_INIT_VIDEO);
+    SDL_Window *window = SDL_CreateWindow("Pac-Woman", SDL_WINDOWPOS_CENTERED,
+    SDL_WINDOWPOS_CENTERED, LARGEUR_GRILLE*TAILLE_CASE, HAUTEUR_GRILLE*TAILLE_CASE, 0);
+    SDL_Renderer *renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED);
+
+    int running = 1;
+    SDL_Event event;
+
+    while (running) {
+        while (SDL_PollEvent(&event)) {
+            if (event.type == SDL_QUIT) running = 0;
+            else if (event.type == SDL_KEYDOWN) {
+                int new_x = pacman_x;
+                int new_y = pacman_y;
+
+                if (event.key.keysym.sym == SDLK_UP) new_y--;
+                else if (event.key.keysym.sym == SDLK_DOWN) new_y++;
+                else if (event.key.keysym.sym == SDLK_LEFT) new_x--;
+                else if (event.key.keysym.sym == SDLK_RIGHT) new_x++;
+
+                // verif si case libre/point
+                if (new_x >= 0 && new_x < LARGEUR_GRILLE && new_y >= 0 && new_y < HAUTEUR_GRILLE) {
+                    if (grille[new_y][new_x] != 1) {
+                        pacman_x = new_x;
+                        pacman_y = new_y;
+
+                        // "manger" le point (on remplace par une case vide)
+                        if (grille[new_y][new_x] == 2) {
+                            grille[new_y][new_x] = 0;
+                            score++;
+                            printf("Score: %d\n", score);
+                        }
+                    }
+                }
+                SDL_Delay(150); //sinon trop facile pacman va trop vite
+            }
+        }
+
+        // dessin
+        SDL_SetRenderDrawColor(renderer, 0,0,0,255);
+        SDL_RenderClear(renderer);
+
+        dessine_grille_sdl(renderer);
+        dessine_pacman(renderer);
+
+        SDL_RenderPresent(renderer);
+
+        SDL_Delay(50);
+    }
+
+    SDL_DestroyRenderer(renderer);
+    SDL_DestroyWindow(window);
+    SDL_Quit();
+
+    return 0;
 }

@@ -1,16 +1,14 @@
 #include <SDL2/SDL.h>
 #include <stdio.h>
 
-int main(int argc, char **argv)
-{
+int main(int argc, char **argv){
     (void)argc;
     (void)argv;
     SDL_bool program_on = SDL_TRUE;
     SDL_Event event;
     SDL_Window *window_1 = NULL;
 
-    if (SDL_Init(SDL_INIT_VIDEO) != 0)
-    {
+    if (SDL_Init(SDL_INIT_VIDEO) != 0){
         SDL_Log("Error : SDL initialisation - %s\n", SDL_GetError());
         exit(EXIT_FAILURE);
     }
@@ -28,8 +26,7 @@ int main(int argc, char **argv)
     window_1 = SDL_CreateWindow("Exercice SDL",
                                  x1, y1, w_width, w_height,
                                  SDL_WINDOW_RESIZABLE);
-    if (!window_1)
-    {
+    if (!window_1){
         SDL_Log("Error : SDL window creation - %s\n", SDL_GetError());
         SDL_Quit();
         exit(EXIT_FAILURE);
@@ -42,9 +39,8 @@ int main(int argc, char **argv)
             if (event.type == SDL_QUIT)
                 program_on = SDL_FALSE;
 
-            else if (event.type == SDL_WINDOWEVENT &&
-                     event.window.event == SDL_WINDOWEVENT_CLOSE)
-            {
+            else if (event.type == SDL_WINDOWEVENT && 
+            event.window.event == SDL_WINDOWEVENT_CLOSE){
                 SDL_DestroyWindow(window_1);
                 window_1 = NULL;
                 program_on = SDL_FALSE;
@@ -77,7 +73,7 @@ int main(int argc, char **argv)
 
         //la fenêtre ne sort pas de l'écran
         if (x1 < 0) x1 = 0;
-        if (y1 < 0) y1 = 0;
+        if (y1 < 35) y1 = 35; //le haut de l'écran ne correspond pas à 0 après test
         if (x1 + w_width + left + right > screen_w)
             x1 = screen_w - (w_width + left + right);
         if (y1 + w_height + top + bottom > screen_h)
