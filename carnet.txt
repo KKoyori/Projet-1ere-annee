@@ -1,3 +1,5 @@
+-- Lundi 16/06/25 --
+
 10h30 : question à Mr Yves-Jean Daniel
 motif : problème avec la génération de clés SSH
 résolu grâce à son aide.
@@ -6,3 +8,9 @@ résolu grâce à son aide.
 motif : vérification si un jeu type Pac-Man simpliste correspond aux attentes pour le deuxième exercice SDL
 Réponse : oui dans le respect des horaires.
 
+16h30 : question à Mr Yves-Jean Daniel
+motif : demande de validation de l'animation pour savoir si les attentes sont remplies
+réponse : oui, c'est améliorable pour faire un jeu par exemple
+
+Aujourd'hui nous avons fini les 2 premières parties sur les bases de la SDL2.
+Demain nous prévoyons de faire la partie sur la manipulation des textures.
