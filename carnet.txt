@@ -2,3 +2,7 @@
 motif : problème avec la génération de clés SSH
 résolu grâce à son aide.
 
+15H00 : question à Mr Yves-Jean Daniel
+motif : vérification si un jeu type Pac-Man simpliste correspond aux attentes pour le deuxième exercice SDL
+Réponse : oui dans le respect des horaires.
+
