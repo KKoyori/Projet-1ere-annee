@@ -9,11 +9,13 @@ int main(int argc, char **argv) {
   (void)argc;
   (void)argv;
 
-  printf("Menu : \n");
+  printf("---- Menu ---- \n");
   printf("Arrêter le programme : appuyer sur la touche échap ou cliquer sur la "
          "croix\n");
   printf("Mettre le programme en pause : appuyer sur la touche 'p'\n");
   printf("Déplacer la fenêtre : utiliser les flèches directionnelles\n");
+  printf("Agrandir la fenêtre : appuyer sur la touche '+'\n");
+  printf("Rétrécir la fenêtre : appuyer sur la touche '-'\n");
 
   SDL_Window *window_1 = NULL;
 
