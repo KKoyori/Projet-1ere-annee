@@ -84,6 +84,19 @@ int main(int argc, char **argv) {
   SDL_bool touche_d_deja_traitee = SDL_FALSE;
   SDL_bool debug = SDL_FALSE;
 
+  printf("---- Menu ---- \n");
+  printf("Arrêter le programme : appuyer sur la touche échap ou cliquer sur la "
+         "croix\n");
+  printf("Agrandir la fenêtre : appuyer sur la touche 'o'\n");
+  printf("Rétrécir la fenêtre : appuyer sur la touche 'i'\n");
+  printf("Augmenter la vitesse de la balle : appuyer sur la touche flèche "
+         "haut\n");
+  printf("Diminuer la vitesse de la balle : appuyer sur la touche flèche "
+         "bas\n");
+  printf("Il est aussi possible de changer la taille de la fenêtre directement "
+         "à la souris\n");
+  printf("Activer/désactiver le mode debug : appuyer sur la touche 'd'\n");
+
   int radius = 15;
   int r = 255, g = 255, b = 255, h = 255;
 
@@ -94,6 +107,8 @@ int main(int argc, char **argv) {
   int vitesseX = 10, vitesseY = 10; // Vitesse de la balle
   int directionX = 1;               // 1 = droite, -1 = gauche
   int directionY = 1;               // 1 = bas, -1 = haut
+
+  int compteurRebonds = 0;
 
   while (program_on) {
     // Gérer les événements
@@ -176,10 +191,14 @@ int main(int argc, char **argv) {
     // Vérification des collisions avec les bords de la fenêtre
     if (xBalle - radius < 0 || xBalle + radius > largeurFenetre) {
       directionX = -directionX;
+      compteurRebonds++;
+      printf("Rebonds : %d\n", compteurRebonds);
     }
 
     if (yBalle - radius < 0 || yBalle + radius > hauteurFenetre) {
       directionY = -directionY;
+      compteurRebonds++;
+      printf("Rebonds : %d\n", compteurRebonds);
     }
 
     // Mise à jour graphique
