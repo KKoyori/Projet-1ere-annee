@@ -128,6 +128,18 @@ int main(int argc, char **argv) {
         SDL_SetWindowPosition(window_1, x + 15,
                               y); // On déplace la fenêtre vers la droite
       }
+      // AGRANDIR / RÉTRÉCIR LA FENÊTRE
+      else if (keystates[SDL_SCANCODE_EQUALS]) { // Lorsque la touche '+' est
+        // enfoncée...
+        int w, h;
+        SDL_GetWindowSize(window_1, &w, &h);
+        SDL_SetWindowSize(window_1, w + 15, h + 15); // On agrandit la fenêtre
+      } else if (keystates[SDL_SCANCODE_MINUS]) { // Lorsque la touche '-' est
+        // enfoncée...
+        int w, h;
+        SDL_GetWindowSize(window_1, &w, &h);
+        SDL_SetWindowSize(window_1, w - 15, h - 15); // On rétrécit la fenêtre
+      }
     }
     SDL_Delay(5); // Petite pause
   }
