@@ -11,6 +11,11 @@ typedef struct {
 
 typedef struct {
   SDL_Rect rect;
+  int x, y;
+} joueur;
+
+typedef struct {
+  SDL_Rect rect;
   int active; // 1 si active, 0 sinon
 } Brick;
 
@@ -63,16 +68,10 @@ void draw_bricks(SDL_Renderer *renderer, Brick *bricks, int brick_count) {
   }
 }
 
-/*void draw_player(SDL_Renderer *renderer, int w, int h) {
-// à faire si on veut un joueur
-  SDL_Rect rectangle;
+void draw_player(SDL_Renderer *renderer, joueur j) {
   SDL_SetRenderDrawColor(renderer, 255, 165, 0, 255);
-  rectangle.x = w / 2 - 75;
-  rectangle.y = h - 25;
-  rectangle.w = 100;
-  rectangle.h = 25;
-  SDL_RenderFillRect(renderer, &rectangle);
-}*/
+  SDL_RenderFillRect(renderer, &j.rect);
+}
 
 void draw_balle(SDL_Renderer *renderer, Ball *ball) {
   SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
@@ -170,7 +169,15 @@ int main(int argc, char **argv) {
   int screen_w = screen.w * 0.66;
   int screen_h = screen.h * 0.66;
 
-  Ball ball = {screen_w / 2, screen_h / 2, 10, -10, 10};
+  Ball ball = {screen_w / 2, screen_h / 2, 7, -7, 10};
+
+  // création du joueur
+  joueur j;
+  SDL_Rect rectangle;
+  j.rect.x = screen_w / 2 - 75;
+  j.rect.y = screen_h - 25;
+  j.rect.w = 100;
+  j.rect.h = 25;
 
   // Création des briques :
   int brick_rows = 2;
@@ -247,6 +254,7 @@ int main(int argc, char **argv) {
     SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
     SDL_RenderClear(renderer);
 
+    draw_player(renderer, j);
     draw_bricks(renderer, bricks, brick_count);
     draw_balle(renderer, &ball);
 
