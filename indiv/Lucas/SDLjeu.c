@@ -55,7 +55,7 @@ ennemi creer_ennemi()
     } while (grille[y][x] == 1 || (x == pacman_x && y == pacman_y));
 
     e.x = x;
-    e.y = y;
+    e.y = y; //coord
     e.dir_x = 0;
     e.dir_y = 0;
 
@@ -72,11 +72,11 @@ int victoire()
         {
             if (grille[y][x] == 2)
             {
-                return 0;
+                return 0; // il reste un point blanc à manger
             }
         }
     }
-    return 1;
+    return 1; //fini car plus de points blancs
 }
 
 void dessine_grille_sdl(SDL_Renderer *renderer)
@@ -130,7 +130,7 @@ void dessine_ennemis(SDL_Renderer *renderer)
     {
         SDL_Rect e = {enemies[i].x * TAILLE_CASE, enemies[i].y * TAILLE_CASE, TAILLE_CASE, TAILLE_CASE};
 
-        if (couleur_ennemi[i] == 0)
+        if (couleur_ennemi[i] == 0) // 0 pour violet sinon vert
         {
             SDL_SetRenderDrawColor(renderer, 148, 0, 211, 255); // violet
         }
@@ -195,15 +195,14 @@ int main(int argc, char **argv)
 {
     (void)argc;
     (void)argv;
-    srand(time(NULL));
+    srand(time(NULL)); // pour nos déplacements aléatoires
     for (int i = 0; i < NBR_ENNEMI; i++)
     {
         enemies[i] = creer_ennemi();
     }
     SDL_Init(SDL_INIT_VIDEO);
-    SDL_Window *window = SDL_CreateWindow("Pac-Woman", SDL_WINDOWPOS_CENTERED,
-                                          SDL_WINDOWPOS_CENTERED, LARGEUR_GRILLE * TAILLE_CASE, HAUTEUR_GRILLE * TAILLE_CASE, 0);
-    SDL_Renderer *renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
+    SDL_Window *window = SDL_CreateWindow("Pac-Woman", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, LARGEUR_GRILLE * TAILLE_CASE, HAUTEUR_GRILLE * TAILLE_CASE, 0);
+    SDL_Renderer *renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC); 
 
     int running = 1;
     SDL_Event event;
@@ -222,7 +221,7 @@ int main(int argc, char **argv)
                 pacman_x_avant = pacman_x;
                 pacman_y_avant = pacman_y;
                 int new_x = pacman_x;
-                int new_y = pacman_y;
+                int new_y = pacman_y; // on recup les coords de pac-woman
 
                 if (event.key.keysym.sym == SDLK_UP)
                     new_y--;
@@ -231,7 +230,7 @@ int main(int argc, char **argv)
                 else if (event.key.keysym.sym == SDLK_LEFT)
                     new_x--;
                 else if (event.key.keysym.sym == SDLK_RIGHT)
-                    new_x++;
+                    new_x++; //touches du clavier
 
                 // verif si case libre/point
                 if (new_x >= 0 && new_x < LARGEUR_GRILLE && new_y >= 0 && new_y < HAUTEUR_GRILLE)
@@ -250,7 +249,7 @@ int main(int argc, char **argv)
                             if (victoire())
                             {
                                 printf("Victoire !\n");
-                                running = 0;
+                                running = 0; //on s'arrête
                             }
                         }
                         int x_avant[NBR_ENNEMI];
@@ -259,7 +258,7 @@ int main(int argc, char **argv)
                         if (collision_ennemi(x_avant, y_avant)) // on a touché un ennemi
                         {
                             printf("Perdu !\n");
-                            running = 0;
+                            running = 0; //on s'arrête
                         }
                     }
                 }
