@@ -1,12 +1,14 @@
 #include <SDL2/SDL.h>
 #include <math.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 typedef struct {
   int x, y;
   int dx, dy;
   int radius;
+  int r, g, b;
 } Ball;
 
 typedef struct {
@@ -74,7 +76,7 @@ void draw_player(SDL_Renderer *renderer, joueur *j) {
 }
 
 void draw_balle(SDL_Renderer *renderer, Ball *ball) {
-  SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
+  SDL_SetRenderDrawColor(renderer, ball->r, ball->g, ball->b, 255);
   for (int w = 0; w < ball->radius * 2; w++) {
     for (int h = 0; h < ball->radius * 2; h++) {
       int dx = ball->radius - w;
@@ -84,6 +86,12 @@ void draw_balle(SDL_Renderer *renderer, Ball *ball) {
       }
     }
   }
+}
+
+void change_ball_color(Ball *ball) {
+  ball->r = rand() % 256;
+  ball->g = rand() % 256;
+  ball->b = rand() % 256;
 }
 
 void move_ball(Ball *ball, int screen_w, int screen_h) {
@@ -147,6 +155,7 @@ void gerer_collisions_bricks(Ball *ball, Brick *bricks, int brick_count) {
     if (check_collision_bricks(ball, &bricks[i])) {
       bricks[i].active = 0;
       ball->dy = -ball->dy;
+      change_ball_color(ball);
       break;
     }
   }
@@ -166,6 +175,7 @@ void check_collision_player(Ball *ball, joueur *j) {
   if (ball_right >= j_left && ball_left <= j_right && ball_bottom >= j_top &&
       ball_top <= j_bottom) {
     ball->dy = -ball->dy;
+    change_ball_color(ball);
   }
 }
 
@@ -203,7 +213,7 @@ int main(int argc, char **argv) {
   int screen_w = screen.w * 0.66;
   int screen_h = screen.h * 0.66;
 
-  Ball ball = {screen_w / 2, screen_h / 2, 5, 5, 10};
+  Ball ball = {screen_w / 2, screen_h / 2, 5, 5, 10, 255, 255, 255};
 
   // création du joueur
   joueur j;
