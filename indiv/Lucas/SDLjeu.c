@@ -49,8 +49,10 @@ ennemi creer_ennemi()
     {
         x = rand() % LARGEUR_GRILLE;
         y = rand() % HAUTEUR_GRILLE;
-    } while (grille[y][x] == 1);
+    } while (grille[y][x] == 1 || (x == pacman_x && y == pacman_y));
 
+    e.x = x;
+    e.y = y;
     e.dir_x = 0;
     e.dir_y = 0;
 
@@ -119,14 +121,68 @@ void dessine_pacman(SDL_Renderer *renderer)
     SDL_RenderFillRect(renderer, &r);
 }
 
+void dessine_ennemis(SDL_Renderer *renderer)
+{
+    for (int i = 0; i < NBR_ENNEMI; i++)
+    {
+        SDL_Rect e = {enemies[i].x * TAILLE_CASE, enemies[i].y * TAILLE_CASE, TAILLE_CASE, TAILLE_CASE};
+        SDL_SetRenderDrawColor(renderer, 148, 0, 211, 255); // violet
+        SDL_RenderFillRect(renderer, &e);
+    }
+}
+
+int collision_ennemi()
+{
+    for (int i = 0; i < NBR_ENNEMI; i++)
+    {
+        if (pacman_x == enemies[i].x && pacman_y == enemies[i].y)
+        {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+void deplacer_ennemis()
+{
+    for (int i = 0; i < NBR_ENNEMI; i++)
+    {
+        int directions[4][2] = {
+            {0, -1}, // haut
+            {0, 1},  // bas
+            {-1, 0}, // gauche
+            {1, 0}   // droite
+        };
+
+        // direction aléatoire
+        int d = rand() % 4;
+        int new_x = enemies[i].x + directions[d][0];
+        int new_y = enemies[i].y + directions[d][1];
+
+        // nouvelle pos valide ?
+        if (new_x >= 0 && new_x < LARGEUR_GRILLE &&
+            new_y >= 0 && new_y < HAUTEUR_GRILLE &&
+            grille[new_y][new_x] != 1)
+        {
+            enemies[i].x = new_x;
+            enemies[i].y = new_y;
+        }
+    }
+}
+
 int main(int argc, char **argv)
 {
     (void)argc;
     (void)argv;
+    srand(time(NULL));
+    for (int i = 0; i < NBR_ENNEMI; i++)
+    {
+        enemies[i] = creer_ennemi();
+    }
     SDL_Init(SDL_INIT_VIDEO);
     SDL_Window *window = SDL_CreateWindow("Pac-Woman", SDL_WINDOWPOS_CENTERED,
                                           SDL_WINDOWPOS_CENTERED, LARGEUR_GRILLE * TAILLE_CASE, HAUTEUR_GRILLE * TAILLE_CASE, 0);
-    SDL_Renderer *renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED);
+    SDL_Renderer *renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
 
     int running = 1;
     SDL_Event event;
@@ -135,6 +191,7 @@ int main(int argc, char **argv)
     {
         while (SDL_PollEvent(&event))
         {
+            
             if (event.type == SDL_QUIT)
             {
                 running = 0;
@@ -167,10 +224,17 @@ int main(int argc, char **argv)
                             grille[new_y][new_x] = 0;
                             score++;
                             printf("Score: %d\n", score);
-                            if (victoire()){
+                            if (victoire())
+                            {
                                 printf("Victoire !\n");
                                 running = 0;
                             }
+                        }
+                        deplacer_ennemis();
+                        if (collision_ennemi()) // on a touché un ennemii
+                        {
+                            printf("Perdu !\n");
+                            running = 0;
                         }
                     }
                 }
@@ -184,6 +248,7 @@ int main(int argc, char **argv)
 
         dessine_grille_sdl(renderer);
         dessine_pacman(renderer);
+        dessine_ennemis(renderer);
 
         SDL_RenderPresent(renderer);
 
@@ -194,5 +259,5 @@ int main(int argc, char **argv)
     SDL_DestroyWindow(window);
     SDL_Quit();
 
-    return 0;
+    return EXIT_SUCCESS;
 }
