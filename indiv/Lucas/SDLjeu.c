@@ -42,6 +42,7 @@ int pacman_y = 1;
 int score = 0;
 int pacman_x_avant;
 int pacman_y_avant;
+int couleur_ennemi[NBR_ENNEMI] = {0}; // on change entre 0 et 1 à chaque frame pour changer de couleur
 
 ennemi creer_ennemi()
 {
@@ -128,7 +129,17 @@ void dessine_ennemis(SDL_Renderer *renderer)
     for (int i = 0; i < NBR_ENNEMI; i++)
     {
         SDL_Rect e = {enemies[i].x * TAILLE_CASE, enemies[i].y * TAILLE_CASE, TAILLE_CASE, TAILLE_CASE};
-        SDL_SetRenderDrawColor(renderer, 148, 0, 211, 255); // violet
+
+        if (couleur_ennemi[i] == 0)
+        {
+            SDL_SetRenderDrawColor(renderer, 148, 0, 211, 255); // violet
+        }
+
+        else
+        {
+            SDL_SetRenderDrawColor(renderer, 0, 220, 0, 220); // vert
+        }
+
         SDL_RenderFillRect(renderer, &e);
     }
 }
@@ -169,13 +180,14 @@ void deplacer_ennemis(int x_avant[NBR_ENNEMI], int y_avant[NBR_ENNEMI])
             new_x = enemies[i].x + directions[d][0];
             new_y = enemies[i].y + directions[d][1];
             // boucle tant que la nouvelle position est un mur ou hors grille
-        } while ( 
+        } while (
             new_x < 0 || new_x >= LARGEUR_GRILLE ||
             new_y < 0 || new_y >= HAUTEUR_GRILLE ||
             grille[new_y][new_x] == 1);
 
         enemies[i].x = new_x;
         enemies[i].y = new_y;
+        couleur_ennemi[i] = 1 - couleur_ennemi[i];
     } // avec cet ajout on a pas des situations ou le bot est immobile
 }
 
@@ -244,7 +256,7 @@ int main(int argc, char **argv)
                         int x_avant[NBR_ENNEMI];
                         int y_avant[NBR_ENNEMI];
                         deplacer_ennemis(x_avant, y_avant);
-                        if (collision_ennemi(x_avant, y_avant)) // on a touché un ennemii
+                        if (collision_ennemi(x_avant, y_avant)) // on a touché un ennemi
                         {
                             printf("Perdu !\n");
                             running = 0;
