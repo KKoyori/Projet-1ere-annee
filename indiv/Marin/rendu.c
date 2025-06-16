@@ -3,6 +3,8 @@
 #include <stdio.h>
 #include <string.h>
 
+#define LONGUEUR_TRAINEE 100
+
 void end_sdl(char ok,                  // fin normale : ok = 0 ; anormale ok = 1
              char const *msg,          // message à afficher
              SDL_Window *window,       // fenêtre à fermer
@@ -110,6 +112,10 @@ int main(int argc, char **argv) {
 
   int compteurRebonds = 0;
 
+  int traineeX[LONGUEUR_TRAINEE] = {0};
+  int traineeY[LONGUEUR_TRAINEE] = {0};
+  int traineeIndice = 0;
+
   while (program_on) {
     // Gérer les événements
     while (SDL_PollEvent(&event)) {
@@ -184,6 +190,10 @@ int main(int argc, char **argv) {
     // On récupère la taille de la fenêtre
     SDL_GetWindowSize(window, &largeurFenetre, &hauteurFenetre);
 
+    traineeX[traineeIndice] = xBalle;
+    traineeY[traineeIndice] = yBalle;
+    traineeIndice = (traineeIndice + 1) % LONGUEUR_TRAINEE;
+
     // Mise à jour de la position de la balle
     xBalle += directionX * vitesseX;
     yBalle += directionY * vitesseY;
@@ -205,8 +215,13 @@ int main(int argc, char **argv) {
     SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255); // noir
     SDL_RenderClear(renderer);
 
-    drawBall(renderer, xBalle, yBalle, radius, r, g, b, h);
+    for (int i = 0; i < LONGUEUR_TRAINEE; i++) {
+      int index = (traineeIndice + i) % LONGUEUR_TRAINEE;
+      drawBall(renderer, traineeX[index], traineeY[index], radius, r, g, b,
+               -100);
+    }
 
+    drawBall(renderer, xBalle, yBalle, radius, r, g, b, h);
     SDL_RenderPresent(renderer);
 
     SDL_Delay(16);
