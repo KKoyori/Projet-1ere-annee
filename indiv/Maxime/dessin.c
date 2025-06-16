@@ -126,6 +126,16 @@ int check_collision(Ball *ball, Brick *brick) {
   return 0;
 }
 
+void gerer_collisions(Ball *ball, Brick *bricks, int brick_count) {
+  for (int i = 0; i < brick_count; i++) {
+    if (check_collision(ball, &bricks[i])) {
+      bricks[i].active = 0;
+      ball->dy = -ball->dy;
+      break;
+    }
+  }
+}
+
 int main(int argc, char **argv) {
   (void)argc;
   (void)argv;
@@ -160,7 +170,7 @@ int main(int argc, char **argv) {
   int screen_w = screen.w * 0.66;
   int screen_h = screen.h * 0.66;
 
-  Ball ball = {screen_w / 2, screen_h / 2, 5, -5, 10};
+  Ball ball = {screen_w / 2, screen_h / 2, 10, -10, 10};
 
   // Création des briques :
   int brick_rows = 2;
@@ -196,7 +206,7 @@ int main(int argc, char **argv) {
 
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
-      int x, y;
+      /*int x, y;
       SDL_GetWindowPosition(window, &x,
                             &y); // on récupère les coordonnées de la fenêtre
       SDL_DisplayMode mode;
@@ -206,7 +216,7 @@ int main(int argc, char **argv) {
                SDL_GetError());
       }
       int c, v;
-      SDL_GetWindowSize(window, &c, &v);
+      SDL_GetWindowSize(window, &c, &v);*/
       switch (event.type) {
       case SDL_QUIT:
         running = SDL_FALSE;
@@ -219,8 +229,20 @@ int main(int argc, char **argv) {
         break;
       }
     }
+    int fin = 1;
+    for (int i = 0; i < brick_count; i++) {
+      if (bricks[i].active == 1) {
+        fin = 0;
+      }
+    }
+    if (fin == 1) {
+      SDL_Delay(2000);
+      running = SDL_FALSE;
+      printf("Fin de l'animation !\n");
+    }
 
     move_ball(&ball, screen_w, screen_h);
+    gerer_collisions(&ball, bricks, brick_count);
 
     SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
     SDL_RenderClear(renderer);
