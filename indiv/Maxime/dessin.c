@@ -106,17 +106,17 @@ void move_ball(Ball *ball, int screen_w, int screen_h) {
 
 void move_player(joueur *j, int screen_w, int direction) {
   if (direction == 0) { // on veut aller à gauche
-    if (j->rect.x - 30 < 0) {
+    if (j->rect.x - 10 < 0) {
       j->rect.x = 0;
     } else {
-      j->rect.x -= 30;
+      j->rect.x -= 10;
     }
 
   } else { // on veut aller à droite
-    if (j->rect.x + j->rect.w + 30 > screen_w) {
+    if (j->rect.x + j->rect.w + 10 > screen_w) {
       j->rect.x = screen_w - j->rect.w;
     } else {
-      j->rect.x += 30;
+      j->rect.x += 10;
     }
   }
 }
