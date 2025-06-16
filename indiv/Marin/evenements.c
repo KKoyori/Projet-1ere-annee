@@ -1,19 +1,17 @@
 #include <SDL2/SDL.h>
 #include <stdio.h>
 
-/************************************/
-/*  exemple de création de fenêtres */
-/************************************/
-
 int main(int argc, char **argv) {
   (void)argc;
   (void)argv;
 
-  printf("Menu : \n");
+  printf("---- Menu ---- \n");
   printf("Arrêter le programme : appuyer sur la touche échap ou cliquer sur la "
          "croix\n");
   printf("Mettre le programme en pause : appuyer sur la touche 'p'\n");
   printf("Déplacer la fenêtre : utiliser les flèches directionnelles\n");
+  printf("Agrandir la fenêtre : appuyer sur la touche '+'\n");
+  printf("Rétrécir la fenêtre : appuyer sur la touche '-'\n");
 
   SDL_Window *window_1 = NULL;
 
@@ -68,7 +66,6 @@ int main(int argc, char **argv) {
         switch (event.key.keysym.sym) { // la touche appuyée est ...
 
         case SDLK_ESCAPE: // echap
-
           program_on = SDL_FALSE;
           event_utile = SDL_TRUE;
           break;
@@ -127,6 +124,18 @@ int main(int argc, char **argv) {
         // droite est enfoncée...
         SDL_SetWindowPosition(window_1, x + 15,
                               y); // On déplace la fenêtre vers la droite
+      }
+      // AGRANDIR / RÉTRÉCIR LA FENÊTRE
+      else if (keystates[SDL_SCANCODE_EQUALS]) { // Lorsque la touche '+' est
+        // enfoncée...
+        int w, h;
+        SDL_GetWindowSize(window_1, &w, &h);
+        SDL_SetWindowSize(window_1, w + 15, h + 15); // On agrandit la fenêtre
+      } else if (keystates[SDL_SCANCODE_MINUS]) { // Lorsque la touche '-' est
+        // enfoncée...
+        int w, h;
+        SDL_GetWindowSize(window_1, &w, &h);
+        SDL_SetWindowSize(window_1, w - 15, h - 15); // On rétrécit la fenêtre
       }
     }
     SDL_Delay(5); // Petite pause
