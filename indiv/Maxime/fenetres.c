@@ -3,12 +3,17 @@
 
 int main(int argc, char *argv[]) {
   // Initialisation de la SDL
+  printf("Menu : \n");
+  printf("Redimensionner la fenêtre à 1024x768 : R \n");
+  printf("Afficher les dimensions actuelles de la fenêtre : M \n");
+  printf("Afficher la position actuelle de la fenêtre : P \n");
+  printf("Bouger la fenêtre de 50 pixels à droite : D \n");
+  printf("Bouger la fenêtre de 50 pixels à gauche : Q \n");
+  printf("Bouger la fenêtre de 50 pixels en haut : Z \n");
+  printf("Bouger la fenêtre de 50 pixels en bas : S \n");
+  printf("Exit : E \n");
   if (SDL_Init(SDL_INIT_VIDEO) != 0) {
     printf("Erreur d'initialisation de la SDL: %s\n", SDL_GetError());
-    printf("Menu : \n");
-    printf("Redimensionner la fenêtre à 1024x768 : R \n");
-    printf("Afficher les dimensions actuelles de la fenêtre : M \n");
-    printf("Afficher la position actuelle de la fenêtre : P \n");
     return 1;
   }
 
@@ -38,6 +43,7 @@ int main(int argc, char *argv[]) {
         running = SDL_FALSE;
         break;
 
+        const Uint8 *keystates = SDL_GetKeyboardState(NULL);
       case SDL_KEYDOWN:
         if (event.key.keysym.sym == SDLK_q) {
           // Déplacement de la fenêtre
@@ -70,7 +76,11 @@ int main(int argc, char *argv[]) {
           int w, h;
           SDL_GetWindowSize(window, &w, &h);
           printf("Taille de la fenêtre : largeur=%d, hauteur=%d\n", w, h);
-        } else if (event.key.keysym.sym == SDLK_d) {
+        } else if (event.key.keysym.sym == SDLK_e) {
+          running = SDL_FALSE;
+        }
+
+        else if (event.key.keysym.sym == SDLK_d) {
           // Récupération des dimensions de l'écran
           SDL_DisplayMode mode;
           if (SDL_GetCurrentDisplayMode(0, &mode) == 0) {
