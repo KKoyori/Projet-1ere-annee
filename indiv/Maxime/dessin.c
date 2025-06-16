@@ -9,6 +9,11 @@ typedef struct {
   int radius;
 } Ball;
 
+typedef struct {
+  SDL_Rect rect;
+  int active; // 1 si active, 0 sinon
+} Brick;
+
 /*********************************************************************************************************************/
 /*                              Programme d'exemple de création de rendu +
  * dessin                                    */
@@ -46,19 +51,17 @@ void end_sdl(char ok,                  // fin normale : ok = 0 ; anormale ok = 1
   }
 }
 
-void draw_decor(SDL_Renderer *renderer, int w, int h) {
+void draw_bricks(SDL_Renderer *renderer, Brick *bricks, int brick_count) {
   SDL_Rect rectangle;
 
   SDL_SetRenderDrawColor(renderer, 139, 69,
                          19,   // mode Red, Green, Blue (tous dans 0..255)
                          255); // 0 = transparent ; 255 = opaque
 
-  for (int i = 50; i < w - 100; i += 150) {
-    rectangle.x = i;
-    rectangle.y = 0;
-    rectangle.w = 100;
-    rectangle.h = 100;
-    SDL_RenderFillRect(renderer, &rectangle);
+  for (int i = 0; i < brick_count; i++) {
+    if (bricks[i].active) {
+      SDL_RenderFillRect(renderer, &bricks[i].rect);
+    }
   }
 
   /*SDL_SetRenderDrawColor(renderer, 255, 165, 0, 255);
@@ -68,22 +71,6 @@ void draw_decor(SDL_Renderer *renderer, int w, int h) {
   rectangle.h = 25;
   SDL_RenderFillRect(renderer, &rectangle);*/
   // A FAIRE SI ON VEUT FAIRE UN PION JOUEUR
-
-  // SDL_RenderDrawLine(renderer, 0, 0, // x,y du point de la première extrémité
-  //                   400, 400);      // x,y seconde extrémité
-
-  /* tracer un cercle n'est en fait pas trivial, voilà le résultat sans algo
-   * intelligent ... */
-  /*for (float angle = 0; angle < 2 * M_PI; angle += M_PI / 4000) {
-    SDL_SetRenderDrawColor(renderer,
-                           (cos(angle * 2) + 1) * 255 / 2, // quantité de Rouge
-                           (cos(angle * 5) + 1) * 255 / 2, //          de vert
-                           (cos(angle) + 1) * 255 / 2,     //          de bleu
-                           255);                           // opacité = opaque
-    SDL_RenderDrawPoint(renderer,
-                        200 + 100 * cos(angle),  // coordonnée en x
-                        200 + 150 * sin(angle)); //            en y
-  }*/
 }
 
 void draw_balle(SDL_Renderer *renderer, Ball *ball) {
@@ -96,6 +83,24 @@ void draw_balle(SDL_Renderer *renderer, Ball *ball) {
         SDL_RenderDrawPoint(renderer, ball->x + dx, ball->y + dy);
       }
     }
+  }
+}
+
+void move_ball(Ball *ball, int screen_w, int screen_h) {
+  ball->x += ball->dx;
+  ball->y += ball->dy;
+
+  if (ball->x - ball->radius < 0 || ball->x + ball->radius > screen_w) {
+    ball->dx = -ball->dx;
+  }
+  if (ball->y - ball->radius < 0) {
+    ball->dy = -ball->dy;
+  }
+  if (ball->y + ball->radius > screen_h) {
+    // ball->x = screen_w / 2;
+    // ball->y = screen_h / 2;
+    // ball->dx = -ball->dx;
+    ball->dy = -ball->dy;
   }
 }
 
@@ -134,6 +139,25 @@ int main(int argc, char **argv) {
   int screen_h = screen.h * 0.66;
 
   Ball ball = {screen_w / 2, screen_h / 2, 5, -5, 10};
+
+  // Création des briques :
+  int brick_rows = 2;
+  int brick_cols = 9;
+  int brick_width = 100;
+  int brick_height = 50;
+  Brick bricks[brick_rows * brick_cols];
+  int brick_count = 0;
+
+  for (int i = 0; i < brick_rows; i++) {
+    for (int j = 0; j < brick_cols; j++) {
+      bricks[brick_count].rect.x = 50 + j * (brick_width + 30);
+      bricks[brick_count].rect.y = 50 + i * (brick_height * 1.5 + 10);
+      bricks[brick_count].rect.w = brick_width;
+      bricks[brick_count].rect.h = brick_height;
+      bricks[brick_count].active = 1;
+      brick_count++;
+    }
+  }
 
   /*********************************************************************************************************************/
   /*                                     On dessine dans le renderer */
@@ -174,10 +198,12 @@ int main(int argc, char **argv) {
       }
     }
 
+    move_ball(&ball, screen_w, screen_h);
+
     SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
     SDL_RenderClear(renderer);
 
-    draw_decor(renderer, screen_w, screen_h);
+    draw_bricks(renderer, bricks, brick_count);
     draw_balle(renderer, &ball);
 
     SDL_RenderPresent(renderer);
