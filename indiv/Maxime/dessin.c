@@ -68,9 +68,9 @@ void draw_bricks(SDL_Renderer *renderer, Brick *bricks, int brick_count) {
   }
 }
 
-void draw_player(SDL_Renderer *renderer, joueur j) {
+void draw_player(SDL_Renderer *renderer, joueur *j) {
   SDL_SetRenderDrawColor(renderer, 255, 165, 0, 255);
-  SDL_RenderFillRect(renderer, &j.rect);
+  SDL_RenderFillRect(renderer, &j->rect);
 }
 
 void draw_balle(SDL_Renderer *renderer, Ball *ball) {
@@ -104,7 +104,24 @@ void move_ball(Ball *ball, int screen_w, int screen_h) {
   }
 }
 
-int check_collision(Ball *ball, Brick *brick) {
+void move_player(joueur *j, int screen_w, int direction) {
+  if (direction == 0) { // on veut aller à gauche
+    if (j->rect.x - 30 < 0) {
+      j->rect.x = 0;
+    } else {
+      j->rect.x -= 30;
+    }
+
+  } else { // on veut aller à droite
+    if (j->rect.x + j->rect.w + 30 > screen_w) {
+      j->rect.x = screen_w - j->rect.w;
+    } else {
+      j->rect.x += 30;
+    }
+  }
+}
+
+int check_collision_bricks(Ball *ball, Brick *brick) {
   if (!brick->active) {
     return 0;
   }
@@ -125,9 +142,9 @@ int check_collision(Ball *ball, Brick *brick) {
   return 0;
 }
 
-void gerer_collisions(Ball *ball, Brick *bricks, int brick_count) {
+void gerer_collisions_bricks(Ball *ball, Brick *bricks, int brick_count) {
   for (int i = 0; i < brick_count; i++) {
-    if (check_collision(ball, &bricks[i])) {
+    if (check_collision_bricks(ball, &bricks[i])) {
       bricks[i].active = 0;
       ball->dy = -ball->dy;
       break;
@@ -169,14 +186,13 @@ int main(int argc, char **argv) {
   int screen_w = screen.w * 0.66;
   int screen_h = screen.h * 0.66;
 
-  Ball ball = {screen_w / 2, screen_h / 2, 7, -7, 10};
+  Ball ball = {screen_w / 2, screen_h / 2, 7, 7, 10};
 
   // création du joueur
   joueur j;
-  SDL_Rect rectangle;
   j.rect.x = screen_w / 2 - 75;
   j.rect.y = screen_h - 25;
-  j.rect.w = 100;
+  j.rect.w = 200;
   j.rect.h = 25;
 
   // Création des briques :
@@ -232,8 +248,11 @@ int main(int argc, char **argv) {
       case SDL_KEYDOWN:
         if (event.key.keysym.sym == SDLK_e) {
           running = SDL_FALSE;
+        } else if (event.key.keysym.sym == SDLK_q) {
+          move_player(&j, screen_w, 0);
+        } else if (event.key.keysym.sym == SDLK_d) {
+          move_player(&j, screen_w, 1);
         }
-        break;
       }
     }
     int fin = 1;
@@ -249,12 +268,12 @@ int main(int argc, char **argv) {
     }
 
     move_ball(&ball, screen_w, screen_h);
-    gerer_collisions(&ball, bricks, brick_count);
+    gerer_collisions_bricks(&ball, bricks, brick_count);
 
     SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
     SDL_RenderClear(renderer);
 
-    draw_player(renderer, j);
+    draw_player(renderer, &j);
     draw_bricks(renderer, bricks, brick_count);
     draw_balle(renderer, &ball);
 
