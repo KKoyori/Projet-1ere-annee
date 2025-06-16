@@ -81,6 +81,9 @@ int main(int argc, char **argv) {
   SDL_bool program_on = SDL_TRUE;
   SDL_Event event;
 
+  SDL_bool touche_d_deja_traitee = SDL_FALSE;
+  SDL_bool debug = SDL_FALSE;
+
   while (program_on) {
     // Gérer les événements
     while (SDL_PollEvent(&event)) {
@@ -94,12 +97,36 @@ int main(int argc, char **argv) {
         case SDLK_ESCAPE:
           program_on = SDL_FALSE;
           break;
-        case SDLK_EQUALS:
+
+        case SDLK_o:
           SDL_SetWindowSize(window, screen.w * 0.75, screen.h * 0.75);
           break;
-        case SDLK_MINUS:
+
+        case SDLK_i:
           SDL_SetWindowSize(window, screen.w * 0.5, screen.h * 0.5);
           break;
+
+        case SDLK_d:
+          if (!touche_d_deja_traitee) {
+            touche_d_deja_traitee = SDL_TRUE;
+            if (debug) {
+              SDL_Log("Debug mode désactivé");
+              debug = SDL_FALSE;
+            } else {
+              SDL_Log("Debug mode activé");
+              debug = SDL_TRUE;
+            }
+          }
+          event_utile = SDL_TRUE;
+          break;
+
+        case SDL_KEYUP: // Le type de event est : une touche relâchée
+          if (event.key.keysym.sym == SDLK_d) {
+            touche_d_deja_traitee = SDL_FALSE;
+          }
+          event_utile = SDL_TRUE;
+          break;
+
         default:
           break;
         }
@@ -108,16 +135,26 @@ int main(int argc, char **argv) {
         break;
       }
     }
+    int largeurFenetre, hauteurFenetre;
+    SDL_GetWindowSize(window, &largeurFenetre, &hauteurFenetre);
+    int xBalle = largeurFenetre / 2;
+    int yBalle = hauteurFenetre / 2;
+    if (debug) {
+      printf("Position de la balle : %d, %d\n", xBalle, yBalle);
+    }
+
+    int radius = 50;
+    int r = 255, g = 255, b = 0, h = 255; // Couleur rouge
 
     // Mise à jour graphique
     SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255); // noir
     SDL_RenderClear(renderer);
 
-    drawBall(renderer, 200, 200, 100, 255, 255, 0, 255); // jaune
+    drawBall(renderer, xBalle, yBalle, radius, r, g, b, h);
 
     SDL_RenderPresent(renderer);
 
-    SDL_Delay(16); // limite à ~60 FPS
+    SDL_Delay(16);
   }
 
   end_sdl(1, "Normal ending", window, renderer);
