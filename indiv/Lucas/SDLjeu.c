@@ -23,15 +23,15 @@ int grille[HAUTEUR_GRILLE][LARGEUR_GRILLE] = {
     {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1},
     {1, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 2, 2, 2, 2, 0, 0, 0, 2, 1},
     {1, 2, 1, 1, 1, 2, 1, 1, 2, 1, 1, 2, 1, 1, 1, 2, 2, 2, 2, 1},
-    {1, 2, 1, 0, 1, 2, 1, 0, 2, 2, 2, 2, 1, 0, 1, 2, 0, 2, 0, 1},
-    {1, 2, 1, 0, 1, 2, 1, 0, 1, 1, 1, 1, 1, 0, 1, 2, 2, 2, 2, 1},
+    {1, 2, 1, 2, 1, 2, 1, 0, 2, 2, 2, 2, 1, 2, 1, 2, 0, 2, 0, 1},
+    {1, 2, 1, 2, 1, 2, 1, 0, 1, 1, 1, 1, 1, 2, 1, 2, 2, 2, 2, 1},
     {1, 2, 2, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 2, 1},
     {1, 2, 0, 0, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 0, 1, 0, 2, 1},
     {1, 2, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1, 0, 2, 1},
     {1, 2, 2, 0, 1, 0, 1, 0, 2, 2, 2, 0, 1, 0, 1, 0, 2, 2, 2, 1},
     {1, 1, 1, 0, 1, 0, 1, 0, 1, 1, 1, 0, 1, 0, 1, 0, 1, 1, 1, 1},
     {1, 2, 2, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 2, 2, 2, 1},
-    {1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1},
+    {1, 2, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 2, 2, 2, 1, 2, 1},
     {1, 2, 2, 2, 2, 2, 2, 2, 2, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1},
     {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1},
     {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1},
@@ -40,6 +40,8 @@ int grille[HAUTEUR_GRILLE][LARGEUR_GRILLE] = {
 int pacman_x = 1; // spawn pacman
 int pacman_y = 1;
 int score = 0;
+int pacman_x_avant;
+int pacman_y_avant;
 
 ennemi creer_ennemi()
 {
@@ -131,43 +133,50 @@ void dessine_ennemis(SDL_Renderer *renderer)
     }
 }
 
-int collision_ennemi()
+int collision_ennemi(int x_avant[NBR_ENNEMI], int y_avant[NBR_ENNEMI])
 {
     for (int i = 0; i < NBR_ENNEMI; i++)
     {
+        // collision classique
         if (pacman_x == enemies[i].x && pacman_y == enemies[i].y)
-        {
             return 1;
-        }
+
+        // collision croisée (swap de cases)
+        if (pacman_x == x_avant[i] && pacman_y == y_avant[i] &&
+            pacman_x_avant == enemies[i].x && pacman_y_avant == enemies[i].y)
+            return 1;
     }
     return 0;
 }
 
-void deplacer_ennemis()
+void deplacer_ennemis(int x_avant[NBR_ENNEMI], int y_avant[NBR_ENNEMI])
 {
     for (int i = 0; i < NBR_ENNEMI; i++)
     {
+        x_avant[i] = enemies[i].x;
+        y_avant[i] = enemies[i].y; // comme ça on stock avec les params pournotre main
         int directions[4][2] = {
             {0, -1}, // haut
             {0, 1},  // bas
             {-1, 0}, // gauche
             {1, 0}   // droite
         };
+        int new_x, new_y;
 
-        // direction aléatoire
-        int d = rand() % 4;
-        int new_x = enemies[i].x + directions[d][0];
-        int new_y = enemies[i].y + directions[d][1];
+        do
+        { // directions aléatoires
+            int d = rand() % 4;
+            new_x = enemies[i].x + directions[d][0];
+            new_y = enemies[i].y + directions[d][1];
+            // boucle tant que la nouvelle position est un mur ou hors grille
+        } while ( 
+            new_x < 0 || new_x >= LARGEUR_GRILLE ||
+            new_y < 0 || new_y >= HAUTEUR_GRILLE ||
+            grille[new_y][new_x] == 1);
 
-        // nouvelle pos valide ?
-        if (new_x >= 0 && new_x < LARGEUR_GRILLE &&
-            new_y >= 0 && new_y < HAUTEUR_GRILLE &&
-            grille[new_y][new_x] != 1)
-        {
-            enemies[i].x = new_x;
-            enemies[i].y = new_y;
-        }
-    }
+        enemies[i].x = new_x;
+        enemies[i].y = new_y;
+    } // avec cet ajout on a pas des situations ou le bot est immobile
 }
 
 int main(int argc, char **argv)
@@ -191,13 +200,15 @@ int main(int argc, char **argv)
     {
         while (SDL_PollEvent(&event))
         {
-            
+
             if (event.type == SDL_QUIT)
             {
                 running = 0;
             }
             else if (event.type == SDL_KEYDOWN)
             {
+                pacman_x_avant = pacman_x;
+                pacman_y_avant = pacman_y;
                 int new_x = pacman_x;
                 int new_y = pacman_y;
 
@@ -230,15 +241,17 @@ int main(int argc, char **argv)
                                 running = 0;
                             }
                         }
-                        deplacer_ennemis();
-                        if (collision_ennemi()) // on a touché un ennemii
+                        int x_avant[NBR_ENNEMI];
+                        int y_avant[NBR_ENNEMI];
+                        deplacer_ennemis(x_avant, y_avant);
+                        if (collision_ennemi(x_avant, y_avant)) // on a touché un ennemii
                         {
                             printf("Perdu !\n");
                             running = 0;
                         }
                     }
                 }
-                SDL_Delay(150); // sinon trop facile pacman va trop vite
+                SDL_Delay(150); // sinon pacman va trop vite
             }
         }
 
