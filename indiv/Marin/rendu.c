@@ -3,7 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#define LONGUEUR_TRAINEE 200
+#define LONGUEUR_TRAINEE 20
 
 void HSVtoRGB(float h, float s, float v, int *r, int *g, int *b) {
   float c = v * s;
@@ -149,8 +149,8 @@ int main(int argc, char **argv) {
 
   int compteurRebonds = 0;
 
-  int traineeX[LONGUEUR_TRAINEE] = {0};
-  int traineeY[LONGUEUR_TRAINEE] = {0};
+  int traineeX[LONGUEUR_TRAINEE] = {-1};
+  int traineeY[LONGUEUR_TRAINEE] = {-1};
   int traineeIndice = 0;
 
   while (program_on) {
@@ -236,16 +236,40 @@ int main(int argc, char **argv) {
     yBalle += directionY * vitesseY;
 
     // Vérification des collisions avec les bords de la fenêtre
-    if (xBalle - radius < 0 || xBalle + radius > largeurFenetre) {
-      directionX = -directionX;
+    if (xBalle - radius < 0) {
+      directionX = 1;  // rebond vers la droite
+      xBalle = radius; // on place la balle pile au bord gauche
       compteurRebonds++;
-      printf("Rebonds : %d\n", compteurRebonds);
+      radius += 2;
+      if (radius > 100)
+        radius = 100;
     }
 
-    if (yBalle - radius < 0 || yBalle + radius > hauteurFenetre) {
-      directionY = -directionY;
+    if (xBalle + radius > largeurFenetre) {
+      directionX = -1;                  // rebond vers la gauche
+      xBalle = largeurFenetre - radius; // place pile au bord droit
       compteurRebonds++;
-      printf("Rebonds : %d\n", compteurRebonds);
+      radius += 2;
+      if (radius > 100)
+        radius = 100;
+    }
+
+    if (yBalle - radius < 0) {
+      directionY = 1;  // rebond vers le bas
+      yBalle = radius; // bord haut
+      compteurRebonds++;
+      radius += 2;
+      if (radius > 100)
+        radius = 100;
+    }
+
+    if (yBalle + radius > hauteurFenetre) {
+      directionY = -1;                  // rebond vers le haut
+      yBalle = hauteurFenetre - radius; // bord bas
+      compteurRebonds++;
+      radius += 10;
+      if (radius > 100)
+        radius = 100;
     }
 
     // Mise à jour graphique
@@ -259,8 +283,9 @@ int main(int argc, char **argv) {
       float hue = (360.0f * i) / LONGUEUR_TRAINEE; // teinte de 0 à 360
       HSVtoRGB(hue, 1.0f, 1.0f, &r, &g, &b);
 
-      int alpha =
-          50 + (205 * i) / LONGUEUR_TRAINEE; // plus transparent vers la fin
+      int alpha = 255 - (255 * i) / LONGUEUR_TRAINEE;
+      if (alpha < 50)
+        alpha = 50;
 
       drawBall(renderer, traineeX[index], traineeY[index], radius, r, g, b,
                alpha);
