@@ -97,10 +97,10 @@ void move_ball(Ball *ball, int screen_w, int screen_h) {
     ball->dy = -ball->dy;
   }
   if (ball->y + ball->radius > screen_h) {
-    // ball->x = screen_w / 2;
-    // ball->y = screen_h / 2;
-    // ball->dx = -ball->dx;
-    ball->dy = -ball->dy;
+    ball->x = screen_w / 2;
+    ball->y = screen_h / 2;
+    ball->dx = -ball->dx;
+    // ball->dy = -ball->dy; //mettre uniquement cette ligne si pas de joueur
   }
 }
 
@@ -152,6 +152,23 @@ void gerer_collisions_bricks(Ball *ball, Brick *bricks, int brick_count) {
   }
 }
 
+void check_collision_player(Ball *ball, joueur *j) {
+  int ball_left = ball->x - ball->radius;
+  int ball_right = ball->x + ball->radius;
+  int ball_top = ball->y - ball->radius;
+  int ball_bottom = ball->y + ball->radius;
+
+  int j_left = j->rect.x;
+  int j_right = j->rect.x + j->rect.w;
+  int j_top = j->rect.y;
+  int j_bottom = j->rect.y + j->rect.h;
+
+  if (ball_right >= j_left && ball_left <= j_right && ball_bottom >= j_top &&
+      ball_top <= j_bottom) {
+    ball->dy = -ball->dy;
+  }
+}
+
 int main(int argc, char **argv) {
   (void)argc;
   (void)argv;
@@ -186,7 +203,7 @@ int main(int argc, char **argv) {
   int screen_w = screen.w * 0.66;
   int screen_h = screen.h * 0.66;
 
-  Ball ball = {screen_w / 2, screen_h / 2, 7, 7, 10};
+  Ball ball = {screen_w / 2, screen_h / 2, 5, 5, 10};
 
   // création du joueur
   joueur j;
@@ -248,13 +265,22 @@ int main(int argc, char **argv) {
       case SDL_KEYDOWN:
         if (event.key.keysym.sym == SDLK_e) {
           running = SDL_FALSE;
-        } else if (event.key.keysym.sym == SDLK_q) {
-          move_player(&j, screen_w, 0);
-        } else if (event.key.keysym.sym == SDLK_d) {
-          move_player(&j, screen_w, 1);
-        }
+        } /* else if (event.key.keysym.sym == SDLK_q) {
+           move_player(&j, screen_w, 0);
+         } else if (event.key.keysym.sym == SDLK_d) {
+           move_player(&j, screen_w, 1);
+         }*/
       }
     }
+
+    const Uint8 *keystates = SDL_GetKeyboardState(NULL);
+    if (keystates[SDL_SCANCODE_LEFT]) {
+      move_player(&j, screen_w, 0);
+    }
+    if (keystates[SDL_SCANCODE_RIGHT]) {
+      move_player(&j, screen_w, 1);
+    }
+
     int fin = 1;
     for (int i = 0; i < brick_count; i++) {
       if (bricks[i].active == 1) {
@@ -264,11 +290,12 @@ int main(int argc, char **argv) {
     if (fin == 1) {
       SDL_Delay(2000);
       running = SDL_FALSE;
-      printf("Fin de l'animation !\n");
+      printf("C'est gagné ! GG !\n");
     }
 
     move_ball(&ball, screen_w, screen_h);
     gerer_collisions_bricks(&ball, bricks, brick_count);
+    check_collision_player(&ball, &j);
 
     SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
     SDL_RenderClear(renderer);
