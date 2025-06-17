@@ -38,6 +38,35 @@ void end_sdl(char ok,                  // fin normale : ok = 0 ; anormale ok = 1
   }
 }
 
+void play_with_texture_1_1(SDL_Texture *my_texture, SDL_Window *window,
+                           SDL_Renderer *renderer) {
+  SDL_Rect source =
+               {0}, // Rectangle définissant la zone de la texture à récupérer
+      window_dimensions = {0}, // Rectangle définissant la fenêtre, on
+                               // n'utilisera que largeur et hauteur
+      destination = {0}; // Rectangle définissant où la zone_source doit être
+                         // déposée dans le renderer
+
+  SDL_GetWindowSize(
+      window, &window_dimensions.w,
+      &window_dimensions.h); // Récupération des dimensions de la fenêtre
+  SDL_QueryTexture(my_texture, NULL, NULL, &source.w,
+                   &source.h); // Récupération des dimensions de l'image
+
+  destination = window_dimensions; // On fixe les dimensions de l'affichage à
+                                   // celles de la fenêtre
+
+  /* On veut afficher la texture de façon à ce que l'image occupe la totalité de
+   * la fenêtre */
+
+  SDL_RenderCopy(renderer, my_texture, &source,
+                 &destination); // Création de l'élément à afficher
+  // SDL_RenderPresent(renderer);  // Affichage
+  // SDL_Delay(2000);
+
+  SDL_RenderClear(renderer); // Effacer la fenêtre
+}
+
 void play_with_texture_4(SDL_Texture *my_texture, SDL_Window *window,
                          SDL_Renderer *renderer) {
   SDL_Rect source = {0}, // Rectangle définissant la zone totale de la planche
@@ -60,8 +89,8 @@ void play_with_texture_4(SDL_Texture *my_texture, SDL_Window *window,
   float zoom = 2; // zoom, car ces images sont un peu petites
   int offset_x = source.w / nb_images, // La largeur d'une vignette de l'image,
                                        // marche car la planche est bien réglée
-      offset_y = source.h / 4; // La hauteur d'une vignette de l'image, marche
-                               // car la planche est bien réglée
+      offset_y = source.h / 12; // La hauteur d'une vignette de l'image, marche
+                                // car la planche est bien réglée
 
   state.x = 0; // La première vignette est en début de ligne
   state.y =
@@ -109,9 +138,9 @@ void play_with_texture_5(SDL_Texture *bg_texture, SDL_Texture *my_texture,
 
   int nb_images = 40; //  Il y a 8 vignette dans la ligne qui nous intéresse
   int nb_images_animation = 1 * nb_images; //
-  float zoom = 2;              // zoom, car ces images sont un peu petites
-  int offset_x = source.w / 4, // La largeur d'une vignette de l'image
-      offset_y = source.h / 5; // La hauteur d'une vignette de l'image
+  float zoom = 2;               // zoom, car ces images sont un peu petites
+  int offset_x = source.w / 8,  // La largeur d'une vignette de l'image
+      offset_y = source.h / 12; // La hauteur d'une vignette de l'image
   SDL_Rect state[40]; // Tableau qui stocke les vignettes dans le bon ordre pour
                       // l'animation
 
@@ -145,7 +174,7 @@ void play_with_texture_5(SDL_Texture *bg_texture, SDL_Texture *my_texture,
       window_dimensions.h * 0.7; // Position en y pour l'affichage du sprite
 
   i = 0;
-  for (int cpt = 0; cpt < nb_images_amination; ++cpt) {
+  for (int cpt = 0; cpt < nb_images_animation; ++cpt) {
     play_with_texture_1_1(bg_texture, // identique à play_with_texture_1, où on
                                       // a enlevé l'affichage et la pause
                           window, renderer);
@@ -196,13 +225,13 @@ int main(int argc, char **argv) {
   int nb_it = 200;
   SDL_Texture *my_texture;
   my_texture = IMG_LoadTexture(renderer, "Male2.webp");
-  SDL_Texture *bg;
-  my_texture = IMG_LoadTexture(renderer, "image.webp");
+  SDL_Texture *back;
+  back = IMG_LoadTexture(renderer, "image.webp");
   if (my_texture == NULL)
     end_sdl(0, "Echec du chargement de l'image dans la texture", window,
             renderer);
 
-  SDL_bool running = SDL_TRUE;
+  /*SDL_bool running = SDL_TRUE;
   while (running) {
 
     SDL_Event event;
@@ -226,8 +255,9 @@ int main(int argc, char **argv) {
       // i++;
       // SDL_Delay(30); // Pause en ms
     }
-  }
-  play_with_texture_5(my_texture, window, renderer, bg);
+  }*/
+  play_with_texture_5(back, my_texture, window, renderer);
+  // play_with_texture_4(my_texture, window, renderer);
 
   /* on referme proprement la SDL */
   end_sdl(1, "Normal ending", window, renderer);
