@@ -86,7 +86,7 @@ int main(int argc, char **argv)
     int offset_x = 32; // Largeur d'une vignette de sprite
     int offset_y = 48; // Hauteur d'une vignette de sprite
     int speed = 8;
-
+    int current_frame;
     SDL_Rect
         source = {0},            // Rectangle définissant la zone totale de la planche
         window_dimensions = {0}, // Rectangle définissant la fenêtre, on n'utilisera que largeur et hauteur
@@ -103,13 +103,13 @@ int main(int argc, char **argv)
     SDL_bool program_on = SDL_TRUE;
     SDL_Event event;
     int nbframe = 0;
-
+    int is_moving = 0;
     float background_offset = 0;
     float background_speed = speed / 4.0;
 
     int bg_width, bg_height;
     SDL_QueryTexture(bg_textures[0], NULL, NULL, &bg_width, &bg_height); // les images ont toutes la même taille
-
+    SDL_RendererFlip flip = SDL_FLIP_NONE;
     while (program_on)
     {
         while (SDL_PollEvent(&event))
@@ -122,14 +122,34 @@ int main(int argc, char **argv)
                 window_dimensions.h = event.window.data2;
             }
         }
+        const Uint8 *keystate = SDL_GetKeyboardState(NULL); // plus fluide
 
+        is_moving = 0;
+        // les binds QWERTY
+        if (keystate[SDL_SCANCODE_A])
+        {
+            sprite_x -= speed;
+            is_moving = 1;
+            flip = SDL_FLIP_HORIZONTAL;  // il va vers la gauche
+        }
+        if (keystate[SDL_SCANCODE_D])
+        {
+            sprite_x += speed;
+            is_moving = 1;
+            flip = SDL_FLIP_NONE;  //
+        }
+
+        if (sprite_x < 0)
+            sprite_x = 0;
+        if (sprite_x + offset_x * zoom > window_dimensions.w)
+            sprite_x = window_dimensions.w - offset_x * zoom;
         SDL_RenderClear(renderer);
 
         float scale = (float)window_dimensions.h / bg_height;
         int dest_w = (int)(bg_width * scale);
         int dest_h = window_dimensions.h;
 
-        for (int i = 0; i < NB_BG_IMAGES; i++) //pour chaque image du parallax
+        for (int i = 0; i < NB_BG_IMAGES; i++) // pour chaque image du parallax
         {
             float layer_speed = background_speed * (0.1f + 0.9f * (float)(i) / (NB_BG_IMAGES - 1));
             float offset = fmod(background_offset * layer_speed, dest_w);
@@ -143,14 +163,14 @@ int main(int argc, char **argv)
 
         background_offset += 1.0f; // vitesse globale
 
-        
-        state.x = (nbframe % nb_images) * offset_x;
+        current_frame = is_moving ? (nbframe % nb_images) : 0;
+        state.x = current_frame * offset_x;
         state.y = 3 * offset_y;
         state.w = offset_x;
         state.h = offset_y;
 
-        destination.x = sprite_x; //pour le sprite
-        destination.y = (window_dimensions.h - offset_y * zoom) / 2;
+        destination.x = sprite_x;
+        destination.y = 450;
         destination.w = offset_x * zoom; // Largeur du sprite à l'écran
         destination.h = offset_y * zoom;
 
@@ -159,10 +179,13 @@ int main(int argc, char **argv)
         SDL_RenderPresent(renderer);
 
         SDL_Delay(80);
-        nbframe++;
-        sprite_x -= speed;
-        if (sprite_x + destination.w < 0)
-            sprite_x = window_dimensions.w;
+        if (is_moving)
+            nbframe++;
+        else
+            nbframe = 0;
+        // sprite_x -= speed;
+        // if (sprite_x + destination.w < 0)
+        //   sprite_x = window_dimensions.w;
     }
 
     SDL_DestroyTexture(sprite_sheet);
