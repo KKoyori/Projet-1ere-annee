@@ -30,3 +30,7 @@ De cette façon, lorsque ce bug apparaît, il me suffit d'appuyer sur la touche 
 15h00 : question par rapport au travail effectué sur les animations
 réponse : satisfaisant mais doit travailler les collisions entre le slime et le personnage
 objectif : finaliser les collisions à l'aide de hitbox visuelles pour pouvoir debug
+
+Aujourd'hui nous avons réalisé des travaux sur des animations avec SDL2 avec des sprites et
+des parallax essentiellement. Le tout sous la forme de petits jeux ou d'animations interactives.
+Demain nous commencerons le travail de groupe sur les transformations du plan.
