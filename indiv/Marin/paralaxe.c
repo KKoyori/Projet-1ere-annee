@@ -77,8 +77,8 @@ void jeu_texte() {
   int position = LINE_LENGTH / 2; // position initiale au centre
   char input;
 
-  printf(
-      "Déplace le 'A' avec q (gauche) et d (droite). Tape x pour quitter.\n");
+  printf("Déplace le 'A' avec q (gauche) et d (droite), 'E' pour attaquer. "
+         "Tape x pour quitter.\n");
 
   while (1) {
     for (int i = 0; i < LINE_LENGTH; i++) {
@@ -99,6 +99,8 @@ void jeu_texte() {
     } else if (input == 'd') {
       if (position < LINE_LENGTH - 1)
         position++;
+    } else if (input == 'e') {
+      printf("\nAttaque !\n");
     } else if (input == 'x') {
       break;
     }
