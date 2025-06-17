@@ -53,32 +53,40 @@ int verif_collision(SDL_Rect a, SDL_Rect b)
 
 int main(int argc, char **argv)
 {
-    if (argc > 1 && strcmp(argv[1], "text") == 0) // mode texte
+        if (argc > 1 && strcmp(argv[1], "text") == 0) // mode texte
     {
         int taille = 30;
         int pos = 29;
         int slime_pos = 0;
-        char input[10];
+        int old_pos, old_slime_pos;
+        char input[10] = "";
+        int i = 0;
+        int a_saute;
 
         while (input[0] != 'e')
         {
-            for (int i = 0; i < taille; i++)
+            // terrain
+            for (i = 0; i < taille; i++)
             {
-                if (i == pos && i == slime_pos)
-                    printf("Xo");
-                else if (i == pos)
-                    printf("X");
+                if (i == pos)
+                    printf("X"); // joueur
                 else if (i == slime_pos)
-                    printf("o");
+                    printf("o"); // slime
                 else
                     printf("-");
             }
             printf("\n");
-
+            
+            // ask user
             printf("Déplacer (q=gauche, d=droite, z=saut, e=exit): ");
             if (!fgets(input, sizeof(input), stdin))
                 break;
 
+            old_pos = pos;
+            old_slime_pos = slime_pos;
+            a_saute = 0;
+
+            // déplacements joueur
             if (input[0] == 'q' && pos > 0)
             {
                 pos--;
@@ -87,15 +95,33 @@ int main(int argc, char **argv)
             {
                 pos++;
             }
+            
             else if (input[0] == 'z')
             {
-                printf("le personnage saute !\n");
+                printf("le personnage saute\n");
                 printf("Appuyez sur entrée pour continuer\n");
                 fgets(input, sizeof(input), stdin);
+                a_saute = 1;
             }
+
+            // déplacements slime
             slime_pos++;
             if (slime_pos >= taille)
-                slime_pos = 0; // recommence au début
+                slime_pos = 0;
+
+            // swap = collision
+            if (pos == old_slime_pos && slime_pos == old_pos && a_saute==0)
+            {
+                system("clear");
+                printf("Game-Over !\n");
+                return 0;
+            }
+            if(pos == slime_pos && a_saute == 0){
+                system("clear");
+                printf("Game-Over !\n");
+                return 0;
+            }
+
             system("clear");
         }
     }
@@ -181,17 +207,17 @@ int main(int argc, char **argv)
         int slime_x = -slime_offset_x * slime_zoom;
         int slime_y = sol; // même hauteur que le sol
 
-        SDL_Rect player_rect = {//hitbox joueur
-            destination.x + 10,
-            destination.y + 10,
-            destination.w - 20,
-            destination.h - 10};
+        SDL_Rect player_rect = {// hitbox joueur
+                                destination.x + 10,
+                                destination.y + 10,
+                                destination.w - 20,
+                                destination.h - 10};
 
-        SDL_Rect slime_rect = { //hitbox slime
-            slime_x + 5,
-            slime_y + offset_y * zoom - slime_offset_y * slime_zoom + 2,
-            slime_offset_x * slime_zoom - 10,
-            slime_offset_y * slime_zoom - 5};
+        SDL_Rect slime_rect = {// hitbox slime
+                               slime_x + 5,
+                               slime_y + offset_y * zoom - slime_offset_y * slime_zoom + 2,
+                               slime_offset_x * slime_zoom - 10,
+                               slime_offset_y * slime_zoom - 5};
 
         while (program_on)
         {
