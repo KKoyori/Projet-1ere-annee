@@ -76,9 +76,9 @@ void jeu_texte() {
 #define LINE_LENGTH 25
 #define BUILDING_HEIGHT 5
 
-  char line[LINE_LENGTH + 1];
   int position = LINE_LENGTH / 2; // position initiale au centre
   char input;
+  int attack = 0;
 
   // Générer des hauteurs aléatoires pour chaque immeuble
   int buildings[LINE_LENGTH];
@@ -87,8 +87,9 @@ void jeu_texte() {
     buildings[i] = 1 + rand() % BUILDING_HEIGHT; // entre 1 et 5
   }
 
-  printf(
-      "Déplace le 'A' avec q (gauche) et d (droite). Tape x pour quitter.\n");
+  printf("Déplace le 'A' avec q (gauche) et d (droite), attaque avec e. Tape x "
+         "pour "
+         "quitter/mourir.\n");
 
   while (1) {
     // Affichage des immeubles - plusieurs lignes, de haut en bas
@@ -111,7 +112,10 @@ void jeu_texte() {
         printf("---");
     }
     printf("\n");
-
+    if (attack == 1) {
+      printf("Attaque !\n");
+      attack = 0;
+    }
     input = getchar();
     while (getchar() != '\n')
       ; // vider le buffer
@@ -127,13 +131,6 @@ void jeu_texte() {
     } else if (input == 'x') {
       break;
     }
-
-// Pour que ça ne défile pas trop vite, on peut vider la console
-#ifdef _WIN32
-    system("cls");
-#else
-    system("clear");
-#endif
   }
   printf("\nFin du jeu texte.\n");
 }
