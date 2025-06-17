@@ -89,12 +89,11 @@ void play_with_texture_4(SDL_Texture *my_texture, SDL_Window *window,
   float zoom = 2; // zoom, car ces images sont un peu petites
   int offset_x = source.w / nb_images, // La largeur d'une vignette de l'image,
                                        // marche car la planche est bien réglée
-      offset_y = source.h / 12; // La hauteur d'une vignette de l'image, marche
-                                // car la planche est bien réglée
+      offset_y = source.h; // La hauteur d'une vignette de l'image, marche
+                           // car la planche est bien réglée
 
   state.x = 0; // La première vignette est en début de ligne
-  state.y =
-      3 * offset_y; // On s'intéresse à la 4ème ligne, le bonhomme qui court
+  state.y = 0; // On s'intéresse à la 4ème ligne, le bonhomme qui court
   state.w = offset_x; // Largeur de la vignette
   state.h = offset_y; // Hauteur de la vignette
 
@@ -138,9 +137,9 @@ void play_with_texture_5(SDL_Texture *bg_texture, SDL_Texture *my_texture,
 
   int nb_images = 40; //  Il y a 8 vignette dans la ligne qui nous intéresse
   int nb_images_animation = 1 * nb_images; //
-  float zoom = 2;               // zoom, car ces images sont un peu petites
-  int offset_x = source.w / 8,  // La largeur d'une vignette de l'image
-      offset_y = source.h / 12; // La hauteur d'une vignette de l'image
+  float zoom = 2;              // zoom, car ces images sont un peu petites
+  int offset_x = source.w / 8, // La largeur d'une vignette de l'image
+      offset_y = source.h;     // La hauteur d'une vignette de l'image
   SDL_Rect state[40]; // Tableau qui stocke les vignettes dans le bon ordre pour
                       // l'animation
 
@@ -224,9 +223,9 @@ int main(int argc, char **argv) {
   int i = 0;
   int nb_it = 200;
   SDL_Texture *my_texture;
-  my_texture = IMG_LoadTexture(renderer, "Male2.webp");
+  my_texture = IMG_LoadTexture(renderer, "perso/Walk.png");
   SDL_Texture *back;
-  back = IMG_LoadTexture(renderer, "image.webp");
+  back = IMG_LoadTexture(renderer, "bg/terrace.png");
   if (my_texture == NULL)
     end_sdl(0, "Echec du chargement de l'image dans la texture", window,
             renderer);
