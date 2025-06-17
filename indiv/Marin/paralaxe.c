@@ -177,12 +177,15 @@ int main() {
       }
     }
 
-    float parallaxFactors[6] = {0.1f, 0.2f, 0.35f, 0.5f, 0.7f, 0.9f};
+    float parallaxFactors[6] = {0.15f, 0.3f, 0.525f, 0.75f, 1.05f, 1.35f};
+
     int bgWidth = 576; // largeur des images de fond
 
-    for (int i = 0; i < 6; ++i) {
-      bgOffsets[i] -= player.velocityX * parallaxFactors[i];
-      bgOffsets[i] = wrapOffset(bgOffsets[i], bgWidth);
+    if (player.state != STATE_DEATH) {
+      for (int i = 0; i < 6; ++i) {
+        bgOffsets[i] -= player.velocityX * parallaxFactors[i];
+        bgOffsets[i] = wrapOffset(bgOffsets[i], bgWidth);
+      }
     }
 
     if (!deathTriggered) {
