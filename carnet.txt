@@ -14,3 +14,11 @@ réponse : oui, c'est améliorable pour faire un jeu par exemple
 
 Aujourd'hui nous avons fini les 2 premières parties sur les bases de la SDL2.
 Demain nous prévoyons de faire la partie sur la manipulation des textures.
+
+-- Mardi 17/06/25 --
+
+9h30 : question par rapport à l'animation d'une image
+motif : difficultés à faire en sorte que l'animation se fasse tant qu'on n'a pas volontairement quitté avec une touche
+solution : il faut sortir la boucle for de play_with_texture3 et passer le i et le nb_it en paramètres ET appeler la fonction dans la boucle event du main.
+bonus : découverte du alt + DOWN/UP & conseils pour optimiser un code, le rendre + agréable lors de création de gros jeux.
+
