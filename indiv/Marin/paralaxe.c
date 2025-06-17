@@ -5,7 +5,7 @@
 
 #define SCREEN_WIDTH 800
 #define SCREEN_HEIGHT 600
-#define PLAYER_SPEED 5
+#define PLAYER_SPEED 3
 
 #define FRAME_WIDTH 128
 #define FRAME_HEIGHT 128
