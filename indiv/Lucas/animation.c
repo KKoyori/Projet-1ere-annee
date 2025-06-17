@@ -53,7 +53,7 @@ int verif_collision(SDL_Rect a, SDL_Rect b)
 
 int main(int argc, char **argv)
 {
-        if (argc > 1 && strcmp(argv[1], "text") == 0) // mode texte
+    if (argc > 1 && strcmp(argv[1], "text") == 0) // mode texte
     {
         int taille = 30;
         int pos = 29;
@@ -76,7 +76,7 @@ int main(int argc, char **argv)
                     printf("-");
             }
             printf("\n");
-            
+
             // ask user
             printf("Déplacer (q=gauche, d=droite, z=saut, e=exit): ");
             if (!fgets(input, sizeof(input), stdin))
@@ -95,7 +95,7 @@ int main(int argc, char **argv)
             {
                 pos++;
             }
-            
+
             else if (input[0] == 'z')
             {
                 printf("le personnage saute\n");
@@ -110,13 +110,14 @@ int main(int argc, char **argv)
                 slime_pos = 0;
 
             // swap = collision
-            if (pos == old_slime_pos && slime_pos == old_pos && a_saute==0)
+            if (pos == old_slime_pos && slime_pos == old_pos && a_saute == 0)
             {
                 system("clear");
                 printf("Game-Over !\n");
                 return 0;
             }
-            if(pos == slime_pos && a_saute == 0){
+            if (pos == slime_pos && a_saute == 0)
+            {
                 system("clear");
                 printf("Game-Over !\n");
                 return 0;
@@ -273,10 +274,22 @@ int main(int argc, char **argv)
             float scale = (float)window_dimensions.h / bg_height;
             int dest_w = (int)(bg_width * scale);
             int dest_h = window_dimensions.h;
+            float layer_speed;
 
-            for (int i = 0; i < NB_BG_IMAGES; i++) // pour chaque image du parallax
+            for (int i = NB_BG_IMAGES-1; i > 1; i--) // pour chaque image du parallax (sauf la 1 et la dernière)
             {
-                float layer_speed = background_speed * (0.1f + 0.9f * (float)(i) / (NB_BG_IMAGES - 1));
+                if (i == 3)
+                {                                           
+                    layer_speed = 2.5; //piliers
+                }
+                else if (i == 2)
+                {                                           
+                    layer_speed = 5; //sol
+                }
+                else
+                {
+                    layer_speed = background_speed * (0.1f + 0.9f * (float)(i) / (NB_BG_IMAGES - 1));
+                }
                 float offset = fmod(background_offset * layer_speed, dest_w);
 
                 SDL_Rect dest1 = {(int)(-offset), 0, dest_w, dest_h};
@@ -284,6 +297,7 @@ int main(int argc, char **argv)
 
                 SDL_RenderCopy(renderer, bg_textures[i], NULL, &dest1);
                 SDL_RenderCopy(renderer, bg_textures[i], NULL, &dest2);
+                
             }
 
             background_offset += 1.0f; // vitesse globale
