@@ -2,6 +2,8 @@
 #include <SDL2/SDL_image.h>
 #include <SDL2/SDL_ttf.h>
 #include <stdbool.h>
+#include <stdio.h>
+#include <string.h>
 
 #define SCREEN_WIDTH 576
 #define SCREEN_HEIGHT 324
@@ -68,7 +70,87 @@ float wrapOffset(float offset, int width) {
   return offset;
 }
 
-int main() {
+int main(int argc, char *argv[]) {
+  bool textMode = false;
+  for (int i = 1; i < argc; ++i) {
+    if (strcmp(argv[i], "--text") == 0) {
+      textMode = true;
+      break;
+    }
+  }
+
+  if (textMode) {
+    printf("Mode textuel activé\n");
+
+    Player player = {.rect = {0, 0, FRAME_WIDTH, FRAME_HEIGHT},
+                     .velocityX = 0,
+                     .currentFrame = 0,
+                     .frameTimer = 0,
+                     .state = STATE_IDLE,
+                     .flip = SDL_FLIP_NONE,
+                     .isShooting = false};
+
+    char input;
+    bool running = true;
+    printf("Commandes : [g]auche, [d]roite, [s]hoot, [m]ourir, [q]uitter\n");
+
+    while (running) {
+      printf("\nÉtat: %s | Position X: %d | Frame: %d\n",
+             player.state == STATE_IDLE    ? "IDLE"
+             : player.state == STATE_WALK  ? "WALK"
+             : player.state == STATE_SHOOT ? "SHOOT"
+             : player.state == STATE_DEATH ? "DEATH"
+                                           : "UNKNOWN",
+             player.rect.x, player.currentFrame);
+
+      printf("Entrée: ");
+      scanf(" %c", &input);
+
+      switch (input) {
+      case 'g':
+        player.velocityX = -PLAYER_SPEED;
+        player.rect.x += player.velocityX;
+        player.state = STATE_WALK;
+        break;
+      case 'd':
+        player.velocityX = PLAYER_SPEED;
+        player.rect.x += player.velocityX;
+        player.state = STATE_WALK;
+        break;
+      case 's':
+        player.state = STATE_SHOOT;
+        player.isShooting = true;
+        break;
+      case 'm':
+        player.state = STATE_DEATH;
+        break;
+      case 'q':
+        running = false;
+        continue;
+      default:
+        player.state = STATE_IDLE;
+        break;
+      }
+
+      player.currentFrame++;
+      if (player.currentFrame >= getFrameCount(player.state)) {
+        if (player.state == STATE_SHOOT) {
+          player.state = STATE_IDLE;
+          player.isShooting = false;
+        } else if (player.state == STATE_DEATH) {
+          printf("Game Over. Fermeture dans 3 secondes...\n");
+          SDL_Delay(3000);
+          running = false;
+        }
+        player.currentFrame = 0;
+      }
+    }
+
+    return 0;
+  }
+
+  // ----- MODE SDL GRAPHIQUE CI-DESSOUS -----
+
   printf("-- Contrôles ---\n");
   printf("Flèches gauche/droite : Déplacer le personnage\n");
   printf("Espace : Tirer\n");
@@ -99,7 +181,6 @@ int main() {
   TTF_Font *font = TTF_OpenFont("KRUNCH.ttf", 64);
   if (!font) {
     fprintf(stderr, "Erreur chargement police : %s\n", TTF_GetError());
-    // Nettoyage SDL avant sortie
     SDL_DestroyRenderer(renderer);
     SDL_DestroyWindow(window);
     IMG_Quit();
@@ -108,14 +189,12 @@ int main() {
   }
 
   SDL_Texture *bgLayers[6];
-  bgLayers[0] =
-      IMG_LoadTexture(renderer, "./background/layer1.png"); // le plus éloigné
+  bgLayers[0] = IMG_LoadTexture(renderer, "./background/layer1.png");
   bgLayers[1] = IMG_LoadTexture(renderer, "./background/layer2.png");
   bgLayers[2] = IMG_LoadTexture(renderer, "./background/layer3.png");
   bgLayers[3] = IMG_LoadTexture(renderer, "./background/layer4.png");
   bgLayers[4] = IMG_LoadTexture(renderer, "./background/layer5.png");
-  bgLayers[5] =
-      IMG_LoadTexture(renderer, "./background/layer6.png"); // le plus proche
+  bgLayers[5] = IMG_LoadTexture(renderer, "./background/layer6.png");
 
   float bgOffsets[6] = {0};
 
@@ -144,7 +223,6 @@ int main() {
         running = false;
       }
       if (event.type == SDL_KEYDOWN && event.key.keysym.sym == SDLK_d) {
-        // Déclenchement de l'état de mort
         if (!deathTriggered) {
           player.state = STATE_DEATH;
           player.isShooting = false;
@@ -156,30 +234,22 @@ int main() {
       }
     }
 
-    // Entrées clavier
     const Uint8 *keystates = SDL_GetKeyboardState(NULL);
-
-    // Mouvement
     player.velocityX = 0;
     if (!player.isShooting) {
       if (keystates[SDL_SCANCODE_LEFT]) {
         player.velocityX = -PLAYER_SPEED;
-        if (player.state != STATE_DEATH) {
+        if (player.state != STATE_DEATH)
           player.flip = SDL_FLIP_HORIZONTAL;
-        }
       } else if (keystates[SDL_SCANCODE_RIGHT]) {
-
         player.velocityX = PLAYER_SPEED;
-        if (player.state != STATE_DEATH) {
-
+        if (player.state != STATE_DEATH)
           player.flip = SDL_FLIP_NONE;
-        }
       }
     }
 
     float parallaxFactors[6] = {0.15f, 0.3f, 0.525f, 0.75f, 1.05f, 1.35f};
-
-    int bgWidth = 576; // largeur des images de fond
+    int bgWidth = 576;
 
     if (player.state != STATE_DEATH) {
       for (int i = 0; i < 6; ++i) {
@@ -195,19 +265,11 @@ int main() {
         player.currentFrame = 0;
         player.frameTimer = 0;
       } else if (!player.isShooting) {
-        if (player.velocityX != 0) {
-          player.state = STATE_WALK;
-        } else {
-          player.state = STATE_IDLE;
-        }
+        player.state = (player.velocityX != 0) ? STATE_WALK : STATE_IDLE;
       }
     }
-    // Sinon on reste en STATE_DEATH, donc ne rien faire pour changer state
-
-    // Mise à jour position joueur
 
     if (player.state != STATE_DEATH) {
-
       player.rect.x += player.velocityX;
       if (player.rect.x < 0)
         player.rect.x = 0;
@@ -215,7 +277,6 @@ int main() {
         player.rect.x = SCREEN_WIDTH - FRAME_WIDTH;
     }
 
-    // Animation
     player.frameTimer++;
     if (player.frameTimer >= 5) {
       player.currentFrame++;
@@ -223,8 +284,7 @@ int main() {
 
       if (player.currentFrame >= getFrameCount(player.state)) {
         if (player.state == STATE_DEATH) {
-          player.currentFrame = getFrameCount(STATE_DEATH) -
-                                1; // Bloque sur la dernière frame de mort
+          player.currentFrame = getFrameCount(STATE_DEATH) - 1;
         } else if (player.isShooting) {
           player.isShooting = false;
           player.state = (player.velocityX != 0) ? STATE_WALK : STATE_IDLE;
@@ -241,8 +301,6 @@ int main() {
     srcRect.h = FRAME_HEIGHT;
 
     SDL_RenderClear(renderer);
-
-    // Dessiner les 6 couches de background avec parallaxe
     for (int i = 0; i < 6; ++i) {
       SDL_Rect dst1 = {(int)bgOffsets[i], 0, bgWidth, SCREEN_HEIGHT};
       SDL_Rect dst2 = {(int)bgOffsets[i] + bgWidth, 0, bgWidth, SCREEN_HEIGHT};
@@ -251,39 +309,32 @@ int main() {
       SDL_RenderCopy(renderer, bgLayers[i], NULL, &dst2);
     }
 
-    // Ensuite, dessin du joueur
     SDL_Texture *currentTexture = getTextureForState(
         player.state, idleTexture, walkTexture, shootTexture, deathTexture);
     SDL_RenderCopyEx(renderer, currentTexture, &srcRect, &player.rect, 0, NULL,
                      player.flip);
 
-    // Si on est mort, on attend 3 secondes avant de quitter
     if (deathTriggered) {
       SDL_Color white = {255, 255, 255, 255};
       SDL_Surface *surface = TTF_RenderText_Blended(font, "GAME OVER", white);
-      if (!surface) {
-        fprintf(stderr, "Erreur TTF_RenderText_Blended: %s\n", TTF_GetError());
-      } else {
+      if (surface) {
         SDL_Texture *textTexture =
             SDL_CreateTextureFromSurface(renderer, surface);
-        if (!textTexture) {
-          fprintf(stderr, "Erreur SDL_CreateTextureFromSurface: %s\n",
-                  SDL_GetError());
-        } else {
+        if (textTexture) {
           SDL_Rect textRect;
           textRect.w = surface->w;
           textRect.h = surface->h;
           textRect.x = (SCREEN_WIDTH - textRect.w) / 2;
           textRect.y = (SCREEN_HEIGHT - textRect.h) / 2;
-
           SDL_RenderCopy(renderer, textTexture, NULL, &textRect);
-
           SDL_DestroyTexture(textTexture);
         }
         SDL_FreeSurface(surface);
       }
     }
+
     SDL_RenderPresent(renderer);
+
     if (deathTriggered && SDL_GetTicks() - deathStartTime >= 3000) {
       running = false;
     }
