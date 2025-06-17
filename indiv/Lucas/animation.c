@@ -101,7 +101,7 @@ int main(int argc, char **argv)
         SDL_Window *window = SDL_CreateWindow("Animation",
                                               SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
                                               800, 600,
-                                              SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE);
+                                              SDL_WINDOW_SHOWN); // pas redimensionnable
         end_sdl(window != NULL, "Création fenêtre", window, NULL);
 
         SDL_Renderer *renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED);
@@ -130,9 +130,12 @@ int main(int argc, char **argv)
         SDL_GetWindowSize(window, // Récupération des dimensions de la fenêtre
                           &window_dimensions.w,
                           &window_dimensions.h);
-
+        int sol = 450;
         int sprite_x = window_dimensions.w - offset_x * zoom;
-        int sprite_y = (window_dimensions.h - offset_y * zoom) / 2;
+        int sprite_y = sol;
+        int saut_y = 0;
+        int gravite = 2;
+        int force_du_saut = -16;
 
         SDL_bool program_on = SDL_TRUE;
         SDL_Event event;
@@ -144,6 +147,7 @@ int main(int argc, char **argv)
         int bg_width, bg_height;
         SDL_QueryTexture(bg_textures[0], NULL, NULL, &bg_width, &bg_height); // les images ont toutes la même taille
         SDL_RendererFlip flip = SDL_FLIP_NONE;
+
         while (program_on)
         {
             while (SDL_PollEvent(&event))
@@ -166,12 +170,28 @@ int main(int argc, char **argv)
                 is_moving = 1;
                 flip = SDL_FLIP_NONE; // il regarde à gauche
             }
+
             if (keystate[SDL_SCANCODE_D])
             {
                 sprite_x += speed;
                 is_moving = 1;
                 flip = SDL_FLIP_HORIZONTAL; // vers la droite
             }
+
+            if (keystate[SDL_SCANCODE_SPACE] && sprite_y == sol)
+            {
+                is_moving = 1;
+                saut_y = force_du_saut;
+            }
+
+            sprite_y += saut_y;
+            saut_y += gravite;
+
+            if (sprite_y > sol)
+            {
+                sprite_y = sol;
+                saut_y = 0;
+            } // empeche de tomber dans le sol apres un saut
 
             if (sprite_x < 0)
                 sprite_x = 0;
@@ -204,7 +224,7 @@ int main(int argc, char **argv)
             state.h = offset_y;
 
             destination.x = sprite_x;
-            destination.y = 450;
+            destination.y = sprite_y + 0.5;
             destination.w = offset_x * zoom; // Largeur du sprite à l'écran
             destination.h = offset_y * zoom;
 
@@ -212,12 +232,12 @@ int main(int argc, char **argv)
 
             SDL_RenderPresent(renderer);
 
-            SDL_Delay(80);
+            SDL_Delay(30);
             if (is_moving)
                 nbframe++;
             else
                 nbframe = 0;
-            // sprite_x -= speed;
+            // sprite_x -= speed; pour que le perso bouge tout seul
             // if (sprite_x + destination.w < 0)
             //   sprite_x = window_dimensions.w;
         }
