@@ -2,6 +2,9 @@
 #include <SDL2/SDL_image.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <math.h>
+
+#define NB_BG_IMAGES 7
 
 void end_sdl(char ok, char const *msg, SDL_Window *window, SDL_Renderer *renderer)
 {
@@ -58,6 +61,9 @@ int main(int argc, char **argv)
         return EXIT_FAILURE;
     }
 
+    SDL_Texture *bg_textures[NB_BG_IMAGES];
+    char filename[100];
+
     SDL_Window *window = SDL_CreateWindow("Animation sprite WebP",
                                           SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
                                           800, 600,
@@ -68,7 +74,12 @@ int main(int argc, char **argv)
     end_sdl(renderer != NULL, "Création renderer", window, NULL);
 
     SDL_Texture *sprite_sheet = load_texture_from_image("sprites/Male3.webp", window, renderer);
-    SDL_Texture *bg_texture = load_texture_from_image("sprites/a.jpg", window, renderer);
+
+    for (int i = 0; i < NB_BG_IMAGES; i++)
+    {
+        snprintf(filename, sizeof(filename), "sprites/parallax/background2/%d.png", i + 1);
+        bg_textures[i] = load_texture_from_image(filename, window, renderer);
+    }
 
     int nb_images = 8; // Il y a 3 vignettes dans la ligne du personnage (par exemple 3 sprites par animation)
     float zoom = 2.0;  // zoom, car ces images sont un peu petites
@@ -87,10 +98,17 @@ int main(int argc, char **argv)
                       &window_dimensions.h);
 
     int sprite_x = window_dimensions.w - offset_x * zoom;
+    int sprite_y = (window_dimensions.h - offset_y * zoom) / 2;
 
     SDL_bool program_on = SDL_TRUE;
     SDL_Event event;
     int nbframe = 0;
+
+    float background_offset = 0;
+    float background_speed = speed / 4.0;
+
+    int bg_width, bg_height;
+    SDL_QueryTexture(bg_textures[0], NULL, NULL, &bg_width, &bg_height); // les images ont toutes la même taille
 
     while (program_on)
     {
@@ -105,32 +123,54 @@ int main(int argc, char **argv)
             }
         }
 
+        SDL_RenderClear(renderer);
+
+        float scale = (float)window_dimensions.h / bg_height;
+        int dest_w = (int)(bg_width * scale);
+        int dest_h = window_dimensions.h;
+
+        for (int i = 0; i < NB_BG_IMAGES; i++) //pour chaque image du parallax
+        {
+            float layer_speed = background_speed * (0.1f + 0.9f * (float)(i) / (NB_BG_IMAGES - 1));
+            float offset = fmod(background_offset * layer_speed, dest_w);
+
+            SDL_Rect dest1 = {(int)(-offset), 0, dest_w, dest_h};
+            SDL_Rect dest2 = {(int)(-offset) + dest_w, 0, dest_w, dest_h};
+
+            SDL_RenderCopy(renderer, bg_textures[i], NULL, &dest1);
+            SDL_RenderCopy(renderer, bg_textures[i], NULL, &dest2);
+        }
+
+        background_offset += 1.0f; // vitesse globale
+
+        
         state.x = (nbframe % nb_images) * offset_x;
         state.y = 3 * offset_y;
-        state.w = offset_x; // Largeur de la vignette
-        state.h = offset_y; // Hauteur de la vignette
+        state.w = offset_x;
+        state.h = offset_y;
 
-        destination.x = sprite_x;
-        destination.y = (window_dimensions.h - offset_y) / 2;
+        destination.x = sprite_x; //pour le sprite
+        destination.y = (window_dimensions.h - offset_y * zoom) / 2;
         destination.w = offset_x * zoom; // Largeur du sprite à l'écran
-        destination.h = offset_y * zoom; // Hauteur du sprite à l'écran
+        destination.h = offset_y * zoom;
 
-        SDL_RenderClear(renderer);
-        SDL_RenderCopy(renderer, bg_texture, NULL, NULL); // image de fond étirée sur toute la fenêtre
         SDL_RenderCopy(renderer, sprite_sheet, &state, &destination);
+
         SDL_RenderPresent(renderer);
 
         SDL_Delay(80);
         nbframe++;
         sprite_x -= speed;
-
         if (sprite_x + destination.w < 0)
             sprite_x = window_dimensions.w;
     }
 
     SDL_DestroyTexture(sprite_sheet);
-    SDL_DestroyTexture(bg_texture);
     SDL_DestroyRenderer(renderer);
+    for (int i = 0; i < NB_BG_IMAGES; i++)
+    {
+        SDL_DestroyTexture(bg_textures[i]);
+    }
     SDL_DestroyWindow(window);
     IMG_Quit();
     SDL_Quit();
