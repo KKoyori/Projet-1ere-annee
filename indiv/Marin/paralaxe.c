@@ -1,303 +1,193 @@
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>
-#include <math.h>
-#include <stdio.h>
-#include <string.h>
+#include <stdbool.h>
 
-SDL_bool program_on = SDL_TRUE, event_utile = SDL_FALSE;
-SDL_Event event;
+#define SCREEN_WIDTH 800
+#define SCREEN_HEIGHT 600
+#define PLAYER_SPEED 5
 
-void end_sdl(char ok,                  // fin normale : ok = 0 ; anormale ok = 1
-             char const *msg,          // message à afficher
-             SDL_Window *window,       // fenêtre à fermer
-             SDL_Renderer *renderer) { // renderer à fermer
-  char msg_formated[255];
-  int l;
+#define IDLE_FRAME_WIDTH 128
+#define IDLE_FRAME_HEIGHT 128
+#define IDLE_FRAME_COUNT 6
 
-  if (!ok) { // Affichage de ce qui ne va pas
-    strncpy(msg_formated, msg, 250);
-    l = strlen(msg_formated);
-    strcpy(msg_formated + l, " : %s\n");
+#define WALK_FRAME_COUNT 12
 
-    SDL_Log(msg_formated, SDL_GetError());
+typedef struct {
+  SDL_Texture *texture;
+  int width, height;
+  float x;
+  float scrollSpeed;
+} BackgroundLayer;
+
+SDL_Texture *loadTexture(const char *path, SDL_Renderer *renderer) {
+  SDL_Surface *surface = IMG_Load(path);
+  if (!surface) {
+    SDL_Log("Failed to load image %s: %s", path, IMG_GetError());
+    return NULL;
   }
-
-  if (renderer != NULL) { // Destruction si nécessaire du renderer
-    SDL_DestroyRenderer(
-        renderer); // Attention : on suppose que les NULL sont maintenus !!
-    renderer = NULL;
-  }
-  if (window != NULL) { // Destruction si nécessaire de la fenêtre
-    SDL_DestroyWindow(
-        window); // Attention : on suppose que les NULL sont maintenus !!
-    window = NULL;
-  }
-
-  SDL_Quit();
-
-  if (!ok) { // On quitte si cela ne va pas
-    exit(EXIT_FAILURE);
-  }
+  SDL_Texture *texture = SDL_CreateTextureFromSurface(renderer, surface);
+  SDL_FreeSurface(surface);
+  return texture;
 }
 
-void play_with_texture_1(SDL_Texture *my_texture, SDL_Window *window,
-                         SDL_Renderer *renderer) {
-  SDL_Rect source =
-               {0}, // Rectangle définissant la zone de la texture à récupérer
-      window_dimensions = {0}, // Rectangle définissant la fenêtre, on
-                               // n'utilisera que largeur et hauteur
-      destination = {0}; // Rectangle définissant où la zone_source doit être
-                         // déposée dans le renderer
+void renderBackgroundLayer(BackgroundLayer *layer, SDL_Renderer *renderer) {
+  int x1 = ((int)(layer->x) % layer->width + layer->width) % layer->width;
+  int x2 = x1 - layer->width;
 
-  SDL_GetWindowSize(
-      window, &window_dimensions.w,
-      &window_dimensions.h); // Récupération des dimensions de la fenêtre
-  SDL_QueryTexture(my_texture, NULL, NULL, &source.w,
-                   &source.h); // Récupération des dimensions de l'image
+  SDL_Rect src = {0, 0, layer->width, layer->height};
+  SDL_Rect dst1 = {x1, 0, layer->width, layer->height};
+  SDL_Rect dst2 = {x2, 0, layer->width, layer->height};
 
-  destination = window_dimensions; // On fixe les dimensions de l'affichage à
-                                   // celles de la fenêtre
-
-  /* On veut afficher la texture de façon à ce que l'image occupe la totalité de
-   * la fenêtre */
-
-  SDL_RenderCopy(renderer, my_texture, &source,
-                 &destination); // Création de l'élément à afficher
-  SDL_RenderPresent(renderer);  // Affichage
-  SDL_Delay(16);                // Pause en ms
-
-  SDL_RenderClear(renderer); // Effacer la fenêtre
+  SDL_RenderCopy(renderer, layer->texture, &src, &dst1);
+  SDL_RenderCopy(renderer, layer->texture, &src, &dst2);
 }
 
-void play_with_texture_2(SDL_Texture *my_texture, SDL_Window *window,
-                         SDL_Renderer *renderer) {
-  SDL_Rect source =
-               {0}, // Rectangle définissant la zone de la texture à récupérer
-      window_dimensions = {0}, // Rectangle définissant la fenêtre, on
-                               // n'utilisera que largeur et hauteur
-      destination = {0}; // Rectangle définissant où la zone_source doit être
-                         // déposée dans le renderer
+int main(int argc, char *argv[]) {
+  SDL_Init(SDL_INIT_VIDEO);
+  IMG_Init(IMG_INIT_PNG);
 
-  SDL_GetWindowSize(
-      window, &window_dimensions.w,
-      &window_dimensions.h); // Récupération des dimensions de la fenêtre
-  SDL_QueryTexture(my_texture, NULL, NULL, &source.w,
-                   &source.h); // Récupération des dimensions de l'image
+  SDL_Window *window = SDL_CreateWindow(
+      "Animation avec Parallax", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
+      SCREEN_WIDTH, SCREEN_HEIGHT, SDL_WINDOW_SHOWN);
+  SDL_Renderer *renderer =
+      SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED);
 
-  float zoom = 1.5;                // Facteur de zoom à appliquer
-  destination.w = source.w * zoom; // La destination est un zoom de la source
-  destination.h = source.h * zoom; // La destination est un zoom de la source
-  destination.x = (window_dimensions.w - destination.w) /
-                  2; // La destination est au milieu de la largeur de la fenêtre
-  destination.y = (window_dimensions.h - destination.h) /
-                  2; // La destination est au milieu de la hauteur de la fenêtre
+  // Charger les couches de fond
+  BackgroundLayer layers[3] = {
+      {loadTexture("layer1.png", renderer), SCREEN_WIDTH, SCREEN_HEIGHT, 0,
+       0.2f},
+      {loadTexture("layer2.png", renderer), SCREEN_WIDTH, SCREEN_HEIGHT, 0,
+       0.5f},
+      {loadTexture("Red_Eclipse.png", renderer), SCREEN_WIDTH, SCREEN_HEIGHT, 0,
+       1.0f},
+  };
 
-  SDL_RenderCopy(renderer, my_texture, // Préparation de l'affichage
-                 &source, &destination);
-  SDL_RenderPresent(renderer);
-  SDL_Delay(16);
+  // Charger sprite joueur
+  SDL_Texture *playerTexture = loadTexture("./animations/Idle.png", renderer);
+  SDL_Rect playerRect = {SCREEN_WIDTH / 2 - IDLE_FRAME_WIDTH / 2,
+                         SCREEN_HEIGHT - IDLE_FRAME_HEIGHT - 32,
+                         IDLE_FRAME_WIDTH, IDLE_FRAME_HEIGHT};
 
-  SDL_RenderClear(renderer); // Effacer la fenêtre
-}
+  int currentFrame = 0;
+  int frameTimer = 0;
 
-void play_with_texture_3(SDL_Texture *my_texture, SDL_Window *window,
-                         SDL_Renderer *renderer) {
-  SDL_Rect source =
-               {0}, // Rectangle définissant la zone de la texture à récupérer
-      window_dimensions = {0}, // Rectangle définissant la fenêtre, on
-                               // n'utilisera que largeur et hauteur
-      destination = {0}; // Rectangle définissant où la zone_source doit être
-                         // déposée dans le renderer
+  SDL_Rect srcRect = {0, 0, 128, 128}; // source depuis la sprite sheet
 
-  SDL_GetWindowSize(
-      window, &window_dimensions.w,
-      &window_dimensions.h); // Récupération des dimensions de la fenêtre
-  SDL_QueryTexture(my_texture, NULL, NULL, &source.w,
-                   &source.h); // Récupération des dimensions de l'image
-
-  /* On décide de déplacer dans la fenêtre         cette image */
-  float zoom = 0.25; // Facteur de zoom entre l'image source et l'image affichée
-
-  int nb_it = 200;                 // Nombre d'images de l'animation
-  destination.w = source.w * zoom; // On applique le zoom sur la largeur
-  destination.h = source.h * zoom; // On applique le zoom sur la hauteur
-  destination.x =
-      (window_dimensions.w - destination.w) / 2; // On centre en largeur
-  float h =
-      window_dimensions.h - destination.h; // hauteur du déplacement à effectuer
-
-  for (int i = 0; i < nb_it; ++i) {
-    destination.y =
-        h * (1 - exp(-5.0 * i / nb_it) / 2 *
-                     (1 + cos(10.0 * i / nb_it * 2 *
-                              M_PI))); // hauteur en fonction du numéro d'image
-
-    SDL_RenderClear(renderer); // Effacer l'image précédente
-
-    SDL_SetTextureAlphaMod(
-        my_texture,
-        (1.0 - 1.0 * i / nb_it) *
-            255); // L'opacité va passer de 255 à 0 au fil de l'animation
-    SDL_RenderCopy(renderer, my_texture, &source,
-                   &destination); // Préparation de l'affichage
-    SDL_RenderPresent(renderer);  // Affichage de la nouvelle image
-    SDL_Delay(30);                // Pause en ms
-  }
-  SDL_RenderClear(renderer); // Effacer la fenêtre une fois le travail terminé
-}
-
-void play_with_texture_4(SDL_Texture *my_texture, SDL_Window *window,
-                         SDL_Renderer *renderer) {
-  SDL_Rect source = {0}, // Rectangle définissant la zone totale de la planche
-      window_dimensions = {0}, // Rectangle définissant la fenêtre, on
-                               // n'utilisera que largeur et hauteur
-      destination = {0}, // Rectangle définissant où la zone_source doit être
-                         // déposée dans le renderer
-      state = {0};       // Rectangle de la vignette en cours dans la planche
-
-  SDL_GetWindowSize(window, // Récupération des dimensions de la fenêtre
-                    &window_dimensions.w, &window_dimensions.h);
-  SDL_QueryTexture(my_texture, // Récupération des dimensions de l'image
-                   NULL, NULL, &source.w, &source.h);
-
-  /* Mais pourquoi prendre la totalité de l'image, on peut n'en afficher qu'un
-   * morceau, et changer de morceau :-) */
-
-  int nb_images =
-      8; // Il y a 8 vignette dans la ligne de l'image qui nous intéresse
-  float zoom = 2; // zoom, car ces images sont un peu petites
-  int offset_x = source.w / nb_images, // La largeur d'une vignette de l'image,
-                                       // marche car la planche est bien réglée
-      offset_y = source.h / 4; // La hauteur d'une vignette de l'image, marche
-                               // car la planche est bien réglée
-
-  state.x = 0; // La première vignette est en début de ligne
-  state.y =
-      3 * offset_y;   // On s'intéresse à la 4ème ligne, le bonhomme qui court
-  state.w = offset_x; // Largeur de la vignette
-  state.h = offset_y; // Hauteur de la vignette
-
-  destination.w = offset_x * zoom; // Largeur du sprite à l'écran
-  destination.h = offset_y * zoom; // Hauteur du sprite à l'écran
-
-  destination.y = // La course se fait en milieu d'écran (en vertical)
-      (window_dimensions.h - destination.h) / 2;
-
-  int speed = 9;
-  for (int x = 0; x < window_dimensions.w - destination.w; x += speed) {
-    destination.x = x;   // Position en x pour l'affichage du sprite
-    state.x += offset_x; // On passe à la vignette suivante dans l'image
-    state.x %= source.w; // La vignette qui suit celle de fin de ligne est
-                         // celle de début de ligne
-
-    SDL_RenderClear(
-        renderer); // Effacer l'image précédente avant de dessiner la nouvelle
-    SDL_RenderCopy(renderer, my_texture, // Préparation de l'affichage
-                   &state, &destination);
-    SDL_RenderPresent(renderer); // Affichage
-    SDL_Delay(80);               // Pause en ms
-  }
-  SDL_RenderClear(renderer); // Effacer la fenêtre avant de rendre la main
-}
-
-SDL_Texture *load_texture_from_image(char *file_image_name, SDL_Window *window,
-                                     SDL_Renderer *renderer) {
-  SDL_Surface *my_image = NULL;   // Variable de passage
-  SDL_Texture *my_texture = NULL; // La texture
-
-  my_image =
-      IMG_Load(file_image_name); // Chargement de l'image dans la surface
-                                 // image=SDL_LoadBMP(file_image_name); fonction
-                                 // standard de la SDL, uniquement possible si
-                                 // l'image est au format bmp */
-  if (my_image == NULL)
-    end_sdl(0, "Chargement de l'image impossible", window, renderer);
-
-  my_texture = SDL_CreateTextureFromSurface(
-      renderer,
-      my_image); // Chargement de l'image de la surface vers la texture
-  SDL_FreeSurface(
-      my_image); // la SDL_Surface ne sert que comme élément transitoire
-  if (my_texture == NULL)
-    end_sdl(0, "Echec de la transformation de la surface en texture", window,
-            renderer);
-
-  return my_texture;
-}
-
-int main(int argc, char **argv) {
-  (void)argc;
-  (void)argv;
-
-  SDL_Window *window = NULL;
-  SDL_Renderer *renderer = NULL;
-  SDL_DisplayMode screen;
-
-  if (SDL_Init(SDL_INIT_VIDEO) != 0)
-    end_sdl(0, "ERROR SDL INIT", window, renderer);
-
-  SDL_GetCurrentDisplayMode(0, &screen);
-
-  window = SDL_CreateWindow("Paralaxe", SDL_WINDOWPOS_CENTERED,
-                            SDL_WINDOWPOS_CENTERED, screen.w * 0.66,
-                            screen.w * 0.33, SDL_WINDOW_RESIZABLE);
-  if (window == NULL)
-    end_sdl(0, "ERROR WINDOW CREATION", window, renderer);
-
-  renderer = SDL_CreateRenderer(
-      window, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
-  if (renderer == NULL)
-    end_sdl(0, "ERROR RENDERER CREATION", window, renderer);
-
-  SDL_bool program_on = SDL_TRUE;
+  bool running = true;
   SDL_Event event;
+  int velocityX = 0;
+  int velocityY = 0;
 
-  // Chargement de l'image
-  SDL_Texture *sprite_texture =
-      load_texture_from_image("Male1.png", window, renderer);
+  int currentCharacter = 0; // 0, 1, etc.
+  int startRow = currentCharacter * 4;
 
-  // play_with_texture_1(sprite_texture, window, renderer);
-  play_with_texture_2(sprite_texture, window, renderer);
+  int direction = 0; // 0: bas, 1: gauche, 2: droite, 3: haut
 
-  while (program_on) {
-    // Gérer les événements
+  while (running) {
+    // Gestion des événements
     while (SDL_PollEvent(&event)) {
+
       switch (event.type) {
       case SDL_QUIT:
-        program_on = SDL_FALSE;
+        running = false;
         break;
-
       case SDL_KEYDOWN:
         switch (event.key.keysym.sym) {
         case SDLK_ESCAPE:
-          program_on = SDL_FALSE;
+          running = false;
           break;
-
         case SDLK_RIGHT:
-          play_with_texture_1(sprite_texture, window, renderer);
+          velocityX = PLAYER_SPEED;
+          direction = 2;
           break;
         case SDLK_LEFT:
-          play_with_texture_2(sprite_texture, window, renderer);
+          velocityX = -PLAYER_SPEED;
+          direction = 1;
           break;
-
-        case SDLK_UP:
-          play_with_texture_3(sprite_texture, window, renderer);
-          break;
-
         case SDLK_DOWN:
-          play_with_texture_4(sprite_texture, window, renderer);
+          velocityY = PLAYER_SPEED;
+          direction = 0;
+          break;
+        case SDLK_UP:
+          velocityY = -PLAYER_SPEED;
+          direction = 3;
           break;
 
         default:
           break;
         }
-
+        break;
+      case SDL_KEYUP:
+        if (event.key.keysym.sym == SDLK_RIGHT ||
+            event.key.keysym.sym == SDLK_LEFT)
+          velocityX = 0;
+        if (event.key.keysym.sym == SDLK_UP ||
+            event.key.keysym.sym == SDLK_DOWN)
+          velocityY = 0;
         break;
       }
     }
+
+    // Mise à jour position joueur
+    playerRect.x += velocityX;
+    playerRect.y += velocityY;
+
+    // Si le joueur se déplace, animer
+    if (velocityX != 0 || velocityY != 0) {
+      frameTimer++;
+      if (frameTimer >= 10) {
+        currentFrame = (currentFrame + 1) % WALK_FRAME_COUNT;
+        frameTimer = 0;
+      }
+    }
+    srcRect.x = currentFrame * 64;
+    srcRect.y = (startRow + direction) * 64;
+
+    if (velocityX == 0 && velocityY == 0) {
+      frameTimer++;
+      if (frameTimer >= 10) {
+        currentFrame = (currentFrame + 1) % IDLE_FRAME_COUNT;
+        frameTimer = 0;
+      }
+      srcRect.x = currentFrame * IDLE_FRAME_WIDTH;
+      srcRect.y = 0;
+    }
+
+    if (playerRect.x < 0)
+      playerRect.x = 0;
+    if (playerRect.x > SCREEN_WIDTH - playerRect.w)
+      playerRect.x = SCREEN_WIDTH - playerRect.w;
+
+    if (playerRect.y < 0)
+      playerRect.y = 0;
+    if (playerRect.y > SCREEN_HEIGHT - playerRect.h)
+      playerRect.y = SCREEN_HEIGHT - playerRect.h;
+
+    // Mise à jour des couches
+    for (int i = 0; i < 3; i++) {
+      layers[i].x -= layers[i].scrollSpeed * velocityX;
+    }
+
+    // Rendu
+    SDL_RenderClear(renderer);
+
+    for (int i = 0; i < 3; i++)
+      renderBackgroundLayer(&layers[i], renderer);
+
+    SDL_RenderCopy(renderer, playerTexture, &srcRect, &playerRect);
+
+    SDL_RenderPresent(renderer);
+    SDL_Delay(16);
   }
-  SDL_DestroyTexture(sprite_texture);
-  end_sdl(1, "Normal ending", window, renderer);
+
+  // Nettoyage
+  for (int i = 0; i < 3; i++)
+    SDL_DestroyTexture(layers[i].texture);
+  SDL_DestroyTexture(playerTexture);
+  SDL_DestroyRenderer(renderer);
+  SDL_DestroyWindow(window);
   IMG_Quit();
-  return EXIT_SUCCESS;
+  SDL_Quit();
+
+  return 0;
 }
