@@ -1,268 +1,370 @@
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>
-#include <math.h>
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
+#include <time.h>
 
-void end_sdl(char ok,                  // fin normale : ok = 0 ; anormale ok = 1
-             char const *msg,          // message à afficher
-             SDL_Window *window,       // fenêtre à fermer
-             SDL_Renderer *renderer) { // renderer à fermer
-  char msg_formated[255];
-  int l;
+// Définition des constantes
+#define SCREEN_WIDTH 550
+#define SCREEN_HEIGHT 300
+#define FRAME_WIDTH 128
+#define FRAME_HEIGHT 128
+#define NUM_FRAMES 8
+#define SPRITE_SCALE 1
+#define SPEED 2
+#define FRAME_DELAY 50
+#define ATTACK_FRAMES 3
+#define ATTACK_FRAME_DELAY 100
+#define NUM_LAYERS 5
 
-  if (!ok) { // Affichage de ce qui ne va pas
-    strncpy(msg_formated, msg, 250);
-    l = strlen(msg_formated);
-    strcpy(msg_formated + l, " : %s\n");
+// txt:
+#define S_HEIGHT 20
+#define S_WIDTH 50
+#define WORLD_WIDTH 100
 
-    SDL_Log(msg_formated, SDL_GetError());
+// Structure pour représenter une couche de parallaxe
+typedef struct {
+  SDL_Texture *texture;
+  float speed;
+  float offset;
+} Layer;
+
+// Structure pour représenter le personnage
+typedef struct {
+  SDL_Texture *idle_texture;
+  SDL_Texture *walk_texture;
+  SDL_Texture *attack_textures[ATTACK_FRAMES];
+  SDL_Rect src_rect;
+  SDL_Rect dst_rect;
+  int frame;
+  int attack_frame;
+  Uint32 last_frame_time;
+  Uint32 last_attack_time;
+  bool flip;
+  bool walking;
+  bool attacking;
+} Character;
+
+// Fonction pour charger une texture à partir d'un fichier
+SDL_Texture *load_texture(const char *path, SDL_Renderer *renderer) {
+  SDL_Surface *surface = IMG_Load(path);
+  if (!surface) {
+    SDL_Log("IMG_Load Error for %s: %s", path, IMG_GetError());
+    return NULL;
   }
-
-  if (renderer != NULL) { // Destruction si nécessaire du renderer
-    SDL_DestroyRenderer(
-        renderer); // Attention : on suppose que les NULL sont maintenus !!
-    renderer = NULL;
-  }
-  if (window != NULL) { // Destruction si nécessaire de la fenêtre
-    SDL_DestroyWindow(
-        window); // Attention : on suppose que les NULL sont maintenus !!
-    window = NULL;
-  }
-
-  SDL_Quit();
-
-  if (!ok) { // On quitte si cela ne va pas
-    exit(EXIT_FAILURE);
-  }
+  SDL_Texture *texture = SDL_CreateTextureFromSurface(renderer, surface);
+  SDL_FreeSurface(surface);
+  return texture;
 }
 
-void play_with_texture_1_1(SDL_Texture *my_texture, SDL_Window *window,
-                           SDL_Renderer *renderer) {
-  SDL_Rect source =
-               {0}, // Rectangle définissant la zone de la texture à récupérer
-      window_dimensions = {0}, // Rectangle définissant la fenêtre, on
-                               // n'utilisera que largeur et hauteur
-      destination = {0}; // Rectangle définissant où la zone_source doit être
-                         // déposée dans le renderer
+// Initialiser le personnage
+void init_character(Character *character, SDL_Renderer *renderer) {
+  character->idle_texture = load_texture("perso/Idle.png", renderer);
+  character->walk_texture = load_texture("perso/Walk.png", renderer);
+  character->attack_textures[0] = load_texture("perso/Attack_1.png", renderer);
+  character->attack_textures[1] = load_texture("perso/Attack_2.png", renderer);
+  character->attack_textures[2] = load_texture("perso/Attack_3.png", renderer);
 
-  SDL_GetWindowSize(
-      window, &window_dimensions.w,
-      &window_dimensions.h); // Récupération des dimensions de la fenêtre
-  SDL_QueryTexture(my_texture, NULL, NULL, &source.w,
-                   &source.h); // Récupération des dimensions de l'image
+  character->src_rect = (SDL_Rect){0, 0, FRAME_WIDTH, FRAME_HEIGHT};
+  character->dst_rect =
+      (SDL_Rect){SCREEN_WIDTH / 2 - (FRAME_WIDTH * SPRITE_SCALE) / 2,
+                 SCREEN_HEIGHT - FRAME_HEIGHT * SPRITE_SCALE,
+                 FRAME_WIDTH * SPRITE_SCALE, FRAME_HEIGHT * SPRITE_SCALE};
 
-  destination = window_dimensions; // On fixe les dimensions de l'affichage à
-                                   // celles de la fenêtre
-
-  /* On veut afficher la texture de façon à ce que l'image occupe la totalité de
-   * la fenêtre */
-
-  SDL_RenderCopy(renderer, my_texture, &source,
-                 &destination); // Création de l'élément à afficher
-  // SDL_RenderPresent(renderer);  // Affichage
-  // SDL_Delay(2000);
-
-  SDL_RenderClear(renderer); // Effacer la fenêtre
+  character->frame = 0;
+  character->attack_frame = 0;
+  character->last_frame_time = SDL_GetTicks();
+  character->last_attack_time = SDL_GetTicks();
+  character->flip = false;
+  character->walking = false;
+  character->attacking = false;
 }
 
-void play_with_texture_4(SDL_Texture *my_texture, SDL_Window *window,
-                         SDL_Renderer *renderer) {
-  SDL_Rect source = {0}, // Rectangle définissant la zone totale de la planche
-      window_dimensions = {0}, // Rectangle définissant la fenêtre, on
-                               // n'utilisera que largeur et hauteur
-      destination = {0}, // Rectangle définissant où la zone_source doit être
-                         // déposée dans le renderer
-      state = {0};       // Rectangle de la vignette en cours dans la planche
+// Mettre à jour l'état du personnage
+void update_character(Character *character, const Uint8 *keystates) {
+  character->walking = false;
+  // float direction = 0;
 
-  SDL_GetWindowSize(window, // Récupération des dimensions de la fenêtre
-                    &window_dimensions.w, &window_dimensions.h);
-  SDL_QueryTexture(my_texture, // Récupération des dimensions de l'image
-                   NULL, NULL, &source.w, &source.h);
-
-  /* Mais pourquoi prendre la totalité de l'image, on peut n'en afficher qu'un
-   * morceau, et changer de morceau :-) */
-
-  int nb_images =
-      8; // Il y a 8 vignette dans la ligne de l'image qui nous intéresse
-  float zoom = 2; // zoom, car ces images sont un peu petites
-  int offset_x = source.w / nb_images, // La largeur d'une vignette de l'image,
-                                       // marche car la planche est bien réglée
-      offset_y = source.h; // La hauteur d'une vignette de l'image, marche
-                           // car la planche est bien réglée
-
-  state.x = 0; // La première vignette est en début de ligne
-  state.y = 0; // On s'intéresse à la 4ème ligne, le bonhomme qui court
-  state.w = offset_x; // Largeur de la vignette
-  state.h = offset_y; // Hauteur de la vignette
-
-  destination.w = offset_x * zoom; // Largeur du sprite à l'écran
-  destination.h = offset_y * zoom; // Hauteur du sprite à l'écran
-
-  destination.y = // La course se fait en milieu d'écran (en vertical)
-      (window_dimensions.h - destination.h) / 2;
-
-  int speed = 9;
-  for (int x = 0; x < window_dimensions.w - destination.w; x += speed) {
-    destination.x = x;   // Position en x pour l'affichage du sprite
-    state.x += offset_x; // On passe à la vignette suivante dans l'image
-    state.x %= source.w; // La vignette qui suit celle de fin de ligne est
-                         // celle de début de ligne
-
-    SDL_RenderClear(
-        renderer); // Effacer l'image précédente avant de dessiner la nouvelle
-    SDL_RenderCopy(renderer, my_texture, // Préparation de l'affichage
-                   &state, &destination);
-    SDL_RenderPresent(renderer); // Affichage
-    SDL_Delay(80);               // Pause en ms
-  }
-  SDL_RenderClear(renderer); // Effacer la fenêtre avant de rendre la main
-}
-
-void play_with_texture_5(SDL_Texture *bg_texture, SDL_Texture *my_texture,
-                         SDL_Window *window, SDL_Renderer *renderer) {
-  SDL_Rect source =
-               {0}, // Rectangle définissant la zone de la texture à récupérer
-      window_dimensions = {0}, // Rectangle définissant la fenêtre, on
-                               // n'utilisera que largeur et hauteur
-      destination = {0}; // Rectangle définissant où la zone_source doit être
-                         // déposée dans le renderer
-
-  SDL_GetWindowSize(window, // Récupération des dimensions de la fenêtre
-                    &window_dimensions.w, &window_dimensions.h);
-  SDL_QueryTexture(my_texture, NULL,
-                   NULL, // Récupération des dimensions de l'image
-                   &source.w, &source.h);
-
-  int nb_images = 40; //  Il y a 8 vignette dans la ligne qui nous intéresse
-  int nb_images_animation = 1 * nb_images; //
-  float zoom = 2;              // zoom, car ces images sont un peu petites
-  int offset_x = source.w / 8, // La largeur d'une vignette de l'image
-      offset_y = source.h;     // La hauteur d'une vignette de l'image
-  SDL_Rect state[40]; // Tableau qui stocke les vignettes dans le bon ordre pour
-                      // l'animation
-
-  /* construction des différents rectangles autour de chacune des vignettes de
-   * la planche */
-  int i = 0;
-  for (int y = 0; y < source.h; y += offset_y) {
-    for (int x = 0; x < source.w; x += offset_x) {
-      state[i].x = x;
-      state[i].y = y;
-      state[i].w = offset_x;
-      state[i].h = offset_y;
-      ++i;
+  if (!character->attacking) {
+    if (keystates[SDL_SCANCODE_LEFT]) {
+      // direction = -1;
+      character->flip = true;
+      character->walking = true;
+      // character->dst_rect.x += direction * SPEED;
+    } else if (keystates[SDL_SCANCODE_RIGHT]) {
+      // direction = 1;
+      character->flip = false;
+      character->walking = true;
+      // character->dst_rect.x += direction * SPEED;
     }
   }
-  // ivaut 20 en sortie de boucle
-  state[15] = state[14] // on fabrique des images 14 et 15 en reprenant la 13
-      = state[13]; // donc state[13 à 15] ont la même image, le monstre ne bouge
-                   // pas
 
-  for (; i < nb_images;
-       ++i) { // reprise du début de l'animation en sens inverse
-    state[i] = state[39 - i]; // 20 == 19 ; 21 == 18 ; ... 39 == 0
+  Uint32 current_time = SDL_GetTicks();
+
+  if (character->walking &&
+      current_time > character->last_frame_time + FRAME_DELAY) {
+    character->frame = (character->frame + 1) % NUM_FRAMES;
+    character->last_frame_time = current_time;
   }
 
-  destination.w = offset_x * zoom; // Largeur du sprite à l'écran
-  destination.h = offset_y * zoom; // Hauteur du sprite à l'écran
-  destination.x =
-      window_dimensions.w * 0.75; // Position en x pour l'affichage du sprite
-  destination.y =
-      window_dimensions.h * 0.7; // Position en y pour l'affichage du sprite
-
-  i = 0;
-  for (int cpt = 0; cpt < nb_images_animation; ++cpt) {
-    play_with_texture_1_1(bg_texture, // identique à play_with_texture_1, où on
-                                      // a enlevé l'affichage et la pause
-                          window, renderer);
-    SDL_RenderCopy(renderer, // Préparation de l'affichage
-                   my_texture, &state[i], &destination);
-    i = (i + 1) % nb_images;     // Passage à l'image suivante, le modulo car
-                                 // l'animation est cyclique
-    SDL_RenderPresent(renderer); // Affichage
-    SDL_Delay(100);              // Pause en ms
+  if (character->attacking &&
+      current_time > character->last_attack_time + ATTACK_FRAME_DELAY) {
+    character->attack_frame++;
+    if (character->attack_frame >= ATTACK_FRAMES) {
+      character->attacking = false;
+      character->attack_frame = 0;
+    }
+    character->last_attack_time = current_time;
   }
-  SDL_RenderClear(renderer); // Effacer la fenêtre avant de rendre la main
 }
 
-int main(int argc, char **argv) {
-  (void)argc;
-  (void)argv;
+// Rendre le personnage
+void render_character(Character *character, SDL_Renderer *renderer) {
+  if (character->attacking) {
+    character->src_rect.x = character->attack_frame * FRAME_WIDTH;
+    SDL_RenderCopyEx(renderer,
+                     character->attack_textures[character->attack_frame],
+                     &character->src_rect, &character->dst_rect, 0, NULL,
+                     character->flip ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE);
+  } else {
+    character->src_rect.x = character->frame * FRAME_WIDTH;
+    SDL_Texture *current_texture =
+        character->walking ? character->walk_texture : character->idle_texture;
+    SDL_RenderCopyEx(renderer, current_texture, &character->src_rect,
+                     &character->dst_rect, 0, NULL,
+                     character->flip ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE);
+  }
+}
 
-  SDL_Window *window = NULL;
-  SDL_Renderer *renderer = NULL;
+// Nettoyer les ressources du personnage
+void cleanup_character(Character *character) {
+  SDL_DestroyTexture(character->idle_texture);
+  SDL_DestroyTexture(character->walk_texture);
+  for (int i = 0; i < ATTACK_FRAMES; i++) {
+    SDL_DestroyTexture(character->attack_textures[i]);
+  }
+}
 
-  SDL_DisplayMode screen;
+// Initialiser les couches de parallaxe
+void init_layers(Layer layers[], SDL_Renderer *renderer) {
+  char bg_path[20];
+  for (int i = 0; i < NUM_LAYERS; i++) {
+    snprintf(bg_path, sizeof(bg_path), "bg/%d.png", i + 1);
+    layers[i].texture = load_texture(bg_path, renderer);
+    layers[i].speed = 0.1f * (i + 1); // Vitesse distincte pour chaque couche
+    layers[i].offset = 0;
+  }
+}
 
-  /*********************************************************************************************************************/
-  /*                         Initialisation de la SDL  + gestion de l'échec
-   * possible                                   */
-  if (SDL_Init(SDL_INIT_VIDEO) != 0)
-    end_sdl(0, "ERROR SDL INIT", window, renderer);
+// Mettre à jour les couches de parallaxe
+void update_layers(Layer layers[], float direction) {
+  for (int i = 0; i < NUM_LAYERS; i++) {
+    layers[i].offset += direction * layers[i].speed;
+    int tex_width;
+    SDL_QueryTexture(layers[i].texture, NULL, NULL, &tex_width, NULL);
+    if (layers[i].offset >= tex_width)
+      layers[i].offset -= tex_width;
+    if (layers[i].offset <= -tex_width)
+      layers[i].offset += tex_width;
+  }
+}
 
-  SDL_GetCurrentDisplayMode(0, &screen);
-  printf("Résolution écran\n\tw : %d\n\th : %d\n", screen.w, screen.h);
+// Rendre les couches de parallaxe
+void render_layers(Layer layers[], SDL_Renderer *renderer) {
+  for (int i = 0; i < NUM_LAYERS; i++) {
+    int tex_width, tex_height;
+    SDL_QueryTexture(layers[i].texture, NULL, NULL, &tex_width, &tex_height);
 
-  /* Création de la fenêtre */
-  window =
-      SDL_CreateWindow("sprite", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
-                       screen.w * 0.66, screen.h * 0.66, SDL_WINDOW_OPENGL);
-  if (window == NULL)
-    end_sdl(0, "ERROR WINDOW CREATION", window, renderer);
+    int num_repeats = (SCREEN_WIDTH / tex_width) + 2;
 
-  /* Création du renderer */
-  renderer = SDL_CreateRenderer(
-      window, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
-  if (renderer == NULL)
-    end_sdl(0, "ERROR RENDERER CREATION", window, renderer);
+    for (int j = -1; j <= num_repeats; j++) {
+      SDL_Rect dest_rect = {(int)layers[i].offset + j * tex_width,
+                            SCREEN_HEIGHT - tex_height, tex_width, tex_height};
+      SDL_RenderCopy(renderer, layers[i].texture, NULL, &dest_rect);
+    }
+  }
+}
 
-  ////////////////////////////////////////////////////////////////////////////////
+// Nettoyer les ressources des couches de parallaxe
+void cleanup_layers(Layer layers[]) {
+  for (int i = 0; i < NUM_LAYERS; i++) {
+    SDL_DestroyTexture(layers[i].texture);
+  }
+}
 
-  int i = 0;
-  int nb_it = 200;
-  SDL_Texture *my_texture;
-  my_texture = IMG_LoadTexture(renderer, "perso/Walk.png");
-  SDL_Texture *back;
-  back = IMG_LoadTexture(renderer, "bg/terrace.png");
-  if (my_texture == NULL)
-    end_sdl(0, "Echec du chargement de l'image dans la texture", window,
-            renderer);
+///////////// TEXTUEL /////////////////////
 
-  /*SDL_bool running = SDL_TRUE;
+// Fonction pour initialiser le monde avec des immeubles en ASCII void
+void init_ascii_buildings(char world[S_HEIGHT][WORLD_WIDTH]) {
+  // Remplir le tableau avec des espaces vides
+  for (int i = 0; i < S_HEIGHT; i++) {
+    for (int j = 0; j < WORLD_WIDTH; j++) {
+      world[i][j] = ' ';
+    }
+  }
+
+  // Ajouter des étoiles dans le ciel
+  int num_stars = 15; // Nombre d'étoiles aléatoires
+  for (int s = 0; s < num_stars; s++) {
+    int x = rand() % WORLD_WIDTH;
+    int y =
+        rand() % (S_HEIGHT / 3); // Placer les étoiles dans le tiers supérieur
+    world[y][x] = '*';
+  }
+
+  // Générer les immeubles
+  for (int i = 0; i < WORLD_WIDTH;
+       i += 10) {                 // Créer un immeuble tous les 10 caractères
+    int height = 5 + rand() % 10; // Hauteur aléatoire entre 5 et 15
+    int width = 4 + rand() % 3;   // Largeur aléatoire entre 4 et 6
+
+    // Générer le toit
+    for (int w = 0; w < width && i + w < WORLD_WIDTH; w++) {
+      world[S_HEIGHT - height][i + w] = '=';
+    }
+
+    // Générer les murs
+    for (int h = 1; h < height; h++) {
+      for (int w = 0; w < width && i + w < WORLD_WIDTH; w++) {
+        world[S_HEIGHT - height + h][i + w] = '|';
+      }
+    }
+  }
+}
+
+// Fonction pour afficher le monde dans une fenêtre défilante
+void render_ascii_world(char world[S_HEIGHT][WORLD_WIDTH], int viewport_start,
+                        bool attacking) {
+  for (int i = 0; i < S_HEIGHT - 1; i++) { // Afficher le paysage
+    for (int j = 0; j < S_WIDTH; j++) {
+      putchar(world[i][(viewport_start + j) % WORLD_WIDTH]);
+    }
+    putchar('\n');
+  }
+
+  // Afficher le joueur au bas de l'écran
+  for (int j = 0; j < S_WIDTH; j++) {
+    if (j == S_WIDTH / 2) {
+      putchar(attacking ? 'X' : '+'); // X représente le joueur attaquant
+    } else {
+      putchar(' ');
+    }
+  }
+  putchar('\n');
+
+  if (attacking) {
+    printf("Le joueur attaque !\n");
+  }
+}
+
+int main() {
+  int text = 0; // si text == 1, on passe en mode textuel
+  if (text == 1) {
+    srand(time(NULL)); // Initialiser le générateur aléatoire
+
+    char world[S_HEIGHT][WORLD_WIDTH];
+    init_ascii_buildings(world);
+
+    int viewport_start = 0; // Position initiale de la fenêtre sur le monde
+    bool running = true;
+    bool attacking = false;
+
+    printf("Bienvenue dans le jeu ASCII avec des immeubles et des étoiles !\n");
+    printf(
+        "Commandes : 'q' pour gauche, 'd' pour droite, 'f' pour attaquer, 'e' "
+        "pour quitter.\n\n");
+
+    while (running) {
+      system(
+          "clear"); // Efface l'écran (sous UNIX ; utilisez `cls` sous Windows)
+      render_ascii_world(world, viewport_start, attacking);
+      attacking = false; // Réinitialiser l'état d'attaque après chaque rendu
+
+      printf("Entrez une commande : ");
+      char command;
+      scanf(" %c", &command); // Lire une commande de l'utilisateur
+
+      switch (command) {
+      case 'q': // Aller à gauche
+        viewport_start = (viewport_start - 1 + WORLD_WIDTH) % WORLD_WIDTH;
+        break;
+      case 'd': // Aller à droite
+        viewport_start = (viewport_start + 1) % WORLD_WIDTH;
+        break;
+      case 'f': // Joueur attaque
+        attacking = true;
+        break;
+      case 'e': // Quitter le jeu
+        running = false;
+        break;
+      default:
+        printf("Commande invalide. Essayez encore.\n");
+      }
+    }
+
+    printf("Merci d'avoir joué !\n");
+    return 0;
+  }
+  SDL_Init(SDL_INIT_VIDEO);
+  IMG_Init(IMG_INIT_PNG);
+
+  SDL_Window *window = SDL_CreateWindow(
+      "Character and Parallax Demo", SDL_WINDOWPOS_CENTERED,
+      SDL_WINDOWPOS_CENTERED, SCREEN_WIDTH, SCREEN_HEIGHT, SDL_WINDOW_SHOWN);
+
+  SDL_Renderer *renderer =
+      SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED);
+
+  Character character;
+  init_character(&character, renderer);
+
+  Layer layers[NUM_LAYERS];
+  init_layers(layers, renderer);
+
+  bool running = true;
   while (running) {
-
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
-      switch (event.type) {
-      case SDL_QUIT:
-        running = SDL_FALSE;
-        break;
-
-      case SDL_KEYDOWN:
-        if (event.key.keysym.sym == SDLK_e) {
-          running = SDL_FALSE;
+      if (event.type == SDL_QUIT) {
+        running = false;
+      }
+      if (event.type == SDL_KEYDOWN) {
+        if (event.key.keysym.sym == SDLK_ESCAPE) {
+          running = false;
+        }
+        if (event.key.keysym.sym == SDLK_SPACE && !character.attacking) {
+          character.attacking = true;
+          character.attack_frame = 0;
+          character.last_attack_time = SDL_GetTicks();
         }
       }
     }
-    if (i < nb_it) {
-      // SDL_RenderClear(renderer);
-      // play_with_texture_3(my_texture, window, renderer, i, nb_it);
 
-      // SDL_RenderPresent(renderer);
-      // i++;
-      // SDL_Delay(30); // Pause en ms
+    const Uint8 *keystates = SDL_GetKeyboardState(NULL);
+    float direction = 0;
+    if (keystates[SDL_SCANCODE_LEFT]) {
+      direction = 1;
+    } else if (keystates[SDL_SCANCODE_RIGHT]) {
+      direction = -1;
     }
-  }*/
-  play_with_texture_5(back, my_texture, window, renderer);
-  // play_with_texture_4(my_texture, window, renderer);
 
-  /* on referme proprement la SDL */
-  end_sdl(1, "Normal ending", window, renderer);
+    update_layers(layers, direction);
+    update_character(&character, keystates);
+
+    SDL_RenderClear(renderer);
+    render_layers(layers, renderer);
+    render_character(&character, renderer);
+    SDL_RenderPresent(renderer);
+    SDL_Delay(10);
+  }
+
+  cleanup_character(&character);
+  cleanup_layers(layers);
+  SDL_DestroyRenderer(renderer);
+  SDL_DestroyWindow(window);
   IMG_Quit();
-  SDL_DestroyTexture(my_texture);
-  return EXIT_SUCCESS;
-}
+  SDL_Quit();
 
-// clang -14
+  return 0;
+}

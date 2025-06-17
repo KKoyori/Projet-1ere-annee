@@ -22,3 +22,8 @@ motif : difficultés à faire en sorte que l'animation se fasse tant qu'on n'a p
 solution : il faut sortir la boucle for de play_with_texture3 et passer le i et le nb_it en paramètres ET appeler la fonction dans la boucle event du main.
 bonus : découverte du alt + DOWN/UP & conseils pour optimiser un code, le rendre + agréable lors de création de gros jeux.
 
+15h00 : question par rapport à un bug lors de l'animation du sprite
+bug en question : parfois lorsqu'on avance le personnage, il devient invisible (il disparaît), il doit re-bouger pour réapparaître
+aide apportée : Mr Yves-Jean Daniel m'a conseillé d'avoir un bouton sur lequel appuyer pour afficher toutes les variables importantes qui seraient susceptibles d'être à l'origine de ce bug.
+De cette façon, lorsque ce bug apparaît, il me suffit d'appuyer sur la touche en question pour faire apparaître les informations et pouvoir fix ce bug.
+
