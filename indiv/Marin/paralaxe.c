@@ -45,6 +45,7 @@ int getFrameCount(PlayerState state) {
 SDL_Texture *getTextureForState(PlayerState state, SDL_Texture *idle,
                                 SDL_Texture *walk, SDL_Texture *shoot,
                                 SDL_Texture *death) {
+
   switch (state) {
   case STATE_IDLE:
     return idle;
@@ -96,6 +97,17 @@ int main(int argc, char *argv[]) {
     SDL_Quit();
     return 1;
   }
+
+  SDL_Texture *backgroundLayer1 =
+      IMG_LoadTexture(renderer, "Red_Eclipse.png"); // plus éloigné
+  SDL_Texture *backgroundLayer2 =
+      IMG_LoadTexture(renderer, "./background/layer2.png"); // milieu
+  SDL_Texture *backgroundLayer3 =
+      IMG_LoadTexture(renderer, "./background/layer3.png"); // près
+
+  float bgOffset1 = 0.0f;
+  float bgOffset2 = 0.0f;
+  float bgOffset3 = 0.0f;
 
   Player player = {.rect = {SCREEN_WIDTH / 2 - FRAME_WIDTH / 2,
                             SCREEN_HEIGHT - FRAME_HEIGHT - 32, FRAME_WIDTH,
@@ -155,6 +167,27 @@ int main(int argc, char *argv[]) {
       }
     }
 
+    bgOffset1 += player.velocityX * 0.2f; // couche la plus éloignée
+    bgOffset2 += player.velocityX * 0.5f; // couche intermédiaire
+    bgOffset3 += player.velocityX * 0.8f; // couche la plus proche
+
+    int bgWidth =
+        SCREEN_WIDTH; // ou largeur réelle de tes images, adapte si besoin
+    if (bgOffset1 < -bgWidth)
+      bgOffset1 += bgWidth;
+    if (bgOffset1 > 0)
+      bgOffset1 -= bgWidth;
+
+    if (bgOffset2 < -bgWidth)
+      bgOffset2 += bgWidth;
+    if (bgOffset2 > 0)
+      bgOffset2 -= bgWidth;
+
+    if (bgOffset3 < -bgWidth)
+      bgOffset3 += bgWidth;
+    if (bgOffset3 > 0)
+      bgOffset3 -= bgWidth;
+
     if (!deathTriggered) {
       if (keystates[SDL_SCANCODE_SPACE] && !player.isShooting) {
         player.state = STATE_SHOOT;
@@ -212,7 +245,6 @@ int main(int argc, char *argv[]) {
         player.state, idleTexture, walkTexture, shootTexture, deathTexture);
     SDL_RenderCopyEx(renderer, currentTexture, &srcRect, &player.rect, 0, NULL,
                      player.flip);
-    SDL_RenderPresent(renderer);
 
     // Si on est mort, on attend 3 secondes avant de quitter
     if (deathTriggered) {
@@ -240,7 +272,7 @@ int main(int argc, char *argv[]) {
         SDL_FreeSurface(surface);
       }
     }
-
+    SDL_RenderPresent(renderer);
     if (deathTriggered && SDL_GetTicks() - deathStartTime >= 3000) {
       running = false;
     }
