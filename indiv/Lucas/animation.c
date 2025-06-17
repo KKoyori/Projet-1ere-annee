@@ -44,26 +44,38 @@ SDL_Texture *load_texture_from_image(char *file_image_name, SDL_Window *window, 
     return my_texture;
 }
 
+int verif_collision(SDL_Rect a, SDL_Rect b)
+{
+    if (a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y)
+        return 1;
+    return 0;
+} // mauvaise hitbox du slime
+
 int main(int argc, char **argv)
 {
     if (argc > 1 && strcmp(argv[1], "text") == 0) // mode texte
     {
         int taille = 30;
-        int pos = taille;
+        int pos = 29;
+        int slime_pos = 0;
         char input[10];
 
         while (input[0] != 'e')
         {
             for (int i = 0; i < taille; i++)
             {
-                if (i == pos)
+                if (i == pos && i == slime_pos)
+                    printf("Xo");
+                else if (i == pos)
                     printf("X");
+                else if (i == slime_pos)
+                    printf("o");
                 else
                     printf("-");
             }
             printf("\n");
 
-            printf("Déplacer (q=gauche, d=droite, e=exit): ");
+            printf("Déplacer (q=gauche, d=droite, z=saut, e=exit): ");
             if (!fgets(input, sizeof(input), stdin))
                 break;
 
@@ -75,7 +87,15 @@ int main(int argc, char **argv)
             {
                 pos++;
             }
-
+            else if (input[0] == 'z')
+            {
+                printf("le personnage saute !\n");
+                printf("Appuyez sur entrée pour continuer\n");
+                fgets(input, sizeof(input), stdin);
+            }
+            slime_pos++;
+            if (slime_pos >= taille)
+                slime_pos = 0; // recommence au début
             system("clear");
         }
     }
@@ -115,6 +135,7 @@ int main(int argc, char **argv)
             bg_textures[i] = load_texture_from_image(filename, window, renderer);
         }
 
+        int speed_slime = 1;
         int nb_images = 8; // Il y a 8 vignettes dans la ligne du personnage
         float zoom = 2.0;  // zoom, car ces images sont un peu petites
         int offset_x = 32; // Largeur d'une vignette de sprite
@@ -160,6 +181,18 @@ int main(int argc, char **argv)
         int slime_x = -slime_offset_x * slime_zoom;
         int slime_y = sol; // même hauteur que le sol
 
+        SDL_Rect player_rect = {//hitbox joueur
+            destination.x + 10,
+            destination.y + 10,
+            destination.w - 20,
+            destination.h - 10};
+
+        SDL_Rect slime_rect = { //hitbox slime
+            slime_x + 5,
+            slime_y + offset_y * zoom - slime_offset_y * slime_zoom + 2,
+            slime_offset_x * slime_zoom - 10,
+            slime_offset_y * slime_zoom - 5};
+
         while (program_on)
         {
             while (SDL_PollEvent(&event))
@@ -190,7 +223,7 @@ int main(int argc, char **argv)
                 flip = SDL_FLIP_HORIZONTAL; // vers la droite
             }
 
-            if (keystate[SDL_SCANCODE_SPACE] && sprite_y == sol)
+            if (keystate[SDL_SCANCODE_SPACE] && sprite_y == sol) // saut
             {
                 en_mouv = 1;
                 saut_y = force_du_saut;
@@ -229,7 +262,7 @@ int main(int argc, char **argv)
 
             background_offset += 1.0f; // vitesse globale
 
-            current_frame = en_mouv ? (nbframe % nb_images) : 0;
+            current_frame = en_mouv ? (nbframe % nb_images) : 0; // verif si mouv
             state.x = current_frame * offset_x;
             state.y = 3 * offset_y;
             state.w = offset_x;
@@ -255,31 +288,60 @@ int main(int argc, char **argv)
                 slime_offset_x * slime_zoom,
                 slime_offset_y * slime_zoom};
 
-            slime_x += 2; // Vitesse du slime
+            slime_x += 2 + speed_slime; // Vitesse du slime
             if (slime_x > window_dimensions.w)
+            {
                 slime_x = -slime_dest.w;
+                speed_slime += 3; // permet de le faire aller plus vite pour augmenter la difficulté
+            }
 
-            SDL_RenderCopyEx(renderer, slime_texture, &slime_state, &slime_dest, 0, NULL, SDL_FLIP_HORIZONTAL);
+            SDL_RenderCopyEx(renderer, slime_texture, &slime_state, &slime_dest, 0, NULL, SDL_FLIP_HORIZONTAL); // je flip pour qu'il aille du bon côté
+
+            // hitbox du joueur (ajusté)
+            player_rect.x = destination.x + 10;
+            player_rect.y = destination.y;
+            player_rect.w = destination.w - 20;
+            player_rect.h = destination.h - 10;
+
+            // hitbox du slime (très ajusté)
+            slime_rect.x = slime_x + 40;
+            slime_rect.y = slime_y + offset_y * zoom - slime_offset_y * slime_zoom + 30;
+            slime_rect.w = slime_offset_x * slime_zoom - 80;
+            slime_rect.h = slime_offset_y * slime_zoom - 20;
+
+            if (verif_collision(player_rect, slime_rect))
+            {
+                printf("Game Over !\n");
+                program_on = SDL_FALSE; // stoppe la boucle de jeu
+            }
+            // debug
+            // SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255);
+            // SDL_RenderDrawRect(renderer, &player_rect);
+
+            // SDL_SetRenderDrawColor(renderer, 0, 0, 255, 255);
+            // SDL_RenderDrawRect(renderer, &slime_rect);
+
+            // SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
 
             SDL_RenderPresent(renderer);
 
             SDL_Delay(30);
 
-            nbframe++;
+            nbframe++; // fait bouger le slime
 
             // sprite_x -= speed; pour que le perso bouge tout seul
             // if (sprite_x + destination.w < 0)
             //   sprite_x = window_dimensions.w;
         }
 
-        SDL_DestroyTexture(sprite_sheet);//destroy le perso
+        SDL_DestroyTexture(sprite_sheet); // destroy le perso
         SDL_DestroyRenderer(renderer);
-        for (int i = 0; i < NB_BG_IMAGES; i++) //destroy le background
+        for (int i = 0; i < NB_BG_IMAGES; i++) // destroy le background
         {
-            SDL_DestroyTexture(bg_textures[i]);
+            SDL_DestroyTexture(bg_textures[i]); // chaque partie du parallax
         }
         SDL_DestroyWindow(window);
-        SDL_DestroyTexture(slime_texture); //destroy le slime
+        SDL_DestroyTexture(slime_texture); // destroy le slime
         IMG_Quit();
         SDL_Quit();
         return EXIT_SUCCESS;
