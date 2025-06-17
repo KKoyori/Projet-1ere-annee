@@ -3,9 +3,9 @@
 #include <SDL2/SDL_ttf.h>
 #include <stdbool.h>
 
-#define SCREEN_WIDTH 800
-#define SCREEN_HEIGHT 600
-#define PLAYER_SPEED 3
+#define SCREEN_WIDTH 576
+#define SCREEN_HEIGHT 324
+#define PLAYER_SPEED 2
 
 #define FRAME_WIDTH 128
 #define FRAME_HEIGHT 128
@@ -60,11 +60,20 @@ SDL_Texture *getTextureForState(PlayerState state, SDL_Texture *idle,
   }
 }
 
-int main(int argc, char *argv[]) {
+float wrapOffset(float offset, int width) {
+  while (offset < -width)
+    offset += width;
+  while (offset >= 0)
+    offset -= width;
+  return offset;
+}
+
+int main() {
   printf("-- Contrôles ---\n");
   printf("Flèches gauche/droite : Déplacer le personnage\n");
   printf("Espace : Tirer\n");
   printf("D : Mourir (déclenche l'animation de mort)\n");
+  printf("Échap : Quitter le jeu\n");
 
   SDL_Init(SDL_INIT_VIDEO);
   IMG_Init(IMG_INIT_PNG);
@@ -172,13 +181,8 @@ int main(int argc, char *argv[]) {
     int bgWidth = 576; // largeur des images de fond
 
     for (int i = 0; i < 6; ++i) {
-      bgOffsets[i] += player.velocityX * parallaxFactors[i];
-
-      // Boucle le background si on sort de l’écran
-      if (bgOffsets[i] < -bgWidth)
-        bgOffsets[i] += bgWidth;
-      if (bgOffsets[i] > 0)
-        bgOffsets[i] -= bgWidth;
+      bgOffsets[i] -= player.velocityX * parallaxFactors[i];
+      bgOffsets[i] = wrapOffset(bgOffsets[i], bgWidth);
     }
 
     if (!deathTriggered) {
