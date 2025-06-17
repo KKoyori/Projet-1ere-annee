@@ -38,8 +38,8 @@ void end_sdl(char ok,                  // fin normale : ok = 0 ; anormale ok = 1
   }
 }
 
-void play_with_texture_1(SDL_Texture *my_texture, SDL_Window *window,
-                         SDL_Renderer *renderer) {
+void play_with_texture_3(SDL_Texture *my_texture, SDL_Window *window,
+                         SDL_Renderer *renderer, int i, int nb_it) {
   SDL_Rect source =
                {0}, // Rectangle définissant la zone de la texture à récupérer
       window_dimensions = {0}, // Rectangle définissant la fenêtre, on
@@ -51,51 +51,34 @@ void play_with_texture_1(SDL_Texture *my_texture, SDL_Window *window,
       window, &window_dimensions.w,
       &window_dimensions.h); // Récupération des dimensions de la fenêtre
   SDL_QueryTexture(my_texture, NULL, NULL, &source.w,
-                   &source.h); // Récupération des dimensions de l'image
+                   &source.h); // Récupération des dimensions de l'image //peut
+                               // mettre dans le main
 
-  destination = window_dimensions; // On fixe les dimensions de l'affichage à
-                                   // celles de la fenêtre
+  float zoom = 0.25; // Facteur de zoom entre l'image source et l'image affichée
 
-  /* On veut afficher la texture de façon à ce que l'image occupe la totalité de
-   * la fenêtre */
+  // Nombre d'images de l'animation
+  destination.w = source.w * zoom; // On applique le zoom sur la largeur
+  destination.h = source.h * zoom; // On applique le zoom sur la hauteur
+  destination.x =
+      (window_dimensions.w - destination.w) / 2; // On centre en largeur
+  float h =
+      window_dimensions.h - destination.h; // hauteur du déplacement à effectuer
 
+  destination.y =
+      h * (1 - exp(-5.0 * i / nb_it) / 2 *
+                   (1 + cos(10.0 * i / nb_it * 2 *
+                            M_PI))); // hauteur en fonction du numéro
+
+  SDL_SetTextureAlphaMod(
+      my_texture,
+      (1.0 - 1.0 * i / nb_it) *
+          255); // L'opacité va passer de 255 à 0 au fil de l'animation
   SDL_RenderCopy(renderer, my_texture, &source,
-                 &destination); // Création de l'élément à afficher
-  SDL_RenderPresent(renderer);  // Affichage
-  SDL_Delay(2000);              // Pause en ms
+                 &destination); // Préparation de l'affichage
 
-  SDL_RenderClear(renderer); // Effacer la fenêtre
-}
+  // Affichage de la nouvelle image
 
-void play_with_texture_2(SDL_Texture *my_texture, SDL_Window *window,
-                         SDL_Renderer *renderer) {
-  SDL_Rect source =
-               {0}, // Rectangle définissant la zone de la texture à récupérer
-      window_dimensions = {0}, // Rectangle définissant la fenêtre, on
-                               // n'utilisera que largeur et hauteur
-      destination = {0}; // Rectangle définissant où la zone_source doit être
-                         // déposée dans le renderer
-
-  SDL_GetWindowSize(
-      window, &window_dimensions.w,
-      &window_dimensions.h); // Récupération des dimensions de la fenêtre
-  SDL_QueryTexture(my_texture, NULL, NULL, &source.w,
-                   &source.h); // Récupération des dimensions de l'image
-
-  float zoom = 1.5;                // Facteur de zoom à appliquer
-  destination.w = source.w * zoom; // La destination est un zoom de la source
-  destination.h = source.h * zoom; // La destination est un zoom de la source
-  destination.x = (window_dimensions.w - destination.w) /
-                  2; // La destination est au milieu de la largeur de la fenêtre
-  destination.y = (window_dimensions.h - destination.h) /
-                  2; // La destination est au milieu de la hauteur de la fenêtre
-
-  SDL_RenderCopy(renderer, my_texture, // Préparation de l'affichage
-                 &source, &destination);
-  SDL_RenderPresent(renderer);
-  SDL_Delay(5000);
-
-  SDL_RenderClear(renderer); // Effacer la fenêtre
+  // Effacer la fenêtre une fois le travail terminé
 }
 
 int main(int argc, char **argv) {
@@ -117,9 +100,9 @@ int main(int argc, char **argv) {
   printf("Résolution écran\n\tw : %d\n\th : %d\n", screen.w, screen.h);
 
   /* Création de la fenêtre */
-  window = SDL_CreateWindow("Jeu de casse-briques", SDL_WINDOWPOS_CENTERED,
-                            SDL_WINDOWPOS_CENTERED, screen.w * 0.66,
-                            screen.h * 0.66, SDL_WINDOW_OPENGL);
+  window =
+      SDL_CreateWindow("sprite", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
+                       screen.w * 0.66, screen.h * 0.66, SDL_WINDOW_OPENGL);
   if (window == NULL)
     end_sdl(0, "ERROR WINDOW CREATION", window, renderer);
 
@@ -131,15 +114,16 @@ int main(int argc, char **argv) {
 
   ////////////////////////////////////////////////////////////////////////////////
 
-  SDL_bool running = SDL_TRUE;
-
+  int i = 0;
+  int nb_it = 200;
   SDL_Texture *my_texture;
   my_texture = IMG_LoadTexture(renderer, "image.webp");
   if (my_texture == NULL)
     end_sdl(0, "Echec du chargement de l'image dans la texture", window,
             renderer);
 
-  /*while (running) {
+  SDL_bool running = SDL_TRUE;
+  while (running) {
 
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
@@ -154,10 +138,15 @@ int main(int argc, char **argv) {
         }
       }
     }
+    if (i < nb_it) {
+      SDL_RenderClear(renderer);
+      play_with_texture_3(my_texture, window, renderer, i, nb_it);
 
-
-  }*/
-  play_with_texture_2(my_texture, window, renderer);
+      SDL_RenderPresent(renderer);
+      i++;
+      SDL_Delay(30); // Pause en ms
+    }
+  }
 
   /* on referme proprement la SDL */
   end_sdl(1, "Normal ending", window, renderer);
@@ -165,3 +154,5 @@ int main(int argc, char **argv) {
   SDL_DestroyTexture(my_texture);
   return EXIT_SUCCESS;
 }
+
+// clang -14
