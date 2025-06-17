@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
 #define SCREEN_WIDTH 576
 #define SCREEN_HEIGHT 324
@@ -73,21 +74,43 @@ float wrapOffset(float offset, int width) {
 // --- Version texte simplifiée ---
 void jeu_texte() {
 #define LINE_LENGTH 25
+#define BUILDING_HEIGHT 5
+
   char line[LINE_LENGTH + 1];
   int position = LINE_LENGTH / 2; // position initiale au centre
   char input;
 
-  printf("Déplace le 'A' avec q (gauche) et d (droite), 'E' pour attaquer. "
-         "Tape x pour quitter.\n");
+  // Générer des hauteurs aléatoires pour chaque immeuble
+  int buildings[LINE_LENGTH];
+  srand(time(NULL));
+  for (int i = 0; i < LINE_LENGTH; i++) {
+    buildings[i] = 1 + rand() % BUILDING_HEIGHT; // entre 1 et 5
+  }
+
+  printf(
+      "Déplace le 'A' avec q (gauche) et d (droite). Tape x pour quitter.\n");
 
   while (1) {
-    for (int i = 0; i < LINE_LENGTH; i++) {
-      line[i] = (i == position) ? 'A' : '-';
+    // Affichage des immeubles - plusieurs lignes, de haut en bas
+    for (int h = BUILDING_HEIGHT; h > 0; h--) {
+      for (int i = 0; i < LINE_LENGTH; i++) {
+        if (buildings[i] >= h) {
+          printf("|#|");
+        } else {
+          printf("   ");
+        }
+      }
+      printf("\n");
     }
-    line[LINE_LENGTH] = '\0';
 
-    printf("\r%s", line);
-    fflush(stdout);
+    // Affichage de la ligne du joueur
+    for (int i = 0; i < LINE_LENGTH; i++) {
+      if (i == position)
+        printf(" A ");
+      else
+        printf("---");
+    }
+    printf("\n");
 
     input = getchar();
     while (getchar() != '\n')
@@ -104,6 +127,13 @@ void jeu_texte() {
     } else if (input == 'x') {
       break;
     }
+
+// Pour que ça ne défile pas trop vite, on peut vider la console
+#ifdef _WIN32
+    system("cls");
+#else
+    system("clear");
+#endif
   }
   printf("\nFin du jeu texte.\n");
 }
