@@ -1,0 +1,201 @@
+#include <SDL2/SDL.h>
+#include <SDL2/SDL_image.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <math.h>
+
+#define NB_BG_IMAGES 7
+
+void end_sdl(char ok, char const *msg, SDL_Window *window, SDL_Renderer *renderer)
+{
+    char msg_formated[255];
+    int l;
+
+    if (!ok)
+    {
+        snprintf(msg_formated, 255, "ERROR : %s > %s\n", msg, SDL_GetError());
+        l = strlen(msg_formated);
+        SDL_Log("%s", msg_formated);
+        SDL_DestroyRenderer(renderer);
+        SDL_DestroyWindow(window);
+        SDL_Quit();
+        IMG_Quit();
+        exit(EXIT_FAILURE);
+    }
+}
+
+SDL_Texture *load_texture_from_image(char *file_image_name, SDL_Window *window, SDL_Renderer *renderer)
+{
+    SDL_Surface *my_image = NULL;   // Variable de passage
+    SDL_Texture *my_texture = NULL; // La texture
+
+    my_image = IMG_Load(file_image_name); // Chargement de l'image dans la surface
+                                          // image=SDL_LoadBMP(file_image_name); fonction standard de la SDL,
+                                          // uniquement possible si l'image est au format bmp */
+    if (my_image == NULL)
+        end_sdl(0, "Chargement de l'image impossible", window, renderer);
+
+    my_texture = SDL_CreateTextureFromSurface(renderer, my_image); // Chargement de l'image de la surface vers la texture
+    SDL_FreeSurface(my_image);                                     // la SDL_Surface ne sert que comme élément transitoire
+    if (my_texture == NULL)
+        end_sdl(0, "Echec de la transformation de la surface en texture", window, renderer);
+
+    return my_texture;
+}
+
+int main(int argc, char **argv)
+{
+    (void)argc;
+    (void)argv;
+
+    if (SDL_Init(SDL_INIT_VIDEO) != 0)
+    {
+        SDL_Log("Erreur init SDL: %s\n", SDL_GetError());
+        return EXIT_FAILURE;
+    }
+
+    if (!(IMG_Init(IMG_INIT_WEBP) & IMG_INIT_WEBP))
+    {
+        SDL_Log("Erreur init SDL_image pour WebP: %s\n", IMG_GetError());
+        SDL_Quit();
+        return EXIT_FAILURE;
+    }
+
+    SDL_Texture *bg_textures[NB_BG_IMAGES];
+    char filename[100];
+
+    SDL_Window *window = SDL_CreateWindow("Animation sprite WebP",
+                                          SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
+                                          800, 600,
+                                          SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE);
+    end_sdl(window != NULL, "Création fenêtre", window, NULL);
+
+    SDL_Renderer *renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED);
+    end_sdl(renderer != NULL, "Création renderer", window, NULL);
+
+    SDL_Texture *sprite_sheet = load_texture_from_image("sprites/Male3.webp", window, renderer);
+
+    for (int i = 0; i < NB_BG_IMAGES; i++)
+    {
+        snprintf(filename, sizeof(filename), "sprites/parallax/background2/%d.png", i + 1);
+        bg_textures[i] = load_texture_from_image(filename, window, renderer);
+    }
+
+    int nb_images = 8; // Il y a 3 vignettes dans la ligne du personnage (par exemple 3 sprites par animation)
+    float zoom = 2.0;  // zoom, car ces images sont un peu petites
+    int offset_x = 32; // Largeur d'une vignette de sprite
+    int offset_y = 48; // Hauteur d'une vignette de sprite
+    int speed = 8;
+    int current_frame;
+    SDL_Rect
+        source = {0},            // Rectangle définissant la zone totale de la planche
+        window_dimensions = {0}, // Rectangle définissant la fenêtre, on n'utilisera que largeur et hauteur
+        destination = {0},       // Rectangle définissant où la zone_source doit être déposée dans le renderer
+        state = {0};             // Rectangle de la vignette en cours dans la planche
+
+    SDL_GetWindowSize(window, // Récupération des dimensions de la fenêtre
+                      &window_dimensions.w,
+                      &window_dimensions.h);
+
+    int sprite_x = window_dimensions.w - offset_x * zoom;
+    int sprite_y = (window_dimensions.h - offset_y * zoom) / 2;
+
+    SDL_bool program_on = SDL_TRUE;
+    SDL_Event event;
+    int nbframe = 0;
+    int is_moving = 0;
+    float background_offset = 0;
+    float background_speed = speed / 4.0;
+
+    int bg_width, bg_height;
+    SDL_QueryTexture(bg_textures[0], NULL, NULL, &bg_width, &bg_height); // les images ont toutes la même taille
+    SDL_RendererFlip flip = SDL_FLIP_NONE;
+    while (program_on)
+    {
+        while (SDL_PollEvent(&event))
+        {
+            if (event.type == SDL_QUIT)
+                program_on = SDL_FALSE;
+            else if (event.type == SDL_WINDOWEVENT && event.window.event == SDL_WINDOWEVENT_RESIZED)
+            {
+                window_dimensions.w = event.window.data1;
+                window_dimensions.h = event.window.data2;
+            }
+        }
+        const Uint8 *keystate = SDL_GetKeyboardState(NULL); // plus fluide
+
+        is_moving = 0;
+        // les binds QWERTY
+        if (keystate[SDL_SCANCODE_A])
+        {
+            sprite_x -= speed;
+            is_moving = 1;
+            flip = SDL_FLIP_HORIZONTAL;  // il va vers la gauche
+        }
+        if (keystate[SDL_SCANCODE_D])
+        {
+            sprite_x += speed;
+            is_moving = 1;
+            flip = SDL_FLIP_NONE;  //
+        }
+
+        if (sprite_x < 0)
+            sprite_x = 0;
+        if (sprite_x + offset_x * zoom > window_dimensions.w)
+            sprite_x = window_dimensions.w - offset_x * zoom;
+        SDL_RenderClear(renderer);
+
+        float scale = (float)window_dimensions.h / bg_height;
+        int dest_w = (int)(bg_width * scale);
+        int dest_h = window_dimensions.h;
+
+        for (int i = 0; i < NB_BG_IMAGES; i++) // pour chaque image du parallax
+        {
+            float layer_speed = background_speed * (0.1f + 0.9f * (float)(i) / (NB_BG_IMAGES - 1));
+            float offset = fmod(background_offset * layer_speed, dest_w);
+
+            SDL_Rect dest1 = {(int)(-offset), 0, dest_w, dest_h};
+            SDL_Rect dest2 = {(int)(-offset) + dest_w, 0, dest_w, dest_h};
+
+            SDL_RenderCopy(renderer, bg_textures[i], NULL, &dest1);
+            SDL_RenderCopy(renderer, bg_textures[i], NULL, &dest2);
+        }
+
+        background_offset += 1.0f; // vitesse globale
+
+        current_frame = is_moving ? (nbframe % nb_images) : 0;
+        state.x = current_frame * offset_x;
+        state.y = 3 * offset_y;
+        state.w = offset_x;
+        state.h = offset_y;
+
+        destination.x = sprite_x;
+        destination.y = 450;
+        destination.w = offset_x * zoom; // Largeur du sprite à l'écran
+        destination.h = offset_y * zoom;
+
+        SDL_RenderCopy(renderer, sprite_sheet, &state, &destination);
+
+        SDL_RenderPresent(renderer);
+
+        SDL_Delay(80);
+        if (is_moving)
+            nbframe++;
+        else
+            nbframe = 0;
+        // sprite_x -= speed;
+        // if (sprite_x + destination.w < 0)
+        //   sprite_x = window_dimensions.w;
+    }
+
+    SDL_DestroyTexture(sprite_sheet);
+    SDL_DestroyRenderer(renderer);
+    for (int i = 0; i < NB_BG_IMAGES; i++)
+    {
+        SDL_DestroyTexture(bg_textures[i]);
+    }
+    SDL_DestroyWindow(window);
+    IMG_Quit();
+    SDL_Quit();
+    return EXIT_SUCCESS;
+}

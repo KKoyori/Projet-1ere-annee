@@ -57,7 +57,7 @@ ennemi creer_ennemi()
     e.x = x;
     e.y = y; //coord
     e.dir_x = 0;
-    e.dir_y = 0;
+    e.dir_y = 0;//dir
 
     return e;
 }
@@ -160,7 +160,7 @@ int collision_ennemi(int x_avant[NBR_ENNEMI], int y_avant[NBR_ENNEMI])
     return 0;
 }
 
-void deplacer_ennemis(int x_avant[NBR_ENNEMI], int y_avant[NBR_ENNEMI])
+void deplacer_ennemis(int x_avant[NBR_ENNEMI], int y_avant[NBR_ENNEMI]) // ils ne se déplacent pas intelligement par rapport à pacman
 {
     for (int i = 0; i < NBR_ENNEMI; i++)
     {
