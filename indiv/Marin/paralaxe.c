@@ -87,7 +87,7 @@ int main(int argc, char *argv[]) {
   SDL_Texture *deathTexture =
       IMG_LoadTexture(renderer, "./animations/Death.png");
 
-  TTF_Font *font = TTF_OpenFont("KRUNCH.ttf", 48);
+  TTF_Font *font = TTF_OpenFont("KRUNCH.ttf", 64);
   if (!font) {
     fprintf(stderr, "Erreur chargement police : %s\n", TTF_GetError());
     // Nettoyage SDL avant sortie
@@ -98,19 +98,20 @@ int main(int argc, char *argv[]) {
     return 1;
   }
 
-  SDL_Texture *backgroundLayer1 =
-      IMG_LoadTexture(renderer, "Red_Eclipse.png"); // plus éloigné
-  SDL_Texture *backgroundLayer2 =
-      IMG_LoadTexture(renderer, "./background/layer2.png"); // milieu
-  SDL_Texture *backgroundLayer3 =
-      IMG_LoadTexture(renderer, "./background/layer3.png"); // près
+  SDL_Texture *bgLayers[6];
+  bgLayers[0] =
+      IMG_LoadTexture(renderer, "./background/layer1.png"); // le plus éloigné
+  bgLayers[1] = IMG_LoadTexture(renderer, "./background/layer2.png");
+  bgLayers[2] = IMG_LoadTexture(renderer, "./background/layer3.png");
+  bgLayers[3] = IMG_LoadTexture(renderer, "./background/layer4.png");
+  bgLayers[4] = IMG_LoadTexture(renderer, "./background/layer5.png");
+  bgLayers[5] =
+      IMG_LoadTexture(renderer, "./background/layer6.png"); // le plus proche
 
-  float bgOffset1 = 0.0f;
-  float bgOffset2 = 0.0f;
-  float bgOffset3 = 0.0f;
+  float bgOffsets[6] = {0};
 
   Player player = {.rect = {SCREEN_WIDTH / 2 - FRAME_WIDTH / 2,
-                            SCREEN_HEIGHT - FRAME_HEIGHT - 32, FRAME_WIDTH,
+                            SCREEN_HEIGHT - FRAME_HEIGHT, FRAME_WIDTH,
                             FRAME_HEIGHT},
                    .velocityX = 0,
                    .currentFrame = 0,
@@ -167,26 +168,18 @@ int main(int argc, char *argv[]) {
       }
     }
 
-    bgOffset1 += player.velocityX * 0.2f; // couche la plus éloignée
-    bgOffset2 += player.velocityX * 0.5f; // couche intermédiaire
-    bgOffset3 += player.velocityX * 0.8f; // couche la plus proche
+    float parallaxFactors[6] = {0.1f, 0.2f, 0.35f, 0.5f, 0.7f, 0.9f};
+    int bgWidth = 576; // largeur des images de fond
 
-    int bgWidth =
-        SCREEN_WIDTH; // ou largeur réelle de tes images, adapte si besoin
-    if (bgOffset1 < -bgWidth)
-      bgOffset1 += bgWidth;
-    if (bgOffset1 > 0)
-      bgOffset1 -= bgWidth;
+    for (int i = 0; i < 6; ++i) {
+      bgOffsets[i] += player.velocityX * parallaxFactors[i];
 
-    if (bgOffset2 < -bgWidth)
-      bgOffset2 += bgWidth;
-    if (bgOffset2 > 0)
-      bgOffset2 -= bgWidth;
-
-    if (bgOffset3 < -bgWidth)
-      bgOffset3 += bgWidth;
-    if (bgOffset3 > 0)
-      bgOffset3 -= bgWidth;
+      // Boucle le background si on sort de l’écran
+      if (bgOffsets[i] < -bgWidth)
+        bgOffsets[i] += bgWidth;
+      if (bgOffsets[i] > 0)
+        bgOffsets[i] -= bgWidth;
+    }
 
     if (!deathTriggered) {
       if (keystates[SDL_SCANCODE_SPACE] && !player.isShooting) {
@@ -241,6 +234,17 @@ int main(int argc, char *argv[]) {
     srcRect.h = FRAME_HEIGHT;
 
     SDL_RenderClear(renderer);
+
+    // Dessiner les 6 couches de background avec parallaxe
+    for (int i = 0; i < 6; ++i) {
+      SDL_Rect dst1 = {(int)bgOffsets[i], 0, bgWidth, SCREEN_HEIGHT};
+      SDL_Rect dst2 = {(int)bgOffsets[i] + bgWidth, 0, bgWidth, SCREEN_HEIGHT};
+
+      SDL_RenderCopy(renderer, bgLayers[i], NULL, &dst1);
+      SDL_RenderCopy(renderer, bgLayers[i], NULL, &dst2);
+    }
+
+    // Ensuite, dessin du joueur
     SDL_Texture *currentTexture = getTextureForState(
         player.state, idleTexture, walkTexture, shootTexture, deathTexture);
     SDL_RenderCopyEx(renderer, currentTexture, &srcRect, &player.rect, 0, NULL,
