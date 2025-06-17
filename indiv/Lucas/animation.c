@@ -23,7 +23,7 @@ void end_sdl(char ok, char const *msg, SDL_Window *window, SDL_Renderer *rendere
         IMG_Quit();
         exit(EXIT_FAILURE);
     }
-}
+} // simplification pour pas avoir à réécrire a chaque fois
 
 SDL_Texture *load_texture_from_image(char *file_image_name, SDL_Window *window, SDL_Renderer *renderer)
 {
@@ -46,7 +46,7 @@ SDL_Texture *load_texture_from_image(char *file_image_name, SDL_Window *window, 
 
 int main(int argc, char **argv)
 {
-    if (argc > 1 && strcmp(argv[1], "text") == 0)
+    if (argc > 1 && strcmp(argv[1], "text") == 0) // mode texte
     {
         int taille = 30;
         int pos = taille;
@@ -79,7 +79,7 @@ int main(int argc, char **argv)
             system("clear");
         }
     }
-    else
+    else // mode visuel
     {
 
         if (SDL_Init(SDL_INIT_VIDEO) != 0)
@@ -115,7 +115,7 @@ int main(int argc, char **argv)
             bg_textures[i] = load_texture_from_image(filename, window, renderer);
         }
 
-        int nb_images = 8; // Il y a 3 vignettes dans la ligne du personnage (par exemple 3 sprites par animation)
+        int nb_images = 8; // Il y a 8 vignettes dans la ligne du personnage
         float zoom = 2.0;  // zoom, car ces images sont un peu petites
         int offset_x = 32; // Largeur d'une vignette de sprite
         int offset_y = 48; // Hauteur d'une vignette de sprite
@@ -140,13 +140,25 @@ int main(int argc, char **argv)
         SDL_bool program_on = SDL_TRUE;
         SDL_Event event;
         int nbframe = 0;
-        int is_moving = 0;
+        int en_mouv = 0;
         float background_offset = 0;
         float background_speed = speed / 4.0;
 
         int bg_width, bg_height;
         SDL_QueryTexture(bg_textures[0], NULL, NULL, &bg_width, &bg_height); // les images ont toutes la même taille
         SDL_RendererFlip flip = SDL_FLIP_NONE;
+
+        // partie slime
+
+        SDL_Texture *slime_texture = load_texture_from_image("sprites/ennemi/slime.png", window, renderer);
+        int slime_frame = 0;
+        int slime_nb_images = 8; // 8 sprites sur la ligne
+        int slime_offset_x = 64;
+        int slime_offset_y = 35;
+        float slime_zoom = 2.0f;
+
+        int slime_x = -slime_offset_x * slime_zoom;
+        int slime_y = sol; // même hauteur que le sol
 
         while (program_on)
         {
@@ -162,25 +174,25 @@ int main(int argc, char **argv)
             }
             const Uint8 *keystate = SDL_GetKeyboardState(NULL); // plus fluide
 
-            is_moving = 0;
+            en_mouv = 0;
             // les binds QWERTY
             if (keystate[SDL_SCANCODE_A])
             {
                 sprite_x -= speed;
-                is_moving = 1;
+                en_mouv = 1;
                 flip = SDL_FLIP_NONE; // il regarde à gauche
             }
 
             if (keystate[SDL_SCANCODE_D])
             {
                 sprite_x += speed;
-                is_moving = 1;
+                en_mouv = 1;
                 flip = SDL_FLIP_HORIZONTAL; // vers la droite
             }
 
             if (keystate[SDL_SCANCODE_SPACE] && sprite_y == sol)
             {
-                is_moving = 1;
+                en_mouv = 1;
                 saut_y = force_du_saut;
             }
 
@@ -217,7 +229,7 @@ int main(int argc, char **argv)
 
             background_offset += 1.0f; // vitesse globale
 
-            current_frame = is_moving ? (nbframe % nb_images) : 0;
+            current_frame = en_mouv ? (nbframe % nb_images) : 0;
             state.x = current_frame * offset_x;
             state.y = 3 * offset_y;
             state.w = offset_x;
@@ -230,25 +242,44 @@ int main(int argc, char **argv)
 
             SDL_RenderCopyEx(renderer, sprite_sheet, &state, &destination, 0, NULL, flip);
 
+            slime_frame = (nbframe / 6) % slime_nb_images; // anim plus lente
+            SDL_Rect slime_state = {
+                slime_frame * slime_offset_x,
+                4 * slime_offset_y, // dernière ligne du png
+                slime_offset_x,
+                slime_offset_y};
+
+            SDL_Rect slime_dest = {
+                slime_x,
+                slime_y + offset_y * zoom - slime_offset_y * slime_zoom, // aligné au sol
+                slime_offset_x * slime_zoom,
+                slime_offset_y * slime_zoom};
+
+            slime_x += 2; // Vitesse du slime
+            if (slime_x > window_dimensions.w)
+                slime_x = -slime_dest.w;
+
+            SDL_RenderCopyEx(renderer, slime_texture, &slime_state, &slime_dest, 0, NULL, SDL_FLIP_HORIZONTAL);
+
             SDL_RenderPresent(renderer);
 
             SDL_Delay(30);
-            if (is_moving)
-                nbframe++;
-            else
-                nbframe = 0;
+
+            nbframe++;
+
             // sprite_x -= speed; pour que le perso bouge tout seul
             // if (sprite_x + destination.w < 0)
             //   sprite_x = window_dimensions.w;
         }
 
-        SDL_DestroyTexture(sprite_sheet);
+        SDL_DestroyTexture(sprite_sheet);//destroy le perso
         SDL_DestroyRenderer(renderer);
-        for (int i = 0; i < NB_BG_IMAGES; i++)
+        for (int i = 0; i < NB_BG_IMAGES; i++) //destroy le background
         {
             SDL_DestroyTexture(bg_textures[i]);
         }
         SDL_DestroyWindow(window);
+        SDL_DestroyTexture(slime_texture); //destroy le slime
         IMG_Quit();
         SDL_Quit();
         return EXIT_SUCCESS;
