@@ -3,8 +3,8 @@
 #include <stdbool.h>
 
 // Définition des constantes
-#define SCREEN_WIDTH 1200
-#define SCREEN_HEIGHT 800
+#define SCREEN_WIDTH 550
+#define SCREEN_HEIGHT 300
 #define FRAME_WIDTH 128
 #define FRAME_HEIGHT 128
 #define NUM_FRAMES 8
