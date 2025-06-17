@@ -27,3 +27,6 @@ bug en question : parfois lorsqu'on avance le personnage, il devient invisible (
 aide apportée : Mr Yves-Jean Daniel m'a conseillé d'avoir un bouton sur lequel appuyer pour afficher toutes les variables importantes qui seraient susceptibles d'être à l'origine de ce bug.
 De cette façon, lorsque ce bug apparaît, il me suffit d'appuyer sur la touche en question pour faire apparaître les informations et pouvoir fix ce bug.
 
+15h00 : question par rapport au travail effectué sur les animations
+réponse : satisfaisant mais doit travailler les collisions entre le slime et le personnage
+objectif : finaliser les collisions à l'aide de hitbox visuelles pour pouvoir debug
