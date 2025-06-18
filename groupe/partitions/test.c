@@ -52,6 +52,28 @@ void fusion(arbre *a, int x, int y) {
   }
 }
 
+void exporte_dot(arbre *a, int taille, const char *nom_fichier) {
+  FILE *f = fopen(nom_fichier, "w");
+  if (!f) {
+    perror("Erreur d'ouverture du fichier");
+    return;
+  }
+
+  fprintf(f, "digraph Partition {\n");
+
+  for (int i = 0; i < taille; i++) {
+    fprintf(f, "  %d;\n", i); // pour déclarer tous les nœuds
+    if (a->tab[i] != i) {
+      fprintf(f, "  %d -> %d;\n", i, a->tab[i]);
+    }
+  }
+
+  fprintf(f, "}\n");
+  fclose(f);
+
+  printf("Fichier DOT exporté dans : %s\n", nom_fichier);
+}
+
 // Main avec les instructions données
 int main() {
   int taille = 11;
@@ -66,6 +88,9 @@ int main() {
   fusion(a, 8, 7);
   fusion(a, 9, 7);
   fusion(a, 6, 8);
+
+  exporte_dot(a, taille, "partition.dot");
+  system("dot -Tpng partition.dot -o partition.png");
 
   // Afficher le résultat final
   printf("Tableau final :\n");
