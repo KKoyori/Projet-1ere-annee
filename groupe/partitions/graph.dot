@@ -1,0 +1,23 @@
+digraph G {
+  node [style=filled];
+  0 [fillcolor=red];
+  1 [fillcolor=blue];
+  2 [fillcolor=green];
+  3 [fillcolor=red];
+  4 [fillcolor=yellow];
+  5 [fillcolor=blue];
+  6 [fillcolor=red];
+  7 [fillcolor=orange];
+  8 [fillcolor=purple];
+  9 [fillcolor=blue];
+  0 -> 0 [dir=back, color=gray];
+  1 -> 1 [dir=back, color=gray];
+  2 -> 2 [dir=back, color=gray];
+  3 -> 0;
+  4 -> 4 [dir=back, color=gray];
+  5 -> 1;
+  6 -> 0;
+  7 -> 7 [dir=back, color=gray];
+  8 -> 8 [dir=back, color=gray];
+  9 -> 1;
+}
