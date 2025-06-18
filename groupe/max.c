@@ -3,132 +3,204 @@
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 
-void end_sdl(char ok,                  // fin normale : ok = 0 ; anormale ok = 1
-             char const *msg,          // message à afficher
-             SDL_Window *window,       // fenêtre à fermer
-             SDL_Renderer *renderer) { // renderer à fermer
-  char msg_formated[255];
-  int l;
+typedef struct {
+  double x;
+  double y;
+} Point;
 
-  if (!ok) { // Affichage de ce qui ne va pas
-    strncpy(msg_formated, msg, 250);
-    l = strlen(msg_formated);
-    strcpy(msg_formated + l, " : %s\n");
+typedef struct {
+  int largeur;
+  int hauteur;
+  unsigned char *donnees; // Tableau de pixels (RGB)
+} Image;
 
-    SDL_Log(msg_formated, SDL_GetError());
-  }
-
-  if (renderer != NULL) { // Destruction si nécessaire du renderer
-    SDL_DestroyRenderer(
-        renderer); // Attention : on suppose que les NULL sont maintenus !!
-    renderer = NULL;
-  }
-  if (window != NULL) { // Destruction si nécessaire de la fenêtre
-    SDL_DestroyWindow(
-        window); // Attention : on suppose que les NULL sont maintenus !!
-    window = NULL;
-  }
-
-  SDL_Quit();
-
-  if (!ok) { // On quitte si cela ne va pas
+// Fonction pour allouer une matrice d'image
+Image gen_image(int largeur, int hauteur) {
+  Image img;
+  img.largeur = largeur;
+  img.hauteur = hauteur;
+  img.donnees =
+      (unsigned char *)malloc(largeur * hauteur * 3 * sizeof(unsigned char));
+  if (!img.donnees) {
+    fprintf(stderr, "Erreur d'allocation mémoire\n");
     exit(EXIT_FAILURE);
   }
+  return img;
 }
 
-void play_with_texture_1(SDL_Texture *my_texture, SDL_Window *window,
-                         SDL_Renderer *renderer) {
-  SDL_Rect source =
-               {0}, // Rectangle définissant la zone de la texture à récupérer
-      window_dimensions = {0}, // Rectangle définissant la fenêtre, on
-                               // n'utilisera que largeur et hauteur
-      destination = {0}; // Rectangle définissant où la zone_source doit être
-                         // déposée dans le renderer
-
-  SDL_GetWindowSize(
-      window, &window_dimensions.w,
-      &window_dimensions.h); // Récupération des dimensions de la fenêtre
-  SDL_QueryTexture(my_texture, NULL, NULL, &source.w,
-                   &source.h); // Récupération des dimensions de l'image
-
-  destination = window_dimensions; // On fixe les dimensions de l'affichage à
-                                   // celles de la fenêtre
-
-  /* On veut afficher la texture de façon à ce que l'image occupe la totalité de
-   * la fenêtre */
-
-  SDL_RenderCopy(renderer, my_texture, &source,
-                 &destination); // Création de l'élément à afficher
-  SDL_RenderPresent(renderer);  // Affichage
-  // SDL_Delay(2000);              // Pause en ms
-
-  SDL_RenderClear(renderer); // Effacer la fenêtre
-}
-
-int main(int argc, char **argv) {
-  (void)argc;
-  (void)argv;
-
-  SDL_Window *window = NULL;
-  SDL_Renderer *renderer = NULL;
-
-  SDL_DisplayMode screen;
-
-  /*********************************************************************************************************************/
-  /*                         Initialisation de la SDL  + gestion de l'échec
-   * possible                                   */
-  if (SDL_Init(SDL_INIT_VIDEO) != 0)
-    end_sdl(0, "ERROR SDL INIT", window, renderer);
-
-  SDL_GetCurrentDisplayMode(0, &screen);
-  printf("Résolution écran\n\tw : %d\n\th : %d\n", screen.w, screen.h);
-
-  /* Création de la fenêtre */
-  window = SDL_CreateWindow("Jeu de casse-briques", SDL_WINDOWPOS_CENTERED,
-                            SDL_WINDOWPOS_CENTERED, screen.w * 0.66,
-                            screen.h * 0.66, SDL_WINDOW_OPENGL);
-  if (window == NULL)
-    end_sdl(0, "ERROR WINDOW CREATION", window, renderer);
-
-  /* Création du renderer */
-  renderer = SDL_CreateRenderer(
-      window, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
-  if (renderer == NULL)
-    end_sdl(0, "ERROR RENDERER CREATION", window, renderer);
-
-  ////////////////////////////////////////////////////////////////////////////////
-
-  SDL_bool running = SDL_TRUE;
-
-  SDL_Texture *my_texture;
-  my_texture = IMG_LoadTexture(renderer, "chat.jpg");
-  if (my_texture == NULL)
-    end_sdl(0, "Echec du chargement de l'image dans la texture", window,
-            renderer);
-
-  while (running) {
-
-    SDL_Event event;
-    while (SDL_PollEvent(&event)) {
-      switch (event.type) {
-      case SDL_QUIT:
-        running = SDL_FALSE;
-        break;
-
-      case SDL_KEYDOWN:
-        if (event.key.keysym.sym == SDLK_e) {
-          running = SDL_FALSE;
-        }
-      }
-    }
-    play_with_texture_1(my_texture, window, renderer);
+// Charger une image à partir d'un fichier
+Image chargerImage(const char *nomFichier) {
+  // Charger l'image avec SDL_image
+  SDL_Surface *surface = IMG_Load(nomFichier);
+  if (!surface) {
+    fprintf(stderr, "Erreur: Impossible de charger l'image %s! %s\n",
+            nomFichier, SDL_GetError());
+    exit(EXIT_FAILURE);
   }
 
-  /* on referme proprement la SDL */
-  end_sdl(1, "Normal ending", window, renderer);
+  // Convertir la surface SDL en structure Image
+  Image image;
+  image.largeur = surface->w;
+  image.hauteur = surface->h;
+  image.donnees =
+      (unsigned char *)malloc(image.largeur * image.hauteur * 3 *
+                              sizeof(unsigned char)); // 3 canaux pour RGB
+
+  SDL_LockSurface(surface);
+  unsigned char *pixels = (unsigned char *)surface->pixels;
+  for (int y = 0; y < image.hauteur; y++) {
+    for (int x = 0; x < image.largeur; x++) {
+      int idx_src = y * surface->pitch + x * 4;          // RGBA format
+      int idx_dest = (y * image.largeur + x) * 3;        // RGB format
+      image.donnees[idx_dest] = pixels[idx_src];         // R
+      image.donnees[idx_dest + 1] = pixels[idx_src + 1]; // G
+      image.donnees[idx_dest + 2] = pixels[idx_src + 2]; // B
+    }
+  }
+  SDL_UnlockSurface(surface);
+  SDL_FreeSurface(surface);
+
+  return image;
+}
+
+// Conversion des coordonnées image vers complexe
+Point coordonnee_image_vers_complexe(int i, int j, int hauteur, int largeur) {
+  Point z;
+  z.x = j + 0.5;
+  z.y = hauteur - i - 0.5;
+  return z;
+}
+
+// Conversion des coordonnées complexes vers image
+void complexe_vers_coordonnee_image(Point z, int hauteur, int largeur, int *u,
+                                    int *v) {
+  *u = (int)(hauteur - z.y);
+  *v = (int)(z.x);
+}
+
+// Fonction de rotation
+Point rotation(Point z, Point z0, double theta) {
+  double x = z.x - z0.x;
+  double y = z.y - z0.y;
+  Point result;
+  result.x = cos(theta) * x - sin(theta) * y + z0.x;
+  result.y = sin(theta) * x + cos(theta) * y + z0.y;
+  return result;
+}
+
+// Transformation inverse
+Point transformation_inverse(Point z_prime, Point z0, double theta_max,
+                             double d0, double d1, double dmax) {
+  double dx = z_prime.x - z0.x;
+  double dy = z_prime.y - z0.y;
+  double mod_z = sqrt(dx * dx + dy * dy);
+
+  if (mod_z <= d0) {
+    return z_prime;
+  } else if (mod_z <= dmax) {
+    double angle = -theta_max / (dmax - d0) * (mod_z - d0);
+    return rotation(z_prime, z0, angle);
+  } else if (mod_z <= d1) {
+    double angle = -theta_max - theta_max / (d1 - dmax) * (mod_z - dmax);
+    return rotation(z_prime, z0, angle);
+  } else {
+    return z_prime;
+  }
+}
+
+// Application de la transformation
+void applique_transformation(Image originale, Image destination, Point z0,
+                             double theta_max, double d0, double d1,
+                             double dmax) {
+  for (int i = 0; i < destination.hauteur; i++) {
+    for (int j = 0; j < destination.largeur; j++) {
+      Point z_p = coordonnee_image_vers_complexe(i, j, destination.hauteur,
+                                                 destination.largeur);
+      Point z = transformation_inverse(z_p, z0, theta_max, d0, d1, dmax);
+
+      int u, v;
+      complexe_vers_coordonnee_image(z, originale.hauteur, originale.largeur,
+                                     &u, &v);
+
+      if (u >= 0 && u < originale.hauteur && v >= 0 && v < originale.largeur) {
+        int idx_dest = (i * destination.largeur + j) * 3;
+        int idx_src = (u * originale.largeur + v) * 3;
+        destination.donnees[idx_dest] = originale.donnees[idx_src];         // R
+        destination.donnees[idx_dest + 1] = originale.donnees[idx_src + 1]; // G
+        destination.donnees[idx_dest + 2] = originale.donnees[idx_src + 2]; // B
+      } else {
+        destination.donnees[(i * destination.largeur + j) * 3] = 0;     // R
+        destination.donnees[(i * destination.largeur + j) * 3 + 1] = 0; // G
+        destination.donnees[(i * destination.largeur + j) * 3 + 2] = 0; // B
+      }
+    }
+  }
+}
+
+// Affichage de l'image avec SDL2
+void afficher_image(SDL_Renderer *renderer, Image img) {
+  SDL_Texture *texture =
+      SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGB24,
+                        SDL_TEXTUREACCESS_STREAMING, img.largeur, img.hauteur);
+
+  SDL_UpdateTexture(texture, NULL, img.donnees,
+                    img.largeur * 3 * sizeof(unsigned char));
+
+  // Définir un rectangle pour correspondre aux dimensions de l'image
+  SDL_Rect rect;
+  rect.x = 0;
+  rect.y = 0;
+  rect.w = img.largeur;
+  rect.h = img.hauteur;
+
+  // Copier la texture dans ce rectangle
+  SDL_RenderClear(renderer);
+  SDL_RenderCopy(renderer, texture, NULL, &rect);
+  SDL_RenderPresent(renderer);
+
+  SDL_DestroyTexture(texture);
+}
+
+int main() {
+  if (SDL_Init(SDL_INIT_VIDEO) != 0 || IMG_Init(IMG_INIT_PNG) != IMG_INIT_PNG) {
+    fprintf(stderr, "Erreur d'initialisation de SDL2 : %s\n", SDL_GetError());
+    exit(EXIT_FAILURE);
+  }
+
+  SDL_Window *window =
+      SDL_CreateWindow("Transformation Image", SDL_WINDOWPOS_CENTERED,
+                       SDL_WINDOWPOS_CENTERED, 1200, 680, SDL_WINDOW_SHOWN);
+  SDL_Renderer *renderer =
+      SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED);
+
+  Image image_originale = chargerImage("chat.jpg");
+  Image image_destination =
+      gen_image(image_originale.largeur, image_originale.hauteur);
+
+  Point z0 = {image_originale.largeur / 2.0, image_originale.hauteur / 2.0};
+  applique_transformation(image_originale, image_destination, z0, M_PI / 8, 50,
+                          200, 300);
+
+  SDL_bool running = SDL_TRUE;
+  while (running) {
+    SDL_Event event;
+    while (SDL_PollEvent(&event)) {
+      if (event.type == SDL_QUIT) {
+        running = SDL_FALSE;
+      }
+    }
+
+    afficher_image(renderer, image_destination);
+  }
+
+  free(image_originale.donnees);
+  free(image_destination.donnees);
+
+  SDL_DestroyRenderer(renderer);
+  SDL_DestroyWindow(window);
   IMG_Quit();
-  SDL_DestroyTexture(my_texture);
-  return EXIT_SUCCESS;
+  SDL_Quit();
+
+  return 0;
 }
