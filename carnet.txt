@@ -38,6 +38,12 @@ Demain nous commencerons le travail de groupe sur les transformations du plan.
 
 -- Mercredi 18/06/25 --
 
+Ce matin nous avons réalisé des travaux sur la partie "transformations du plan"
+nous avons implémenté le zoom, la rotation ainsi que la transition dans un code commun.
+nous avons aussi implémenté des versions plus poussées pour la rotation et le zoom
+avec des animations et des utilisations de fonctions pour faire différents types de zoom/rotations.
+Cette après-midi, nous prévoyons de finir cette partie ainsi que de faire la structure de partition.
+
 14h20 :
 question sur les partitions sous forme arborescentes.
 Mr Daniel Yves-Jean m'a expliqué comment faire pour fusionner des valeurs d'une même classe
@@ -46,3 +52,6 @@ puis on compare ces hauteurs, et on prend la plus grande si elle existe, et on m
 Sinon, on en prend une des deux arbitrairement et on augmente la hauteur de la racine choisie de 1.
 puis on recommence jusqu'à avoir fini.
 
+Cette après-midi, nous avons complétement terminé la partie sur les transformations du plan.
+Nous avons aussi terminé la partie qui été prévue sur la structure de partitions.
+Demain, nous prévoyons de faire la partie sur la création du labyrinthe.
