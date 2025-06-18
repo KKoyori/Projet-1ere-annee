@@ -1,11 +1,9 @@
+#include <stdio.h>
+#include <stdlib.h>
 
+typedef struct oui {
+  int pion;
+  int truc
+} oui;
 
-typedef struct {
-    int x;
-    int y;
-} Coordonnées;
-
-
-int plusgrand(int a, int b){
-    return a;
-}
+int fonction() { return 1; }
