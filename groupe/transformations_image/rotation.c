@@ -35,16 +35,7 @@ void rotate_image_struct(const Image *src, Image *dst, double angle_degrees) {
     }
   }
 }
-
-Image wrap_surface(SDL_Surface *surface) {
-  Image img;
-  img.largeur = surface->w;
-  img.hauteur = surface->h;
-  img.pixels = (Uint32 *)surface->pixels;
-  img.format = surface->format;
-  return img;
-}
-
+/*
 int main(void) {
   if (SDL_Init(SDL_INIT_VIDEO) != 0) {
     printf("Erreur SDL_Init: %s\n", SDL_GetError());
@@ -138,3 +129,4 @@ int main(void) {
 
   return 0;
 }
+*/

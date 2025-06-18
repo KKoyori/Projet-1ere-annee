@@ -94,7 +94,7 @@ Image wrap_surface(SDL_Surface *surface)
     img.format = surface->format;
     return img;
 }
-
+/*
 int main(void)
 {
     if (SDL_Init(SDL_INIT_VIDEO) != 0)
@@ -265,3 +265,4 @@ int main(void)
 
     return 0;
 }
+*/

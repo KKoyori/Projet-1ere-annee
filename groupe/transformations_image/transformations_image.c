@@ -5,227 +5,243 @@
 #include <stdlib.h>
 #include "transformations_images.h"
 
-// Génération d'une image vide
-Image gen_image(int largeur, int hauteur, SDL_PixelFormat *format) {
-  Image img;
-  img.largeur = largeur;
-  img.hauteur = hauteur;
-  img.format = format;
-  img.pixels = (Uint32 *)malloc(largeur * hauteur * sizeof(Uint32));
-  if (!img.pixels) {
-    fprintf(stderr, "Erreur d'allocation mémoire\n");
-    exit(EXIT_FAILURE);
-  }
-  return img;
-}
+#define WIDTH 1200
+#define HEIGHT 680
 
-// Chargement d'une image
-void charger_image(Image *img, const char *path, SDL_PixelFormat *format) {
-  SDL_Surface *surface = IMG_Load(path);
-  if (!surface) {
-    fprintf(stderr, "Erreur lors du chargement de l'image : %s\n",
-            IMG_GetError());
-    exit(EXIT_FAILURE);
+int main(void)
+{
+  int rotation_verrouillee = 0;
+  if (SDL_Init(SDL_INIT_VIDEO) != 0 || !(IMG_Init(IMG_INIT_JPG | IMG_INIT_PNG) & (IMG_INIT_JPG | IMG_INIT_PNG)))
+  {
+    fprintf(stderr, "Erreur d'initialisation SDL ou IMG : %s\n", SDL_GetError());
+    return EXIT_FAILURE;
   }
 
-  SDL_Surface *converted_surface =
-      SDL_ConvertSurfaceFormat(surface, format->format, 0);
-
-  img->largeur = converted_surface->w;
-  img->hauteur = converted_surface->h;
-  img->format = format;
-  img->pixels = (Uint32 *)malloc(img->largeur * img->hauteur * sizeof(Uint32));
-
-  if (!img->pixels) {
-    fprintf(stderr, "Erreur d'allocation mémoire\n");
-    exit(EXIT_FAILURE);
-  }
-
-  memcpy(img->pixels, converted_surface->pixels,
-         img->largeur * img->hauteur * sizeof(Uint32));
-
-  SDL_FreeSurface(converted_surface);
-  SDL_FreeSurface(surface);
-}
-
-// Rotation classique
-Point rotation_classique(Point z_p, Point z0, double theta_max, double d0,
-                         double d1, double dmax) {
-  double dx = z_p.x - z0.x;
-  double dy = z_p.y - z0.y;
-  double mod_z = sqrt(dx * dx + dy * dy);
-  Point z = z_p;
-
-  if (mod_z > d0) {
-    double angle = 0;
-    if (mod_z <= dmax) {
-      angle = -theta_max / (dmax - d0) * (mod_z - d0);
-    } else if (mod_z <= d1) {
-      angle = -theta_max - theta_max / (d1 - dmax) * (mod_z - dmax);
-    }
-
-    double x = z_p.x - z0.x;
-    double y = z_p.y - z0.y;
-    z.x = cos(angle) * x - sin(angle) * y + z0.x;
-    z.y = sin(angle) * x + cos(angle) * y + z0.y;
-  }
-
-  return z;
-}
-
-// Rotation sinusoidale
-Point rotation_sinusoidale(Point z_p, Point z0, double theta_max, double d0,
-                           double d1, double dmax) {
-  double dx = z_p.x - z0.x;
-  double dy = z_p.y - z0.y;
-  double mod_z = sqrt(dx * dx + dy * dy);
-  Point z = z_p;
-
-  if (mod_z > d0) {
-    double angle = 0;
-    if (mod_z <= dmax) {
-      angle = -theta_max * sin(M_PI * (mod_z - d0) / (dmax - d0));
-    } else if (mod_z <= d1) {
-      angle = -theta_max - theta_max * sin(M_PI * (mod_z - dmax) / (d1 - dmax));
-    }
-
-    double x = z_p.x - z0.x;
-    double y = z_p.y - z0.y;
-    z.x = cos(angle) * x - sin(angle) * y + z0.x;
-    z.y = sin(angle) * x + cos(angle) * y + z0.y;
-  }
-
-  return z;
-}
-
-// Animation générique avec fonction de rotation passée en paramètre
-void animation_rotation(SDL_Renderer *renderer, Image originale,
-                        Image destination, Point *z0, RotationFunc func,
-                        double theta_max, double d0, double d1, double dmax,
-                        Uint32 couleur_defaut, int delay_ms) {
-  SDL_bool running = SDL_TRUE;
-
-  while (running) {
-    SDL_Event event;
-    while (SDL_PollEvent(&event)) {
-      if (event.type == SDL_QUIT ||
-          (event.type == SDL_KEYDOWN && event.key.keysym.sym == SDLK_ESCAPE)) {
-        running = SDL_FALSE;
-      } else if (event.type == SDL_KEYDOWN) {
-        switch (event.key.keysym.sym) {
-        case SDLK_q:
-          z0->x -= 10;
-          break;
-        case SDLK_d:
-          z0->x += 10;
-          break;
-        case SDLK_s:
-          z0->y -= 10;
-          break;
-        case SDLK_z:
-          z0->y += 10;
-          break;
-        }
-      }
-    }
-
-    for (int i = 0; i < destination.hauteur; i++) {
-      for (int j = 0; j < destination.largeur; j++) {
-        Point z_p = {
-            .x = j + 0.5,
-            .y = destination.hauteur - i - 0.5,
-        };
-
-        Point z = func(z_p, *z0, theta_max, d0, d1, dmax);
-
-        int u = (int)(originale.hauteur - z.y);
-        int v = (int)(z.x);
-
-        if (u >= 0 && u < originale.hauteur && v >= 0 &&
-            v < originale.largeur) {
-          destination.pixels[i * destination.largeur + j] =
-              originale.pixels[u * originale.largeur + v];
-        } else {
-          destination.pixels[i * destination.largeur + j] = couleur_defaut;
-        }
-      }
-    }
-
-    SDL_Texture *texture = SDL_CreateTexture(
-        renderer, destination.format->format, SDL_TEXTUREACCESS_STREAMING,
-        destination.largeur, destination.hauteur);
-    SDL_UpdateTexture(texture, NULL, destination.pixels,
-                      destination.largeur * sizeof(Uint32));
-    SDL_RenderCopy(renderer, texture, NULL, NULL);
-    SDL_RenderPresent(renderer);
-    SDL_DestroyTexture(texture);
-    SDL_Delay(delay_ms);
-  }
-}
-
-
-// Fonction principale
-int main() {
-  if (SDL_Init(SDL_INIT_VIDEO) != 0 || IMG_Init(IMG_INIT_PNG) != IMG_INIT_PNG) {
-    fprintf(stderr, "Erreur d'initialisation de SDL2 : %s\n", SDL_GetError());
-    exit(EXIT_FAILURE);
-  }
-
-  SDL_Window *window =
-      SDL_CreateWindow("Pilotage Transformation Image", SDL_WINDOWPOS_CENTERED,
-                       SDL_WINDOWPOS_CENTERED, 800, 600, SDL_WINDOW_SHOWN);
-  SDL_Renderer *renderer =
-      SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED);
-
+  SDL_Window *window = SDL_CreateWindow("Transformations images", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, WIDTH, HEIGHT, 0);
+  SDL_Renderer *renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED);
   SDL_PixelFormat *format = SDL_AllocFormat(SDL_PIXELFORMAT_ARGB8888);
 
-  Image image_originale;
-  charger_image(&image_originale, "chat.jpg", format);
+  SDL_Surface *loaded = IMG_Load("chat.jpg");
+  if (!loaded)
+  {
+    fprintf(stderr, "Erreur chargement image : %s\n", IMG_GetError());
+    return EXIT_FAILURE;
+  }
 
-  Image image_destination =
-      gen_image(image_originale.largeur, image_originale.hauteur, format);
+  SDL_Surface *image = SDL_ConvertSurfaceFormat(loaded, SDL_PIXELFORMAT_ARGB8888, 0);
+  SDL_FreeSurface(loaded);
 
-  Point z0 = {image_originale.largeur / 2.0, image_originale.hauteur / 2.0};
+  SDL_Surface *modified = SDL_CreateRGBSurfaceWithFormat(0, image->w, image->h, 32, SDL_PIXELFORMAT_ARGB8888);
+  SDL_BlitSurface(image, NULL, modified, NULL);
+
+  SDL_Surface *original = SDL_ConvertSurface(image, image->format, 0);
+  SDL_Surface *rotated = SDL_CreateRGBSurfaceWithFormat(0, image->w, image->h, 32, SDL_PIXELFORMAT_ARGB8888);
+
+  Image src_image = wrap_surface(image);
+  Image dst_image = wrap_surface(modified);
+  Image original_image = wrap_surface(original);
+  Image rotated_image = wrap_surface(rotated);
+
+  SDL_Texture *texture = SDL_CreateTextureFromSurface(renderer, image);
+  int running = 1;
+  int mode = 0;         // 0 = menu, 1 = zoom, 2 = rotation
+  int mode_inverse = 0; // pour le zoom
+
+  Point z0 = {src_image.largeur / 2.0, src_image.hauteur / 2.0};
   Uint32 couleur_defaut = SDL_MapRGB(format, 0, 0, 0);
 
-  // Choix de la fonction de rotation
-  SDL_bool running = SDL_TRUE;
-  printf("Menu : \n");
-  printf("& : animation de rotation basique \n");
-  printf("é : animation de rotation sinusoîdale \n");
-  printf("ESC : quitter \n");
-  while (running) {
-    SDL_Event event;
-    while (SDL_PollEvent(&event)) {
-      if (event.type == SDL_KEYDOWN) {
-        if (event.key.keysym.sym == SDLK_1) {
-          // Animation avec rotation classique
-          printf("z pour aller en haut \n");
-          printf("s pour aller en bas \n");
-          printf("q pour aller à gauche \n");
-          printf("d pour aller à droite \n");
-          animation_rotation(renderer, image_originale, image_destination, &z0,
-                             rotation_classique, M_PI / 8, 50, 200, 125,
-                             couleur_defaut, 30);
-        } else if (event.key.keysym.sym == SDLK_2) {
-          // Animation avec rotation sinusoidale
-          printf("z pour aller en haut \n");
-          printf("s pour aller en bas \n");
-          printf("q pour aller à gauche \n");
-          printf("d pour aller à droite \n");
-          animation_rotation(renderer, image_originale, image_destination, &z0,
-                             rotation_sinusoidale, M_PI / 8, 50, 200, 125,
-                             couleur_defaut, 30);
-        } else if (event.key.keysym.sym == SDLK_ESCAPE) {
-          running = SDL_FALSE;
+  printf("=== MENU PRINCIPAL ===\n");
+  printf("r : Mode rotation\n");
+  printf("z : Mode zoom et translation\n");
+  printf("ECHAP : Quitter\n");
+
+  SDL_Event e;
+  while (running)
+  {
+    while (SDL_PollEvent(&e))
+    {
+      if (e.type == SDL_QUIT || (e.type == SDL_KEYDOWN && e.key.keysym.sym == SDLK_ESCAPE))
+        running = 0;
+
+      if (rotation_verrouillee)
+        continue;
+
+      if (e.type == SDL_KEYDOWN)
+      {
+        SDL_Keycode key = e.key.keysym.sym;
+
+        if (mode == 0)
+        {
+          if (key == SDLK_r)
+          {
+            mode = 2;
+            printf("Mode Rotation activé\n");
+            printf("1 : Rotation classique\n");
+            printf("2 : Rotation sinusoïdale\n");
+            printf("3 : Rotation normale (90°)\n");
+            printf("echap : Reset\n");
+          }
+          else if (key == SDLK_z)
+          {
+            mode = 1;
+            printf("Mode Zoom + Translation activé\n");
+            printf("1 : Zoom sur le point\n");
+            printf("2 : Zoom autour du point\n");
+            printf("a : Zoom global 2x\n");
+            printf("Clic gauche : Zoom local (Shift + clic gauche : Translation)\n");
+            printf("Clic droit : Réinitialiser\n");
+          }
+        }
+        else if (mode == 1) // ZOOM + TRANSLATION
+        {
+          if (key == SDLK_1)
+          {
+            mode_inverse = 0;
+            printf("Zoom sur le point\n");
+            printf("--------------------------------\n");
+            printf("Mode Zoom + Translation activé\n");
+            printf("1 : Zoom sur le point\n");
+            printf("2 : Zoom autour du point\n");
+            printf("a : Zoom global 2x\n");
+            printf("Clic gauche : Zoom local (Shift + clic gauche : Translation)\n");
+            printf("Clic droit : Réinitialiser\n");
+          }
+          else if (key == SDLK_2)
+          {
+            mode_inverse = 1;
+            printf("Zoom autour du point\n");
+            printf("--------------------------------\n");
+            printf("Mode Zoom + Translation activé\n");
+            printf("1 : Zoom sur le point\n");
+            printf("2 : Zoom autour du point\n");
+            printf("a : Zoom global 2x\n");
+            printf("Clic gauche : Zoom local (Shift + clic gauche : Translation)\n");
+            printf("Clic droit : Réinitialiser\n");
+          }
+          else if (key == SDLK_a)
+          {
+            zoom_image_struct_base(&src_image, &dst_image, 2.0, 2.0);
+            SDL_BlitSurface(modified, NULL, image, NULL);
+            SDL_DestroyTexture(texture);
+            texture = SDL_CreateTextureFromSurface(renderer, image);
+            printf("Zoom global\n");
+            printf("--------------------------------\n");
+            printf("Mode Zoom + Translation activé\n");
+            printf("1 : Zoom sur le point\n");
+            printf("2 : Zoom autour du point\n");
+            printf("a : Zoom global 2x\n");
+            printf("Clic gauche : Zoom local (Shift + clic gauche : Translation)\n");
+            printf("Clic droit : Réinitialiser\n");
+          }
+        }
+        else if (mode == 2) //rotation
+        {
+          if (key == SDLK_1)
+          {
+            printf("z : haut\n");
+            printf("q : gauche\n");
+            printf("s : bas\n");
+            printf("d : droite\n");
+            animation_rotation(renderer, original_image, dst_image, &z0,
+                               rotation_classique, M_PI / 8, 50, 200, 125, couleur_defaut, 30);
+          }
+          else if (key == SDLK_2)
+          {
+            printf("z : haut\n");
+            printf("q : gauche\n");
+            printf("s : bas\n");
+            printf("d : droite\n");
+            animation_rotation(renderer, original_image, dst_image, &z0,
+                               rotation_sinusoidale, M_PI / 8, 50, 200, 125, couleur_defaut, 30);
+          }
+          else if (key == SDLK_3)
+          {
+            printf("Rotation normale de 90°\n");
+            printf("Mode Rotation activé\n");
+            printf("1 : Rotation classique\n");
+            printf("2 : Rotation sinusoïdale\n");
+            printf("3 : Rotation normale (90°)\n");
+            printf("echap : Reset\n");
+            rotate_image_struct(&src_image, &rotated_image, 90);
+            SDL_BlitSurface(rotated, NULL, image, NULL);
+            SDL_BlitSurface(rotated, NULL, modified, NULL);
+            src_image = wrap_surface(image);
+            dst_image = wrap_surface(modified);
+            SDL_DestroyTexture(texture);
+            texture = SDL_CreateTextureFromSurface(renderer, image);
+            rotation_verrouillee = 1;
+          }
+        }
+      }
+
+      // clic souris pour zoom ou translation
+      if (mode == 1 && e.type == SDL_MOUSEBUTTONDOWN)
+      {
+        int clic_x = e.button.x;
+        int clic_y = e.button.y;
+
+        if (e.button.button == SDL_BUTTON_LEFT)
+        {
+          if (SDL_GetModState() & KMOD_SHIFT)
+          {
+            // Translation localisée
+            printf("Translation locale\n");
+            printf("--------------------------------\n");
+            printf("Mode Zoom + Translation activé\n");
+            printf("1 : Zoom sur le point\n");
+            printf("2 : Zoom autour du point\n");
+            printf("a : Zoom global 2x\n");
+            printf("Clic gauche : Zoom local (Shift + clic gauche : Translation)\n");
+            printf("Clic droit : Réinitialiser\n");
+            translate_image_struct(&src_image, &dst_image, -50.0, 50.0, clic_x, clic_y, attenuation);
+          }
+          else
+          {
+            // Zoom localisé
+            printf("Zoom local\n");
+            printf("--------------------------------\n");
+            printf("Mode Zoom + Translation activé\n");
+            printf("1 : Zoom sur le point\n");
+            printf("2 : Zoom autour du point\n");
+            printf("a : Zoom global 2x\n");
+            printf("Clic gauche : Zoom local (Shift + clic gauche : Translation)\n");
+            printf("Clic droit : Réinitialiser\n");
+            if (mode_inverse)
+              zoom_image_struct(&src_image, &dst_image, 2.0, 2.0, clic_x, clic_y, inverse_attenuation);
+            else
+              zoom_image_struct(&src_image, &dst_image, 2.0, 2.0, clic_x, clic_y, attenuation);
+          }
+
+          SDL_BlitSurface(modified, NULL, image, NULL);
+          SDL_DestroyTexture(texture);
+          texture = SDL_CreateTextureFromSurface(renderer, image);
+          src_image = wrap_surface(image);
+          dst_image = wrap_surface(modified);
+        }
+        else if (e.button.button == SDL_BUTTON_RIGHT)
+        {
+          SDL_BlitSurface(original, NULL, image, NULL);
+          SDL_BlitSurface(original, NULL, modified, NULL);
+          src_image = wrap_surface(image);
+          dst_image = wrap_surface(modified);
+          SDL_DestroyTexture(texture);
+          texture = SDL_CreateTextureFromSurface(renderer, image);
+          rotation_verrouillee = 0;
         }
       }
     }
+
+    SDL_RenderClear(renderer);
+    SDL_RenderCopy(renderer, texture, NULL, NULL);
+    SDL_RenderPresent(renderer);
   }
 
-  free(image_originale.pixels);
-  free(image_destination.pixels);
-
+  // Clean
+  SDL_FreeSurface(image);
+  SDL_FreeSurface(modified);
+  SDL_FreeSurface(original);
+  SDL_FreeSurface(rotated);
+  SDL_DestroyTexture(texture);
   SDL_DestroyRenderer(renderer);
   SDL_DestroyWindow(window);
   SDL_FreeFormat(format);
