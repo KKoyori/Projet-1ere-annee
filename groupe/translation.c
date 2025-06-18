@@ -165,7 +165,6 @@ int main(void) {
 
   Image src_image = wrap_surface(image);
   Image dst_image = wrap_surface(modified);
-  Image original_image = wrap_surface(original);
 
   SDL_Texture *texture = SDL_CreateTextureFromSurface(renderer, image);
 
@@ -194,8 +193,8 @@ int main(void) {
 
         if (SDL_GetModState() & KMOD_SHIFT) {
           // Translation localisée (SHIFT + clic gauche)
-          printf("Translation localisée vers la droite\n");
-          translate_image_struct(&src_image, &dst_image, 50.0, 0.0, clic_x,
+
+          translate_image_struct(&src_image, &dst_image, -50.0, 50.0, clic_x,
                                  clic_y, attenuation);
         } else {
           // Zoom localisé
