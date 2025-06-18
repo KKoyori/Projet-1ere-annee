@@ -204,14 +204,17 @@ void fusionner(int tab[], int hauteur[], int x, int y)
 
 void fusionAlea(int tab[], int hauteur[], int taille)
 {
-  // Fusion aléatoire des classes à partir d'une matrice d'adjacence
-  // arbre *a = creer_arbre(taille); // Taille de l'arbre
-  int matriceAdj[TAILLE_MAX][TAILLE_MAX] = {{1, 0, 0, 0, 0, 0, 0, 0, 1, 1}, {0, 1, 0, 0, 1, 0, 0, 0, 0, 0}, {0, 0, 1, 0, 1, 0, 0, 0, 0, 0}, {0, 0, 0, 1, 0, 0, 0, 0, 0, 0}, {0, 1, 1, 0, 1, 0, 0, 0, 1, 0}, {0, 0, 0, 0, 0, 1, 1, 0, 0, 0}, {0, 0, 0, 0, 0, 1, 1, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 1, 0, 0}, {1, 0, 0, 0, 1, 0, 0, 0, 1, 0}, {1, 0, 0, 0, 0, 0, 0, 0, 0, 1}};
+  int matriceAdj[TAILLE_MAX][TAILLE_MAX];
+
+  matriceAdjacenceAleatoire(matriceAdj, taille);
+  afficherMatrice(matriceAdj, taille); 
+
+  // fusion
   for (int i = 0; i < taille; i++)
   {
     for (int j = 0; j < i; j++)
     {
-      if (matriceAdj[j][i] == 1)
+      if (matriceAdj[i][j] == 1)
       {
         fusionner(tab, hauteur, i, j);
         printf("Fusion: %d <-> %d\n", i, j);
@@ -220,8 +223,6 @@ void fusionAlea(int tab[], int hauteur[], int taille)
   }
 }
 
-// Regroupe les indices ayant le même représentant (racine)
-// Retourne un tableau de classes, et met à jour nbClasses
 void regrouperParClasse(int tab[], int taille, int classes[TAILLE_MAX][TAILLE_MAX], int tailles[TAILLE_MAX], int *nbClasses)
 {
   int racineToClasse[TAILLE_MAX];
@@ -238,7 +239,7 @@ void regrouperParClasse(int tab[], int taille, int classes[TAILLE_MAX][TAILLE_MA
 
     if (classeIndex == -1)
     {
-      // Nouvelle classe
+      // nouvelle classe
       classeIndex = (*nbClasses)++;
       racineToClasse[racine] = classeIndex;
       tailles[classeIndex] = 0;
@@ -252,8 +253,6 @@ int main()
 {
   srand(time(NULL));
   int taille = 10;
-
-  int matrice[TAILLE_MAX][TAILLE_MAX];
   int tab[TAILLE_MAX];
   int hauteur[TAILLE_MAX];
 
