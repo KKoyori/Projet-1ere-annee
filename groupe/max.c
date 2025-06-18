@@ -60,11 +60,9 @@ void charger_image(Image *img, const char *path, SDL_PixelFormat *format) {
 }
 
 // Application de la transformation et affichage
-void appliquer_transformation_et_afficher(SDL_Renderer *renderer,
-                                          Image originale, Image destination,
-                                          Point z0, double theta_max, double d0,
-                                          double d1, double dmax,
-                                          Uint32 couleur_defaut) {
+void rotation(SDL_Renderer *renderer, Image originale, Image destination,
+              Point z0, double theta_max, double d0, double d1, double dmax,
+              Uint32 couleur_defaut) {
   for (int i = 0; i < destination.hauteur; i++) {
     for (int j = 0; j < destination.largeur; j++) {
       // Conversion indices (i, j) en point complexe z_p
@@ -141,9 +139,8 @@ int main() {
   Point z0 = {250, 250};
   Uint32 couleur_defaut = SDL_MapRGB(format, 0, 0, 0);
 
-  appliquer_transformation_et_afficher(renderer, image_originale,
-                                       image_destination, z0, M_PI / 8, 50, 200,
-                                       125, couleur_defaut);
+  rotation(renderer, image_originale, image_destination, z0, M_PI / 8, 50, 200,
+           125, couleur_defaut);
 
   SDL_bool running = SDL_TRUE;
   while (running) {
