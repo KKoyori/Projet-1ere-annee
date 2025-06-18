@@ -3,178 +3,99 @@
 #include <time.h>
 
 typedef struct {
-  int *classes;
-  int taille;
-} Partition;
+  int *tab;
+  int *hauteur;
+} arbre;
 
-Partition *creer(int taille) {
-  Partition *p = malloc(sizeof(Partition));
-  p->classes = malloc(taille * sizeof(int));
-  p->taille = taille;
-  for (int i = 0; i < taille; i++) {
-    p->classes[i] = i;
-  }
-  return p;
-}
-
-Partition *creerAleatoire(int taille) {
-  Partition *p = malloc(sizeof(Partition));
-  p->classes = malloc(taille * sizeof(int));
-  p->taille = taille;
-  for (int i = 0; i < taille; i++) {
-    p->classes[i] = rand() % taille;
-  }
-  return p;
-}
-
-int **matriceAdjacence(Partition *p, int taille) {
-  // Allocation de la matrice carrée taille x taille
+int **matriceAdjacenceAleatoire(int taille) {
   int **matrice = malloc(taille * sizeof(int *));
-  if (matrice == NULL) {
-    fprintf(stderr, "Erreur d'allocation mémoire\n");
-    return NULL;
-  }
-
   for (int i = 0; i < taille; i++) {
     matrice[i] = malloc(taille * sizeof(int));
-    if (matrice[i] == NULL) {
-      fprintf(stderr, "Erreur d'allocation mémoire\n");
-      // Libérer ce qui a été alloué avant d'abandonner
-      for (int k = 0; k < i; k++)
-        free(matrice[k]);
-      free(matrice);
-      return NULL;
+    for (int j = 0; j <= i; j++) {
+      if (rand() % 70 <= 10) {
+        matrice[i][j] = 1;
+      } else if (i == j) {
+        matrice[i][j] = 1;
+      } else {
+        matrice[i][j] = 0;
+      }
     }
   }
-
-  // Remplissage de la matrice
-  for (int i = 0; i < taille; i++) {
-    for (int j = 0; j < taille; j++) {
-      matrice[i][j] = (p->classes[i] == p->classes[j]) ? 1 : 0;
-    }
-  }
-
   return matrice;
 }
 
 void afficherMatrice(int **matrice, int taille) {
-  // Affichage des indices de colonnes
-  printf("    ");
-  for (int j = 0; j < taille; j++) {
-    printf("%3d ", j);
-  }
-  printf("\n");
-
-  // Ligne de séparation
-  printf("    ");
-  for (int j = 0; j < taille; j++) {
-    printf("----");
-  }
-  printf("\n");
-
-  // Affichage des lignes avec indices
+  printf("Matrice d'adjacence :\n");
   for (int i = 0; i < taille; i++) {
-    printf("%3d|", i); // Indice de ligne
-    for (int j = 0; j < taille; j++) {
-      printf("%3d ", matrice[i][j]);
+    for (int j = 0; j <= i; j++) {
+      printf("%d ", matrice[i][j]);
     }
     printf("\n");
   }
 }
 
-void afficher(Partition *p) {
-  printf("Indices : ");
-  for (int i = 0; i < p->taille; i++) {
-    printf("%d ", i);
+// Création de l'arbre
+arbre *creer_arbre(int taille) {
+  arbre *a = malloc(sizeof(arbre));
+  a->tab = malloc(taille * sizeof(int));
+  a->hauteur = malloc(taille * sizeof(int));
+  for (int i = 0; i < taille; i++) {
+    a->tab[i] = i;
+    a->hauteur[i] = 1;
   }
-  printf("\nClasses : ");
-  for (int i = 0; i < p->taille; i++) {
-    printf("%d ", p->classes[i]);
+  return a;
+}
+
+// Afficher l'arbre
+void afficheArbre(arbre *a, int taille) {
+  for (int i = 0; i < taille; i++) {
+    printf("indice: %d, valeur: %d\n", i, a->tab[i]);
   }
   printf("\n");
 }
 
-int recuperer_classe(Partition *p, int x) {
-  // renvoie l'identifiant de la classe de x
-  if (x < 0 || x >= p->taille) {
-    fprintf(stderr, "Erreur : index hors limites\n");
-    return -1;
-  } else {
-    return p->classes[x];
+// Récupérer la classe d'un élément (trouver la racine)
+int recuperer_classeArbre(arbre *a, int element) {
+  if (a->tab[element] != element) {
+    a->tab[element] =
+        recuperer_classeArbre(a, a->tab[element]); // Compression de chemin
   }
+  return a->tab[element];
 }
 
-void fusionner(Partition *p, int x, int y) {
-  if (x < 0 || x >= p->taille || y < 0 || y >= p->taille) {
-    fprintf(stderr, "Erreur : index hors limites pour la fusion\n");
-    return;
-  }
-
-  int classe_x = recuperer_classe(p, x);
-  int classe_y = recuperer_classe(p, y);
+// Fusionner deux classes
+void fusionArbre(arbre *a, int x, int y) {
+  int classe_x = recuperer_classeArbre(a, x);
+  int classe_y = recuperer_classeArbre(a, y);
 
   if (classe_x != classe_y) {
-    // Fusion : on remplace tous les éléments de classe_y par classe_x
-    for (int i = 0; i < p->taille; i++) {
-      if (p->classes[i] == classe_y) {
-        p->classes[i] = classe_x;
+    if (a->hauteur[classe_x] > a->hauteur[classe_y]) {
+      a->tab[classe_y] = classe_x;
+    } else if (a->hauteur[classe_x] < a->hauteur[classe_y]) {
+      a->tab[classe_x] = classe_y;
+    } else {
+      a->tab[classe_y] = classe_x;
+      a->hauteur[classe_x]++;
+    }
+  }
+}
+
+arbre *fusionAlea(int **matriceAdj, int taille) {
+  // Fusion aléatoire des classes à partir d'une matrice d'adjacence
+  arbre *a = creer_arbre(taille); // Taille de l'arbre
+  for (int i = 0; i < taille; i++) {
+    for (int j = 0; j <= i; j++) {
+      if (matriceAdj[i][j] == 1 && i != j) {
+        fusionArbre(a, i, j);
       }
     }
-  } else {
-    printf("Les indices %d et %d sont déjà dans la même classe.\n", x, y);
   }
-}
-
-void lister_classe(Partition *p, int etiquette) {
-  // prend en entrée une étiquette de classe, et renvoie les éléments de cette
-  // classe
-  printf("Éléments de la classe %d : ", etiquette);
-  for (int i = 0; i < p->taille; i++) {
-    if (p->classes[i] == etiquette) {
-      printf("%d ", i);
-    }
-  }
-  printf("\n");
-}
-
-void lister_partition(Partition *p) {
-  // renvoie la liste des classes.
-  printf("Liste des classes dans la partition :\n");
-  for (int i = 0; i < p->taille; i++) {
-    if (p->classes[i] ==
-        i) { // Affiche seulement les représentants de chaque classe
-      printf("Classe %d : ", i);
-      lister_classe(p, i);
-    }
-  }
-}
-
-void matriceToDot(int **matrice, int taille, const char *nomFichier,
-                  Partition *p) {
-  FILE *f = fopen(nomFichier, "w");
-  if (f == NULL) {
-    printf("Erreur lors de la création du fichier DOT.\n");
-    return;
-  }
-
-  fprintf(f, "digraph G {\n"); // Graphe orienté
-
-  for (int i = 0; i < taille; i++) {
-    fprintf(f, "  %d;\n", i); // Crée les sommets
-  }
-
-  for (int i = 0; i < taille; i++) {
-    if (p->classes[i] != i) { // Si ce n'est pas un représentant
-      fprintf(f, "  %d -> %d;\n", i, p->classes[i]); // Flèche vers représentant
-    }
-  }
-
-  fprintf(f, "}\n");
-  fclose(f);
+  return a;
 }
 
 int main() {
   srand(time(NULL));
+  /*
   int taille = 11;
   Partition *p = creer(taille);
 
@@ -189,17 +110,16 @@ int main() {
   afficher(p);
 
   lister_partition(p);
+*/
 
-  Partition *a = creerAleatoire(taille);
-  printf("Partition aléatoire :\n");
-  afficher(a);
+  // system("dot -Tpng partition.dot -o partition.png");
 
-  int **matrice = matriceAdjacence(p, taille);
-  afficherMatrice(matrice, taille);
+  int **m = matriceAdjacenceAleatoire(10);
+  afficherMatrice(m, 10);
+  printf("\n");
 
-  matriceToDot(matrice, taille, "partition.dot", p);
-  printf("Matrice d'adjacence écrite dans partition.dot\n");
-  system("dot -Tpng partition.dot -o partition.png");
+  arbre *a = fusionAlea(m, 10);
+  afficheArbre(a, 10);
 
   return 0;
 }

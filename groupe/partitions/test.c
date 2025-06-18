@@ -19,7 +19,7 @@ arbre *creer_arbre(int taille) {
 }
 
 // Afficher l'arbre
-void affiche(arbre *a, int taille) {
+void afficheArbre(arbre *a, int taille) {
   for (int i = 0; i < taille; i++) {
     printf("indice: %d, valeur: %d\n", i, a->tab[i]);
   }
@@ -27,18 +27,18 @@ void affiche(arbre *a, int taille) {
 }
 
 // Récupérer la classe d'un élément (trouver la racine)
-int recuperer_classe(arbre *a, int element) {
+int recuperer_classeArbre(arbre *a, int element) {
   if (a->tab[element] != element) {
     a->tab[element] =
-        recuperer_classe(a, a->tab[element]); // Compression de chemin
+        recuperer_classeArbre(a, a->tab[element]); // Compression de chemin
   }
   return a->tab[element];
 }
 
 // Fusionner deux classes
-void fusion(arbre *a, int x, int y) {
-  int classe_x = recuperer_classe(a, x);
-  int classe_y = recuperer_classe(a, y);
+void fusionArbre(arbre *a, int x, int y) {
+  int classe_x = recuperer_classeArbre(a, x);
+  int classe_y = recuperer_classeArbre(a, y);
 
   if (classe_x != classe_y) {
     if (a->hauteur[classe_x] > a->hauteur[classe_y]) {
@@ -52,7 +52,7 @@ void fusion(arbre *a, int x, int y) {
   }
 }
 
-void exporte_dot(arbre *a, int taille, const char *nom_fichier) {
+void exporte_dotArbre(arbre *a, int taille, const char *nom_fichier) {
   FILE *f = fopen(nom_fichier, "w");
   if (!f) {
     perror("Erreur d'ouverture du fichier");
@@ -80,21 +80,21 @@ int main() {
   arbre *a = creer_arbre(taille);
 
   // Opérations
-  fusion(a, 0, 1);
-  fusion(a, 2, 3);
-  fusion(a, 10, 3);
-  fusion(a, 5, 9);
-  fusion(a, 4, 6);
-  fusion(a, 8, 7);
-  fusion(a, 9, 7);
-  fusion(a, 6, 8);
+  fusionArbre(a, 0, 1);
+  fusionArbre(a, 2, 3);
+  fusionArbre(a, 10, 3);
+  fusionArbre(a, 5, 9);
+  fusionArbre(a, 4, 6);
+  fusionArbre(a, 8, 7);
+  fusionArbre(a, 9, 7);
+  fusionArbre(a, 6, 8);
 
-  exporte_dot(a, taille, "partition.dot");
+  exporte_dotArbre(a, taille, "partition.dot");
   system("dot -Tpng partition.dot -o partition.png");
 
   // Afficher le résultat final
   printf("Tableau final :\n");
-  affiche(a, taille);
+  afficheArbre(a, taille);
 
   free(a->tab);
   free(a->hauteur);
