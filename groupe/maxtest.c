@@ -10,134 +10,28 @@ typedef struct {
 } Point;
 
 typedef struct {
-  int length;             // Hauteur de l'image
-  int width;              // Largeur de l'image
-  unsigned char *donnees; // Données des pixels (RGB)
+  int largeur;
+  int hauteur;
+  Uint32 *pixels;
+  SDL_PixelFormat *format;
 } Image;
 
-// Fonction pour allouer une matrice d'image
-Image gen_image(int length, int width) {
-  Image img;
-  img.length = length;
-  img.width = width;
-  img.donnees = (unsigned char *)malloc(
-      length * width * 3 * sizeof(unsigned char)); // 3 octets par pixel (RGB)
-  if (!img.donnees) {
-    fprintf(stderr, "Erreur d'allocation mémoire\n");
-    exit(EXIT_FAILURE);
-  }
-  return img;
-}
+typedef Point (*RotationFunc)(Point z_p, Point z0, double theta_max, double d0,
+                              double d1, double dmax);
 
-// Fonction pour charger une image depuis un fichier
-void charger_image(Image *img, const char *path) {
-  SDL_Surface *surface = IMG_Load(path);
-  if (!surface) {
-    fprintf(stderr, "Erreur lors du chargement de l'image : %s\n",
-            IMG_GetError());
-    exit(EXIT_FAILURE);
-  }
+// Déclarations des fonctions
+Image gen_image(int largeur, int hauteur, SDL_PixelFormat *format);
+void charger_image(Image *img, const char *path, SDL_PixelFormat *format);
+Point rotation_classique(Point z_p, Point z0, double theta_max, double d0,
+                         double d1, double dmax);
+Point rotation_sinusoidale(Point z_p, Point z0, double theta_max, double d0,
+                           double d1, double dmax);
+void animation_rotation(SDL_Renderer *renderer, Image originale,
+                        Image destination, Point *z0, RotationFunc func,
+                        double theta_max, double d0, double d1, double dmax,
+                        Uint32 couleur_defaut, int delay_ms);
 
-  SDL_Surface *rgb_surface =
-      SDL_ConvertSurfaceFormat(surface, SDL_PIXELFORMAT_RGB24, 0);
-
-  img->length = rgb_surface->h;
-  img->width = rgb_surface->w;
-  img->donnees = (unsigned char *)malloc(img->length * img->width * 3 *
-                                         sizeof(unsigned char));
-
-  SDL_LockSurface(rgb_surface);
-  memcpy(img->donnees, rgb_surface->pixels, img->length * img->width * 3);
-  SDL_UnlockSurface(rgb_surface);
-
-  SDL_FreeSurface(rgb_surface);
-  SDL_FreeSurface(surface);
-}
-
-// Conversion d'un point complexe en coordonnées d'image
-Point coordonnee_image_vers_complexe(int i, int j, int L, int C) {
-  Point z;
-  z.x = j + 0.5;
-  z.y = L - i - 0.5;
-  return z;
-}
-
-// Conversion de coordonnées complexes en indices d'image
-void complexe_vers_coordonnee_image(Point z, int L, int C, int *u, int *v) {
-  *u = (int)(L - z.y);
-  *v = (int)(z.x);
-}
-
-// Fonction de rotation
-Point rotation(Point z, Point z0, double theta) {
-  double x = z.x - z0.x;
-  double y = z.y - z0.y;
-  Point result;
-  result.x = cos(theta) * x - sin(theta) * y + z0.x;
-  result.y = sin(theta) * x + cos(theta) * y + z0.y;
-  return result;
-}
-
-// Transformation inverse
-Point transformation_inverse(Point z_prime, Point z0, double theta_max,
-                             double d0, double d1, double dmax) {
-  double dx = z_prime.x - z0.x;
-  double dy = z_prime.y - z0.y;
-  double mod_z = sqrt(dx * dx + dy * dy);
-
-  if (mod_z <= d0) {
-    return z_prime;
-  } else if (mod_z <= dmax) {
-    double angle = -theta_max / (dmax - d0) * (mod_z - d0);
-    return rotation(z_prime, z0, angle);
-  } else if (mod_z <= d1) {
-    double angle = -theta_max - theta_max / (d1 - dmax) * (mod_z - dmax);
-    return rotation(z_prime, z0, angle);
-  } else {
-    return z_prime;
-  }
-}
-
-// Application de la transformation
-void applique_transformation(Image originale, Image destination, Point z0,
-                             double theta_max, double d0, double d1,
-                             double dmax, unsigned char couleur_defaut[3]) {
-  for (int i = 0; i < destination.length; i++) {
-    for (int j = 0; j < destination.width; j++) {
-      Point z_p = coordonnee_image_vers_complexe(i, j, destination.length,
-                                                 destination.width);
-      Point z = transformation_inverse(z_p, z0, theta_max, d0, d1, dmax);
-
-      int u, v;
-      complexe_vers_coordonnee_image(z, originale.length, originale.width, &u,
-                                     &v);
-
-      if (u >= 0 && u < originale.length && v >= 0 && v < originale.width) {
-        for (int k = 0; k < 3; k++) {
-          destination.donnees[(i * destination.width + j) * 3 + k] =
-              originale.donnees[(u * originale.width + v) * 3 + k];
-        }
-      } else {
-        for (int k = 0; k < 3; k++) {
-          destination.donnees[(i * destination.width + j) * 3 + k] =
-              couleur_defaut[k];
-        }
-      }
-    }
-  }
-}
-
-// Affichage de l'image avec SDL2
-void afficher_image(SDL_Renderer *renderer, Image img) {
-  SDL_Texture *texture =
-      SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGB24,
-                        SDL_TEXTUREACCESS_STREAMING, img.width, img.length);
-  SDL_UpdateTexture(texture, NULL, img.donnees, img.width * 3);
-  SDL_RenderCopy(renderer, texture, NULL, NULL);
-  SDL_RenderPresent(renderer);
-  SDL_DestroyTexture(texture);
-}
-
+// Fonction principale
 int main() {
   if (SDL_Init(SDL_INIT_VIDEO) != 0 || IMG_Init(IMG_INIT_PNG) != IMG_INIT_PNG) {
     fprintf(stderr, "Erreur d'initialisation de SDL2 : %s\n", SDL_GetError());
@@ -145,41 +39,211 @@ int main() {
   }
 
   SDL_Window *window =
-      SDL_CreateWindow("Transformation Image", SDL_WINDOWPOS_CENTERED,
+      SDL_CreateWindow("Pilotage Transformation Image", SDL_WINDOWPOS_CENTERED,
                        SDL_WINDOWPOS_CENTERED, 800, 600, SDL_WINDOW_SHOWN);
   SDL_Renderer *renderer =
       SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED);
 
+  SDL_PixelFormat *format = SDL_AllocFormat(SDL_PIXELFORMAT_ARGB8888);
+
   Image image_originale;
-  charger_image(&image_originale, "chat.jpg");
+  charger_image(&image_originale, "chat.jpg", format);
 
   Image image_destination =
-      gen_image(image_originale.length, image_originale.width);
+      gen_image(image_originale.largeur, image_originale.hauteur, format);
 
-  Point z0 = {250, 250};
-  unsigned char couleur_defaut[3] = {0, 0, 0};
-  applique_transformation(image_originale, image_destination, z0, M_PI / 8, 50,
-                          200, 125, couleur_defaut);
+  Point z0 = {image_originale.largeur / 2.0, image_originale.hauteur / 2.0};
+  Uint32 couleur_defaut = SDL_MapRGB(format, 0, 0, 0);
 
+  // Choix de la fonction de rotation
   SDL_bool running = SDL_TRUE;
   while (running) {
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
-      if (event.type == SDL_QUIT) {
-        running = SDL_FALSE;
+      if (event.type == SDL_KEYDOWN) {
+        if (event.key.keysym.sym == SDLK_1) {
+          // Animation avec rotation classique
+          animation_rotation(renderer, image_originale, image_destination, &z0,
+                             rotation_classique, M_PI / 8, 50, 200, 125,
+                             couleur_defaut, 30);
+        } else if (event.key.keysym.sym == SDLK_2) {
+          // Animation avec rotation sinusoidale
+          animation_rotation(renderer, image_originale, image_destination, &z0,
+                             rotation_sinusoidale, M_PI / 8, 50, 200, 125,
+                             couleur_defaut, 30);
+        } else if (event.key.keysym.sym == SDLK_ESCAPE) {
+          running = SDL_FALSE;
+        }
       }
     }
-
-    afficher_image(renderer, image_destination);
   }
 
-  free(image_originale.donnees);
-  free(image_destination.donnees);
+  free(image_originale.pixels);
+  free(image_destination.pixels);
 
   SDL_DestroyRenderer(renderer);
   SDL_DestroyWindow(window);
+  SDL_FreeFormat(format);
   IMG_Quit();
   SDL_Quit();
 
   return 0;
+}
+
+// Génération d'une image vide
+Image gen_image(int largeur, int hauteur, SDL_PixelFormat *format) {
+  Image img;
+  img.largeur = largeur;
+  img.hauteur = hauteur;
+  img.format = format;
+  img.pixels = (Uint32 *)malloc(largeur * hauteur * sizeof(Uint32));
+  if (!img.pixels) {
+    fprintf(stderr, "Erreur d'allocation mémoire\n");
+    exit(EXIT_FAILURE);
+  }
+  return img;
+}
+
+// Chargement d'une image
+void charger_image(Image *img, const char *path, SDL_PixelFormat *format) {
+  SDL_Surface *surface = IMG_Load(path);
+  if (!surface) {
+    fprintf(stderr, "Erreur lors du chargement de l'image : %s\n",
+            IMG_GetError());
+    exit(EXIT_FAILURE);
+  }
+
+  SDL_Surface *converted_surface =
+      SDL_ConvertSurfaceFormat(surface, format->format, 0);
+
+  img->largeur = converted_surface->w;
+  img->hauteur = converted_surface->h;
+  img->format = format;
+  img->pixels = (Uint32 *)malloc(img->largeur * img->hauteur * sizeof(Uint32));
+
+  if (!img->pixels) {
+    fprintf(stderr, "Erreur d'allocation mémoire\n");
+    exit(EXIT_FAILURE);
+  }
+
+  memcpy(img->pixels, converted_surface->pixels,
+         img->largeur * img->hauteur * sizeof(Uint32));
+
+  SDL_FreeSurface(converted_surface);
+  SDL_FreeSurface(surface);
+}
+
+// Rotation classique
+Point rotation_classique(Point z_p, Point z0, double theta_max, double d0,
+                         double d1, double dmax) {
+  double dx = z_p.x - z0.x;
+  double dy = z_p.y - z0.y;
+  double mod_z = sqrt(dx * dx + dy * dy);
+  Point z = z_p;
+
+  if (mod_z > d0) {
+    double angle = 0;
+    if (mod_z <= dmax) {
+      angle = -theta_max / (dmax - d0) * (mod_z - d0);
+    } else if (mod_z <= d1) {
+      angle = -theta_max - theta_max / (d1 - dmax) * (mod_z - dmax);
+    }
+
+    double x = z_p.x - z0.x;
+    double y = z_p.y - z0.y;
+    z.x = cos(angle) * x - sin(angle) * y + z0.x;
+    z.y = sin(angle) * x + cos(angle) * y + z0.y;
+  }
+
+  return z;
+}
+
+// Rotation sinusoidale
+Point rotation_sinusoidale(Point z_p, Point z0, double theta_max, double d0,
+                           double d1, double dmax) {
+  double dx = z_p.x - z0.x;
+  double dy = z_p.y - z0.y;
+  double mod_z = sqrt(dx * dx + dy * dy);
+  Point z = z_p;
+
+  if (mod_z > d0) {
+    double angle = 0;
+    if (mod_z <= dmax) {
+      angle = -theta_max * sin(M_PI * (mod_z - d0) / (dmax - d0));
+    } else if (mod_z <= d1) {
+      angle = -theta_max - theta_max * sin(M_PI * (mod_z - dmax) / (d1 - dmax));
+    }
+
+    double x = z_p.x - z0.x;
+    double y = z_p.y - z0.y;
+    z.x = cos(angle) * x - sin(angle) * y + z0.x;
+    z.y = sin(angle) * x + cos(angle) * y + z0.y;
+  }
+
+  return z;
+}
+
+// Animation générique avec fonction de rotation passée en paramètre
+void animation_rotation(SDL_Renderer *renderer, Image originale,
+                        Image destination, Point *z0, RotationFunc func,
+                        double theta_max, double d0, double d1, double dmax,
+                        Uint32 couleur_defaut, int delay_ms) {
+  SDL_bool running = SDL_TRUE;
+
+  while (running) {
+    SDL_Event event;
+    while (SDL_PollEvent(&event)) {
+      if (event.type == SDL_QUIT ||
+          event.type == SDL_KEYDOWN && event.key.keysym.sym == SDLK_ESCAPE) {
+        running = SDL_FALSE;
+      } else if (event.type == SDL_KEYDOWN) {
+        switch (event.key.keysym.sym) {
+        case SDLK_q:
+          z0->x -= 10;
+          break;
+        case SDLK_d:
+          z0->x += 10;
+          break;
+        case SDLK_s:
+          z0->y -= 10;
+          break;
+        case SDLK_z:
+          z0->y += 10;
+          break;
+        }
+      }
+    }
+
+    for (int i = 0; i < destination.hauteur; i++) {
+      for (int j = 0; j < destination.largeur; j++) {
+        Point z_p = {
+            .x = j + 0.5,
+            .y = destination.hauteur - i - 0.5,
+        };
+
+        Point z = func(z_p, *z0, theta_max, d0, d1, dmax);
+
+        int u = (int)(originale.hauteur - z.y);
+        int v = (int)(z.x);
+
+        if (u >= 0 && u < originale.hauteur && v >= 0 &&
+            v < originale.largeur) {
+          destination.pixels[i * destination.largeur + j] =
+              originale.pixels[u * originale.largeur + v];
+        } else {
+          destination.pixels[i * destination.largeur + j] = couleur_defaut;
+        }
+      }
+    }
+
+    SDL_Texture *texture = SDL_CreateTexture(
+        renderer, destination.format->format, SDL_TEXTUREACCESS_STREAMING,
+        destination.largeur, destination.hauteur);
+    SDL_UpdateTexture(texture, NULL, destination.pixels,
+                      destination.largeur * sizeof(Uint32));
+    SDL_RenderCopy(renderer, texture, NULL, NULL);
+    SDL_RenderPresent(renderer);
+    SDL_DestroyTexture(texture);
+    SDL_Delay(delay_ms);
+  }
 }

@@ -116,6 +116,47 @@ void rotation(SDL_Renderer *renderer, Image originale, Image destination,
   SDL_DestroyTexture(texture);
 }
 
+void animation_rotation(SDL_Renderer *renderer, Image originale,
+                        Image destination, Point *z0, double theta_max,
+                        double d0, double d1, double dmax,
+                        Uint32 couleur_defaut, int delay_ms) {
+  SDL_bool running = SDL_TRUE;
+
+  while (running) {
+    SDL_Event event;
+    while (SDL_PollEvent(&event)) {
+      if (event.type == SDL_QUIT) {
+        running = SDL_FALSE;
+      } else if (event.type == SDL_KEYDOWN) {
+        switch (event.key.keysym.sym) {
+        case SDLK_ESCAPE:
+          running = SDL_FALSE;
+          break;
+        case SDLK_q: // Déplacer à gauche
+          z0->x -= 10;
+          break;
+        case SDLK_d: // Déplacer à droite
+          z0->x += 10;
+          break;
+        case SDLK_z: // Déplacer vers le haut
+          z0->y += 10;
+          break;
+        case SDLK_s: // Déplacer vers le bas
+          z0->y -= 10;
+          break;
+        }
+      }
+    }
+
+    // Appel de la fonction de rotation
+    rotation(renderer, originale, destination, *z0, theta_max, d0, d1, dmax,
+             couleur_defaut);
+
+    // Attente pour fluidité
+    SDL_Delay(delay_ms);
+  }
+}
+
 int main() {
   if (SDL_Init(SDL_INIT_VIDEO) != 0 || IMG_Init(IMG_INIT_PNG) != IMG_INIT_PNG) {
     fprintf(stderr, "Erreur d'initialisation de SDL2 : %s\n", SDL_GetError());
@@ -123,7 +164,7 @@ int main() {
   }
 
   SDL_Window *window =
-      SDL_CreateWindow("Transformation Image", SDL_WINDOWPOS_CENTERED,
+      SDL_CreateWindow("Pilotage Transformation Image", SDL_WINDOWPOS_CENTERED,
                        SDL_WINDOWPOS_CENTERED, 800, 600, SDL_WINDOW_SHOWN);
   SDL_Renderer *renderer =
       SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED);
@@ -136,21 +177,12 @@ int main() {
   Image image_destination =
       gen_image(image_originale.largeur, image_originale.hauteur, format);
 
-  Point z0 = {250, 250};
+  Point z0 = {image_originale.largeur / 2.0, image_originale.hauteur / 2.0};
   Uint32 couleur_defaut = SDL_MapRGB(format, 0, 0, 0);
 
-  rotation(renderer, image_originale, image_destination, z0, M_PI / 8, 50, 200,
-           125, couleur_defaut);
-
-  SDL_bool running = SDL_TRUE;
-  while (running) {
-    SDL_Event event;
-    while (SDL_PollEvent(&event)) {
-      if (event.type == SDL_QUIT) {
-        running = SDL_FALSE;
-      }
-    }
-  }
+  // Appel de l'animation pilotable
+  animation_rotation(renderer, image_originale, image_destination, &z0,
+                     M_PI / 8, 50, 200, 125, couleur_defaut, 30);
 
   free(image_originale.pixels);
   free(image_destination.pixels);
