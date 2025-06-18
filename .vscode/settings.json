@@ -1,6 +1,7 @@
 {
     "files.associations": {
         "sdl_ttf.h": "c",
-        "transformations_images.h": "c"
+        "transformations_images.h": "c",
+        "random": "c"
     }
 }
