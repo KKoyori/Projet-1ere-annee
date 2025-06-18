@@ -31,65 +31,6 @@ void animation_rotation(SDL_Renderer *renderer, Image originale,
                         double theta_max, double d0, double d1, double dmax,
                         Uint32 couleur_defaut, int delay_ms);
 
-// Fonction principale
-int main() {
-  if (SDL_Init(SDL_INIT_VIDEO) != 0 || IMG_Init(IMG_INIT_PNG) != IMG_INIT_PNG) {
-    fprintf(stderr, "Erreur d'initialisation de SDL2 : %s\n", SDL_GetError());
-    exit(EXIT_FAILURE);
-  }
-
-  SDL_Window *window =
-      SDL_CreateWindow("Pilotage Transformation Image", SDL_WINDOWPOS_CENTERED,
-                       SDL_WINDOWPOS_CENTERED, 800, 600, SDL_WINDOW_SHOWN);
-  SDL_Renderer *renderer =
-      SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED);
-
-  SDL_PixelFormat *format = SDL_AllocFormat(SDL_PIXELFORMAT_ARGB8888);
-
-  Image image_originale;
-  charger_image(&image_originale, "chat.jpg", format);
-
-  Image image_destination =
-      gen_image(image_originale.largeur, image_originale.hauteur, format);
-
-  Point z0 = {image_originale.largeur / 2.0, image_originale.hauteur / 2.0};
-  Uint32 couleur_defaut = SDL_MapRGB(format, 0, 0, 0);
-
-  // Choix de la fonction de rotation
-  SDL_bool running = SDL_TRUE;
-  while (running) {
-    SDL_Event event;
-    while (SDL_PollEvent(&event)) {
-      if (event.type == SDL_KEYDOWN) {
-        if (event.key.keysym.sym == SDLK_1) {
-          // Animation avec rotation classique
-          animation_rotation(renderer, image_originale, image_destination, &z0,
-                             rotation_classique, M_PI / 8, 50, 200, 125,
-                             couleur_defaut, 30);
-        } else if (event.key.keysym.sym == SDLK_2) {
-          // Animation avec rotation sinusoidale
-          animation_rotation(renderer, image_originale, image_destination, &z0,
-                             rotation_sinusoidale, M_PI / 8, 50, 200, 125,
-                             couleur_defaut, 30);
-        } else if (event.key.keysym.sym == SDLK_ESCAPE) {
-          running = SDL_FALSE;
-        }
-      }
-    }
-  }
-
-  free(image_originale.pixels);
-  free(image_destination.pixels);
-
-  SDL_DestroyRenderer(renderer);
-  SDL_DestroyWindow(window);
-  SDL_FreeFormat(format);
-  IMG_Quit();
-  SDL_Quit();
-
-  return 0;
-}
-
 // Génération d'une image vide
 Image gen_image(int largeur, int hauteur, SDL_PixelFormat *format) {
   Image img;
@@ -194,7 +135,7 @@ void animation_rotation(SDL_Renderer *renderer, Image originale,
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
       if (event.type == SDL_QUIT ||
-          event.type == SDL_KEYDOWN && event.key.keysym.sym == SDLK_ESCAPE) {
+          (event.type == SDL_KEYDOWN && event.key.keysym.sym == SDLK_ESCAPE)) {
         running = SDL_FALSE;
       } else if (event.type == SDL_KEYDOWN) {
         switch (event.key.keysym.sym) {
@@ -246,4 +187,75 @@ void animation_rotation(SDL_Renderer *renderer, Image originale,
     SDL_DestroyTexture(texture);
     SDL_Delay(delay_ms);
   }
+}
+
+// Fonction principale
+int main() {
+  if (SDL_Init(SDL_INIT_VIDEO) != 0 || IMG_Init(IMG_INIT_PNG) != IMG_INIT_PNG) {
+    fprintf(stderr, "Erreur d'initialisation de SDL2 : %s\n", SDL_GetError());
+    exit(EXIT_FAILURE);
+  }
+
+  SDL_Window *window =
+      SDL_CreateWindow("Pilotage Transformation Image", SDL_WINDOWPOS_CENTERED,
+                       SDL_WINDOWPOS_CENTERED, 800, 600, SDL_WINDOW_SHOWN);
+  SDL_Renderer *renderer =
+      SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED);
+
+  SDL_PixelFormat *format = SDL_AllocFormat(SDL_PIXELFORMAT_ARGB8888);
+
+  Image image_originale;
+  charger_image(&image_originale, "chat.jpg", format);
+
+  Image image_destination =
+      gen_image(image_originale.largeur, image_originale.hauteur, format);
+
+  Point z0 = {image_originale.largeur / 2.0, image_originale.hauteur / 2.0};
+  Uint32 couleur_defaut = SDL_MapRGB(format, 0, 0, 0);
+
+  // Choix de la fonction de rotation
+  SDL_bool running = SDL_TRUE;
+  printf("Menu : \n");
+  printf("& : animation de rotation basique \n");
+  printf("é : animation de rotation sinusoîdale \n");
+  printf("ESC : quitter \n");
+  while (running) {
+    SDL_Event event;
+    while (SDL_PollEvent(&event)) {
+      if (event.type == SDL_KEYDOWN) {
+        if (event.key.keysym.sym == SDLK_1) {
+          // Animation avec rotation classique
+          printf("z pour aller en haut \n");
+          printf("s pour aller en bas \n");
+          printf("q pour aller à gauche \n");
+          printf("d pour aller à droite \n");
+          animation_rotation(renderer, image_originale, image_destination, &z0,
+                             rotation_classique, M_PI / 8, 50, 200, 125,
+                             couleur_defaut, 30);
+        } else if (event.key.keysym.sym == SDLK_2) {
+          // Animation avec rotation sinusoidale
+          printf("z pour aller en haut \n");
+          printf("s pour aller en bas \n");
+          printf("q pour aller à gauche \n");
+          printf("d pour aller à droite \n");
+          animation_rotation(renderer, image_originale, image_destination, &z0,
+                             rotation_sinusoidale, M_PI / 8, 50, 200, 125,
+                             couleur_defaut, 30);
+        } else if (event.key.keysym.sym == SDLK_ESCAPE) {
+          running = SDL_FALSE;
+        }
+      }
+    }
+  }
+
+  free(image_originale.pixels);
+  free(image_destination.pixels);
+
+  SDL_DestroyRenderer(renderer);
+  SDL_DestroyWindow(window);
+  SDL_FreeFormat(format);
+  IMG_Quit();
+  SDL_Quit();
+
+  return 0;
 }
