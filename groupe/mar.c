@@ -3,8 +3,8 @@
 #include <math.h>
 #include <stdio.h>
 
-#define WIDTH 500
-#define HEIGHT 500
+#define WIDTH 1200
+#define HEIGHT 680
 
 typedef struct {
   int x;
@@ -122,7 +122,7 @@ int main(void) {
   Image src_image = wrap_surface(image);
   Image dst_image = wrap_surface(rotated);
 
-  rotate_image_struct(&src_image, &dst_image, 90);
+  rotate_image_struct(&src_image, &dst_image, 45.0);
 
   SDL_Texture *texture = SDL_CreateTextureFromSurface(renderer, rotated);
 
