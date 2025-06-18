@@ -2,7 +2,7 @@
 #include <stdlib.h>
 #include <time.h>
 
-#define TAILLE_MAX 100
+#define TAILLE_MAX 10
 
 // Couleurs pour Graphviz
 char *couleurs[] = {"red",    "blue", "green",   "yellow", "orange",
@@ -16,13 +16,11 @@ void matriceAdjacenceAleatoire(int matrice[TAILLE_MAX][TAILLE_MAX],
       if (i == j) {
         matrice[i][j] = 0;
       } else {
-        int a = rand() % 100;
-        if (a <= 10) {
+        int a = rand() % 10;
+        if (a == 1) {
           matrice[i][j] = 1;
-          matrice[j][i] = 1;
         } else {
           matrice[i][j] = 0;
-          matrice[j][i] = 0;
         }
       }
     }
@@ -33,7 +31,7 @@ void matriceAdjacenceAleatoire(int matrice[TAILLE_MAX][TAILLE_MAX],
 void afficherMatrice(int matrice[TAILLE_MAX][TAILLE_MAX], int taille) {
   printf("Matrice d'adjacence :\n");
   for (int i = 0; i < taille; i++) {
-    for (int j = 0; j < taille; j++) {
+    for (int j = 0; j < i; j++) {
       printf("%d ", matrice[i][j]);
     }
     printf("\n");
@@ -44,7 +42,7 @@ void afficherMatrice(int matrice[TAILLE_MAX][TAILLE_MAX], int taille) {
 void creerPartition(int tab[], int hauteur[], int taille) {
   for (int i = 0; i < taille; i++) {
     tab[i] = i;
-    hauteur[i] = 0;
+    hauteur[i] = 1;
   }
 }
 
@@ -56,29 +54,14 @@ int trouverRacine(int tab[], int x) {
   return tab[x];
 }
 
-// Fusion par hauteur
-void fusionner(int tab[], int hauteur[], int x, int y) {
-  int rx = trouverRacine(tab, x);
-  int ry = trouverRacine(tab, y);
 
-  if (rx == ry)
-    return;
-
-  if (hauteur[rx] > hauteur[ry]) {
-    tab[ry] = rx;
-  } else if (hauteur[rx] < hauteur[ry]) {
-    tab[rx] = ry;
-  } else {
-    tab[ry] = rx;
-    hauteur[rx]++;
-  }
-}
 
 // Affichage classes
 void afficherClasses(int tab[], int taille) {
-  printf("\nClasses des éléments :\n");
+  printf("\nClasses des elements :\n");
   for (int i = 0; i < taille; i++) {
-    printf("Élément %d -> Classe %d\n", i, trouverRacine(tab, i));
+    //printf("Élément %d -> Classe %d\n", i, trouverRacine(tab, i));
+    printf("indice : %d, valeur : %d\n",i,tab[i]);
   }
 }
 
@@ -90,44 +73,63 @@ void ecrireGraphviz(const char *filename, int taille, int tab[]) {
     return;
   }
 
-  fprintf(f, "digraph G {\n");
-  fprintf(f, "  node [style=filled];\n");
-
-  int racines[TAILLE_MAX];
-  int classeToCouleur[TAILLE_MAX];
+  fprintf(f, "graph G {\n");  // Remplacer "digraph" par "graph" pour un graphe non orienté
 
   for (int i = 0; i < taille; i++) {
-    racines[i] = trouverRacine(tab, i);
-  }
-
-  for (int i = 0; i < taille; i++) {
-    classeToCouleur[i] = -1;
-  }
-
-  int couleurIndex = 0;
-  for (int i = 0; i < taille; i++) {
-    int r = racines[i];
-    if (classeToCouleur[r] == -1) {
-      classeToCouleur[r] = couleurIndex % 10;
-      couleurIndex++;
-    }
-  }
-
-  for (int i = 0; i < taille; i++) {
-    int c = classeToCouleur[racines[i]];
-    fprintf(f, "  %d [fillcolor=%s];\n", i, couleurs[c]);
+    fprintf(f, "  %d;\n", i);
   }
 
   for (int i = 0; i < taille; i++) {
     if (tab[i] != i) {
-      fprintf(f, "  %d -> %d;\n", i, tab[i]);
+      fprintf(f, "  %d -- %d;\n", i, tab[i]);  // Utiliser -- au lieu de ->
     } else {
-      fprintf(f, "  %d -> %d [dir=back, color=gray];\n", i, i);
+      fprintf(f, "  %d;\n", i);  // Pas besoin de boucle vers soi, ou sinon optionnel
     }
   }
 
   fprintf(f, "}\n");
   fclose(f);
+}
+
+
+// Fusion par hauteur
+void fusionner(int tab[], int hauteur[], int x, int y) {
+  int rx = trouverRacine(tab, x);
+  int ry = trouverRacine(tab, y);
+
+  if (rx != ry){
+      if (hauteur[rx] > hauteur[ry]) {
+        tab[ry] = rx;
+        printf("%d = %d\n",tab[ry],rx);
+      } else if (hauteur[rx] < hauteur[ry]) {
+        tab[rx] = ry;
+        printf("%d = %d\n",tab[rx],ry);
+      } else {
+        tab[rx] = ry;
+        printf("%d = %d\n",tab[rx],ry);
+        hauteur[ry] = hauteur[ry]+1;
+      }
+  }
+}
+
+
+
+void fusionAlea(int tab[],int hauteur[], int taille) {
+  // Fusion aléatoire des classes à partir d'une matrice d'adjacence
+  // arbre *a = creer_arbre(taille); // Taille de l'arbre
+  int matriceAdj[10][10] = {{1, 0, 0, 0, 0, 0, 0, 0, 1, 1}, {0, 1, 0, 0, 1, 0, 0, 0, 0, 0},
+      {0, 0, 1, 0, 1, 0, 0, 0, 0, 0}, {0, 0, 0, 1, 0, 0, 0, 0, 0, 0},
+      {0, 1, 1, 0, 1, 0, 0, 0, 1, 0}, {0, 0, 0, 0, 0, 1, 1, 0, 0, 0},
+      {0, 0, 0, 0, 0, 1, 1, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 1, 0, 0},
+      {1, 0, 0, 0, 1, 0, 0, 0, 1, 0}, {1, 0, 0, 0, 0, 0, 0, 0, 0, 1}};
+  for (int i = 0; i < taille; i++) {
+    for (int j = 0; j < i; j++) {
+      if (matriceAdj[j][i] == 1) {
+        fusionner(tab, hauteur,i,j);
+        printf("Fusion: %d <-> %d\n", i, j);
+      }
+    }
+  }
 }
 
 int main() {
@@ -138,11 +140,13 @@ int main() {
   int tab[TAILLE_MAX];
   int hauteur[TAILLE_MAX];
 
-  matriceAdjacenceAleatoire(matrice, taille);
-  afficherMatrice(matrice, taille);
+  //matriceAdjacenceAleatoire(matrice, taille);
+  //afficherMatrice(matrice, taille);
 
   creerPartition(tab, hauteur, taille);
+  fusionAlea(tab,hauteur,taille);
 
+/*
   for (int i = 0; i < taille; i++) {
     for (int j = i + 1; j < taille; j++) {
       if (matrice[i][j] == 1) {
@@ -150,7 +154,9 @@ int main() {
       }
     }
   }
+*/
 
+    printf("test\n");
   afficherClasses(tab, taille);
 
   const char *dotfile = "graph.dot";
