@@ -26,6 +26,12 @@ double attenuation(double distance, double a_max)
     return 1.0 + (a_max - 1.0) * exp(-distance * distance / (2 * sigma * sigma));
 }
 
+double inverse_attenuation(double distance, double a_max)
+{
+    double sigma = 400.0;
+    return 1.0 + (a_max - 1.0) * (1.0 - exp(-distance * distance / (2 * sigma * sigma)));
+}
+
 void zoom_image_struct(const Image *src, Image *dst,
                        double a_x, double a_y,
                        int clic_x, int clic_y,
@@ -180,6 +186,7 @@ int main(void)
 
     Image src_image = wrap_surface(image);
     Image dst_image = wrap_surface(modified);
+    int mode_inverse = 0; // 0 = normal, 1 = inverse
 
     SDL_Texture *texture = SDL_CreateTextureFromSurface(renderer, image);
 
@@ -205,21 +212,35 @@ int main(void)
             if (e.type == SDL_QUIT)
                 running = 0;
 
+            if (e.type == SDL_KEYDOWN)
+            {
+                if (e.key.keysym.sym == SDLK_KP_1) // pavé numérique 1
+                {
+                    mode_inverse = 0;
+                    printf("Mode : attenuation normale\n");
+                }
+                else if (e.key.keysym.sym == SDLK_KP_2) // pavé numérique 2
+                {
+                    mode_inverse = 1;
+                    printf("Mode : attenuation inverse\n");
+                }
+            }
+
             // 🖱️ Zoom au clic gauche
             if (e.type == SDL_MOUSEBUTTONDOWN && e.button.button == SDL_BUTTON_LEFT)
             {
                 int clic_x = e.button.x;
                 int clic_y = e.button.y;
 
-                // Effectue un zoom centré autour du clic
-                zoom_image_struct(&src_image, &dst_image, 2.0, 2.0, clic_x, clic_y, attenuation);
+                if (mode_inverse)
+                {
+                    zoom_image_struct(&src_image, &dst_image, 2.0, 2.0, clic_x, clic_y, inverse_attenuation);
+                }
+                else
+                {
+                    zoom_image_struct(&src_image, &dst_image, 2.0, 2.0, clic_x, clic_y, attenuation);
+                }
 
-                // on copie dst dans image affichée
-                SDL_BlitSurface(modified, NULL, image, NULL);
-                SDL_DestroyTexture(texture);
-                texture = SDL_CreateTextureFromSurface(renderer, image);
-
-                // Met à jour l'image affichée
                 SDL_BlitSurface(modified, NULL, image, NULL);
                 SDL_DestroyTexture(texture);
                 texture = SDL_CreateTextureFromSurface(renderer, image);
@@ -232,8 +253,9 @@ int main(void)
                 texture = SDL_CreateTextureFromSurface(renderer, image);
 
                 // met aussi à jour src_image pour que le prochain zoom parte de l'image d'origine
+                SDL_BlitSurface(original, NULL, image, NULL);
                 SDL_BlitSurface(original, NULL, modified, NULL);
-                src_image = wrap_surface(modified); // copie modifiable pour les prochains zooms
+                src_image = wrap_surface(image);
             }
         }
 
