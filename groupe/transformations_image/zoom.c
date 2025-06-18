@@ -2,23 +2,10 @@
 #include <SDL2/SDL_image.h>
 #include <math.h>
 #include <stdio.h>
+#include "transformations_images.h"
 
 #define WIDTH 1200
 #define HEIGHT 680
-
-typedef struct
-{
-    int x;
-    int y;
-} Point;
-
-typedef struct
-{
-    int largeur;
-    int hauteur;
-    Uint32 *pixels;
-    SDL_PixelFormat *format;
-} Image;
 
 double attenuation(double distance, double a_max)
 {
@@ -89,41 +76,6 @@ void zoom_image_struct(const Image *src, Image *dst,
             {
                 dst->pixels[y * dst->largeur + x] =
                     src->pixels[iy * src->largeur + ix];
-            }
-            else
-            {
-                dst->pixels[y * dst->largeur + x] = SDL_MapRGB(dst->format, 0, 0, 0);
-            }
-        }
-    }
-}
-
-double deg2rad(double deg) { return deg * M_PI / 180.0; }
-
-void rotate_image_struct(const Image *src, Image *dst, double angle_degrees)
-{
-    double angle = deg2rad(angle_degrees);
-    double cos_theta = cos(angle);
-    double sin_theta = sin(angle);
-
-    Point centre = {src->largeur / 2, src->hauteur / 2};
-
-    for (int y = 0; y < dst->hauteur; y++)
-    {
-        for (int x = 0; x < dst->largeur; x++)
-        {
-            Point dst_point = {x, y};
-            int dx = dst_point.x - centre.x;
-            int dy = dst_point.y - centre.y;
-
-            int src_x = (int)(cos_theta * dx + sin_theta * dy) + centre.x;
-            int src_y = (int)(-sin_theta * dx + cos_theta * dy) + centre.y;
-
-            if (src_x >= 0 && src_x < src->largeur && src_y >= 0 &&
-                src_y < src->hauteur)
-            {
-                dst->pixels[y * dst->largeur + x] =
-                    src->pixels[src_y * src->largeur + src_x];
             }
             else
             {

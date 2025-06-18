@@ -2,21 +2,10 @@
 #include <SDL2/SDL_image.h>
 #include <math.h>
 #include <stdio.h>
+#include "transformations_images.h"
 
 #define WIDTH 1200
 #define HEIGHT 680
-
-typedef struct {
-  int x;
-  int y;
-} Point;
-
-typedef struct {
-  int largeur;
-  int hauteur;
-  Uint32 *pixels;
-  SDL_PixelFormat *format;
-} Image;
 
 double attenuation(double distance, double a_max) {
   double sigma = 200.0;

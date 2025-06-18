@@ -2,21 +2,10 @@
 #include <SDL2/SDL_image.h>
 #include <math.h>
 #include <stdio.h>
+#include "transformations_images.h"
 
 #define WIDTH 500
 #define HEIGHT 500
-
-typedef struct {
-  int x;
-  int y;
-} Point;
-
-typedef struct {
-  int largeur;
-  int hauteur;
-  Uint32 *pixels;
-  SDL_PixelFormat *format;
-} Image;
 
 double deg2rad(double deg) { return deg * M_PI / 180.0; }
 
