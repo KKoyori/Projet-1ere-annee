@@ -165,7 +165,7 @@ void animation_rotation(SDL_Renderer *renderer, Image originale,
 }
 
 
-
+/*
 // Fonction principale
 int main() {
   if (SDL_Init(SDL_INIT_VIDEO) != 0 || IMG_Init(IMG_INIT_PNG) != IMG_INIT_PNG) {
@@ -236,3 +236,4 @@ int main() {
 
   return 0;
 }
+*/
