@@ -34,3 +34,15 @@ objectif : finaliser les collisions à l'aide de hitbox visuelles pour pouvoir d
 Aujourd'hui nous avons réalisé des travaux sur des animations avec SDL2 avec des sprites et
 des parallax essentiellement. Le tout sous la forme de petits jeux ou d'animations interactives.
 Demain nous commencerons le travail de groupe sur les transformations du plan.
+
+
+-- Mercredi 18/06/25 --
+
+14h20 :
+question sur les partitions sous forme arborescentes.
+Mr Daniel Yves-Jean m'a expliqué comment faire pour fusionner des valeurs d'une même classe
+dans un arbre : il faut tenir à jour la taille des arbres par rapport à la racine (on tient à jour uniquement les racines des arbres)
+puis on compare ces hauteurs, et on prend la plus grande si elle existe, et on merge à cette racine.
+Sinon, on en prend une des deux arbitrairement et on augmente la hauteur de la racine choisie de 1.
+puis on recommence jusqu'à avoir fini.
+
