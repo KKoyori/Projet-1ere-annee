@@ -52,6 +52,13 @@ puis on compare ces hauteurs, et on prend la plus grande si elle existe, et on m
 Sinon, on en prend une des deux arbitrairement et on augmente la hauteur de la racine choisie de 1.
 puis on recommence jusqu'à avoir fini.
 
+16h20:
+Question : précision sur le sujet sur la structure de partition
+Explication de Mr DANIEL : faire une matrice d'adjacence aléatoire puis la parcourir
+faire une fusion avec les deux points quand un 1 est rencontré
+à partir de cet arbre faire un graph connexe et donner les composantes.
+Objectif : changer notre implémentation où nous faisions d'abord le tableau puis la matrice.
+
 Cette après-midi, nous avons complétement terminé la partie sur les transformations du plan.
 Nous avons aussi terminé la partie qui été prévue sur la structure de partitions.
 Demain, nous prévoyons de faire la partie sur la création du labyrinthe.
