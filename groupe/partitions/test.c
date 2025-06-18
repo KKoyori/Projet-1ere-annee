@@ -1,5 +1,9 @@
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <time.h>
+
+#define TAILLE 10
 
 typedef struct {
   int *tab;
@@ -16,6 +20,28 @@ arbre *creer_arbre(int taille) {
     a->hauteur[i] = 1;
   }
   return a;
+}
+
+int **matriceAdjacenceAleatoire(int taille) {
+  int **matrice = malloc(taille * sizeof(int *));
+  for (int i = 0; i < taille; i++) {
+    matrice[i] = malloc(taille * sizeof(int));
+    for (int j = 0; j <= i; j++) {
+      if (i == j) {
+        matrice[i][j] = 1;
+      } else {
+        int n = rand() % 100;
+        if (n <= 15) {
+          matrice[i][j] = 1;
+          matrice[j][i] = 1;
+        } else {
+          matrice[i][j] = 0;
+          matrice[j][i] = 0;
+        }
+      }
+    }
+  }
+  return matrice;
 }
 
 // Afficher l'arbre
@@ -46,8 +72,8 @@ void fusionArbre(arbre *a, int x, int y) {
     } else if (a->hauteur[classe_x] < a->hauteur[classe_y]) {
       a->tab[classe_x] = classe_y;
     } else {
-      a->tab[classe_y] = classe_x;
-      a->hauteur[classe_x]++;
+      a->tab[classe_x] = classe_y;
+      a->hauteur[classe_y]++;
     }
   }
 }
@@ -74,9 +100,50 @@ void exporte_dotArbre(arbre *a, int taille, const char *nom_fichier) {
   printf("Fichier DOT exporté dans : %s\n", nom_fichier);
 }
 
+void fusionAlea(arbre *a, int **matriceAdj, int taille) {
+  // Fusion aléatoire des classes à partir d'une matrice d'adjacence
+  // arbre *a = creer_arbre(taille); // Taille de l'arbre
+  /*int matriceAdj[10][10] = {
+      {1, 0, 0, 0, 0, 0, 0, 0, 1, 1}, {0, 1, 0, 0, 1, 0, 0, 0, 0, 0},
+      {0, 0, 1, 0, 1, 0, 0, 0, 0, 0}, {0, 0, 0, 1, 0, 0, 0, 0, 0, 0},
+      {0, 1, 1, 0, 1, 0, 0, 0, 1, 0}, {0, 0, 0, 0, 0, 1, 1, 0, 0, 0},
+      {0, 0, 0, 0, 0, 1, 1, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 1, 0, 0},
+      {1, 0, 0, 0, 1, 0, 0, 0, 1, 0}, {1, 0, 0, 0, 0, 0, 0, 0, 0, 1}};*/
+  for (int i = 0; i < taille; i++) {
+    for (int j = 0; j < taille; j++) {
+      if (matriceAdj[i][j] == 1) {
+        fusionArbre(a, i, j);
+      }
+    }
+  }
+}
+
+void afficherMatrice(int **matrice, int taille) {
+  printf("Matrice d'adjacence :\n");
+  for (int i = 0; i < taille; i++) {
+    for (int j = 0; j < taille; j++) {
+      printf("%d ", matrice[i][j]);
+    }
+    printf("\n");
+  }
+}
+
+void dfs(int node, int representant, int tableau[], int matrice[TAILLE][TAILLE],
+         bool visite[]) {
+  visite[node] = true;
+  tableau[node] = representant;
+
+  for (int i = 0; i < TAILLE; i++) {
+    if (matrice[node][i] == 1 && !visite[i]) {
+      dfs(i, representant, tableau, matrice, visite);
+    }
+  }
+}
+
 // Main avec les instructions données
 int main() {
-  int taille = 11;
+  srand(time(NULL));
+  /*int taille = 11;
   arbre *a = creer_arbre(taille);
 
   // Opérations
@@ -87,18 +154,88 @@ int main() {
   fusionArbre(a, 4, 6);
   fusionArbre(a, 8, 7);
   fusionArbre(a, 9, 7);
-  fusionArbre(a, 6, 8);
+  fusionArbre(a, 6, 8);*/
 
-  exporte_dotArbre(a, taille, "partition.dot");
-  system("dot -Tpng partition.dot -o partition.png");
+  int taille = 10;
 
-  // Afficher le résultat final
+  arbre *a = creer_arbre(taille);
+
+  fusionArbre(a, 0, 0);
+  fusionArbre(a, 1, 1);
+  fusionArbre(a, 1, 5);
+  fusionArbre(a, 1, 8);
+  fusionArbre(a, 2, 2);
+  fusionArbre(a, 2, 3);
+  fusionArbre(a, 2, 7);
+  fusionArbre(a, 3, 3);
+  fusionArbre(a, 3, 4);
+  fusionArbre(a, 3, 5);
+  fusionArbre(a, 3, 6);
+  fusionArbre(a, 3, 8);
+  fusionArbre(a, 4, 4);
+  fusionArbre(a, 5, 1);
+  fusionArbre(a, 5, 3);
+  fusionArbre(a, 5, 5);
+  fusionArbre(a, 6, 3);
+  fusionArbre(a, 6, 6);
+  fusionArbre(a, 6, 7);
+  fusionArbre(a, 6, 9);
+  fusionArbre(a, 7, 2);
+  fusionArbre(a, 7, 6);
+  fusionArbre(a, 7, 7);
+  fusionArbre(a, 8, 1);
+  fusionArbre(a, 8, 3);
+  fusionArbre(a, 8, 8);
+  fusionArbre(a, 8, 9);
+  fusionArbre(a, 9, 6);
+  fusionArbre(a, 9, 8);
+  fusionArbre(a, 9, 9);
+
   printf("Tableau final :\n");
   afficheArbre(a, taille);
+
+  int **m = matriceAdjacenceAleatoire(10);
+  afficherMatrice(m, 10);
+  printf("\n");
+
+  arbre *b = creer_arbre(taille);
+  fusionAlea(b, m, 10);
+
+  printf("Tableau final :\n");
+  afficheArbre(b, taille);
+
+  exporte_dotArbre(a, taille, "test.dot");
+  system("dot -Tpng test.dot -o test.png");
+
+  // Afficher le résultat final
 
   free(a->tab);
   free(a->hauteur);
   free(a);
+
+  int matrice[TAILLE][TAILLE] = {
+      {1, 1, 1, 0, 0, 0, 0, 0, 0, 1}, {1, 1, 0, 0, 0, 0, 1, 0, 1, 0},
+      {1, 0, 1, 0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 1, 1, 0, 0, 0, 0, 0},
+      {0, 0, 0, 1, 1, 1, 0, 0, 0, 0}, {0, 0, 0, 0, 1, 1, 0, 0, 0, 0},
+      {0, 1, 0, 0, 0, 0, 1, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 1, 0, 0},
+      {0, 1, 0, 0, 0, 0, 0, 0, 1, 0}, {1, 0, 0, 0, 0, 0, 0, 0, 0, 1}};
+
+  int tableau[TAILLE];       // [indice][valeur]
+  bool visite[TAILLE] = {0}; // Indique si un nœud a été visité
+
+  // Identifier les composantes connexes et leur représentant
+  for (int i = 0; i < TAILLE; i++) {
+    if (!visite[i]) {
+      dfs(i, i, tableau, matrice, visite); // Chaque composante est représentée
+                                           // par le premier nœud visité
+    }
+  }
+
+  // Affichage du tableau
+  printf("Tableau [indice][valeur] :\n");
+  for (int i = 0; i < TAILLE; i++) {
+    printf("indice: %d, valeur: %d\n", i, tableau[i]);
+  }
 
   return 0;
 }
