@@ -43,34 +43,58 @@ void fusionner(Partition *p, int x, int y) {
     fprintf(stderr, "Erreur : index hors limites pour la fusion\n");
     return;
   }
+
   int classe_x = recuperer_classe(p, x);
   int classe_y = recuperer_classe(p, y);
-  if (classe_x != classe_y) {
-    p->classes[y] = classe_x; // Fusionner les classes
 
+  if (classe_x != classe_y) {
+    // Fusion : on remplace tous les éléments de classe_y par classe_x
+    for (int i = 0; i < p->taille; i++) {
+      if (p->classes[i] == classe_y) {
+        p->classes[i] = classe_x;
+      }
+    }
   } else {
     printf("Les indices %d et %d sont déjà dans la même classe.\n", x, y);
   }
 }
 
+void lister_classe(Partition *p, int etiquette) {
+  // prend en entrée une étiquette de classe, et renvoie les éléments de cette
+  // classe
+  printf("Éléments de la classe %d : ", etiquette);
+  for (int i = 0; i < p->taille; i++) {
+    if (p->classes[i] == etiquette) {
+      printf("%d ", i);
+    }
+  }
+  printf("\n");
+}
+
+void lister_partition(Partition *p) {
+  // renvoie la liste des classes.
+  printf("Liste des classes dans la partition :\n");
+  for (int i = 0; i < p->taille; i++) {
+    if (p->classes[i] ==
+        i) { // Affiche seulement les représentants de chaque classe
+      printf("Classe %d : ", i);
+      lister_classe(p, i);
+    }
+  }
+}
+
 int main() {
-  int taille = 10; // Exemple de taille
+  int taille = 11;
   Partition *p = creer(taille);
 
+  fusionner(p, 0, 1);
+  fusionner(p, 3, 2);
+  fusionner(p, 5, 6);
+  fusionner(p, 6, 7);
+  fusionner(p, 6, 8);
+  fusionner(p, 3, 10);
+  fusionner(p, 5, 4);
+  fusionner(p, 7, 9);
   afficher(p);
-
-  // Exemple de fusion
-  int x = 2, y = 3; // Indices à fusionner
-  fusionner(p, x, y);
-  afficher(p);
-
-  // Récupération de la classe d'un élément
-  int classe_y = recuperer_classe(p, y);
-  printf("La classe de l'élément %d est : %d\n", y, classe_y);
-
-  // Libération de la mémoire
-  free(p->classes);
-  free(p);
-
   return 0;
 }
