@@ -20,19 +20,31 @@ typedef struct
     SDL_PixelFormat *format;
 } Image;
 
-void zoom_x_image_struct(const Image *src, Image *dst, double a)
+double attenuation(double distance, double a_max)
 {
-    Point centre = {src->largeur / 2, src->hauteur / 2};
+    double sigma = 200.0; // Plus grand = zoom s'étend plus loin
+    return 1.0 + (a_max - 1.0) * exp(-distance * distance / (2 * sigma * sigma));
+}
 
+void zoom_image_struct(const Image *src, Image *dst,
+                       double a_x, double a_y,
+                       int clic_x, int clic_y,
+                       double (*attenuation)(double, double))
+{
     for (int y = 0; y < dst->hauteur; y++)
     {
         for (int x = 0; x < dst->largeur; x++)
         {
-            double dx = x - centre.x;
-            double dy = y - centre.y;
+            double dx = x - clic_x;
+            double dy = y - clic_y;
 
-            double src_x = dx / a + centre.x;
-            double src_y = dy + centre.y;
+            double distance = sqrt(dx * dx + dy * dy);
+
+            double local_ax = attenuation(distance, a_x);
+            double local_ay = attenuation(distance, a_y);
+
+            double src_x = dx / local_ax + clic_x;
+            double src_y = dy / local_ay + clic_y;
 
             int ix = (int)src_x;
             int iy = (int)src_y;
@@ -112,7 +124,7 @@ int main(void)
     }
 
     SDL_Window *window =
-        SDL_CreateWindow("Rotation SDL", SDL_WINDOWPOS_CENTERED,
+        SDL_CreateWindow("Zoom Atténué - Clic", SDL_WINDOWPOS_CENTERED,
                          SDL_WINDOWPOS_CENTERED, WIDTH, HEIGHT, 0);
     if (!window)
     {
@@ -154,11 +166,11 @@ int main(void)
         return 1;
     }
 
-    SDL_Surface *rotated = SDL_CreateRGBSurfaceWithFormat(
+    SDL_Surface *modified = SDL_CreateRGBSurfaceWithFormat(
         0, image->w, image->h, 32, SDL_PIXELFORMAT_ARGB8888);
-    if (!rotated)
+    if (!modified)
     {
-        printf("Erreur creation surface de rotation : %s\n", SDL_GetError());
+        printf("Erreur création surface modifiée : %s\n", SDL_GetError());
         SDL_FreeSurface(image);
         SDL_DestroyRenderer(renderer);
         SDL_DestroyWindow(window);
@@ -167,20 +179,62 @@ int main(void)
     }
 
     Image src_image = wrap_surface(image);
-    Image dst_image = wrap_surface(rotated);
+    Image dst_image = wrap_surface(modified);
 
-    zoom_x_image_struct(&src_image, &dst_image, 2.0);
-
-    SDL_Texture *texture = SDL_CreateTextureFromSurface(renderer, rotated);
+    SDL_Texture *texture = SDL_CreateTextureFromSurface(renderer, image);
 
     SDL_Event e;
     int running = 1;
+
+    SDL_Surface *original = SDL_ConvertSurface(image, image->format, 0);
+    if (!original)
+    {
+        printf("Erreur copie image originale : %s\n", SDL_GetError());
+        SDL_FreeSurface(image);
+        SDL_DestroyRenderer(renderer);
+        SDL_DestroyWindow(window);
+        SDL_Quit();
+        return 1;
+    }
+    Image original_image = wrap_surface(original);
+
     while (running)
     {
         while (SDL_PollEvent(&e))
         {
             if (e.type == SDL_QUIT)
                 running = 0;
+
+            // 🖱️ Zoom au clic gauche
+            if (e.type == SDL_MOUSEBUTTONDOWN && e.button.button == SDL_BUTTON_LEFT)
+            {
+                int clic_x = e.button.x;
+                int clic_y = e.button.y;
+
+                // Effectue un zoom centré autour du clic
+                zoom_image_struct(&src_image, &dst_image, 2.0, 2.0, clic_x, clic_y, attenuation);
+
+                // on copie dst dans image affichée
+                SDL_BlitSurface(modified, NULL, image, NULL);
+                SDL_DestroyTexture(texture);
+                texture = SDL_CreateTextureFromSurface(renderer, image);
+
+                // Met à jour l'image affichée
+                SDL_BlitSurface(modified, NULL, image, NULL);
+                SDL_DestroyTexture(texture);
+                texture = SDL_CreateTextureFromSurface(renderer, image);
+            }
+
+            if (e.type == SDL_MOUSEBUTTONDOWN && e.button.button == SDL_BUTTON_RIGHT)
+            {
+                SDL_BlitSurface(original, NULL, image, NULL);
+                SDL_DestroyTexture(texture);
+                texture = SDL_CreateTextureFromSurface(renderer, image);
+
+                // met aussi à jour src_image pour que le prochain zoom parte de l'image d'origine
+                SDL_BlitSurface(original, NULL, modified, NULL);
+                src_image = wrap_surface(modified); // copie modifiable pour les prochains zooms
+            }
         }
 
         SDL_RenderClear(renderer);
@@ -189,7 +243,8 @@ int main(void)
     }
 
     SDL_FreeSurface(image);
-    SDL_FreeSurface(rotated);
+    SDL_FreeSurface(modified);
+    SDL_FreeSurface(original);
     SDL_DestroyTexture(texture);
     SDL_DestroyRenderer(renderer);
     SDL_DestroyWindow(window);
