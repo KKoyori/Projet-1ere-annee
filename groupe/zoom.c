@@ -22,14 +22,44 @@ typedef struct
 
 double attenuation(double distance, double a_max)
 {
-    double sigma = 200.0; // Plus grand = zoom s'étend plus loin
+    double sigma = 200.0; // modif + grand = zoom plus loin
     return 1.0 + (a_max - 1.0) * exp(-distance * distance / (2 * sigma * sigma));
 }
 
 double inverse_attenuation(double distance, double a_max)
 {
-    double sigma = 400.0;
+    double sigma = 400.0; // modif + grand = partie dézoomée plus loin
     return 1.0 + (a_max - 1.0) * (1.0 - exp(-distance * distance / (2 * sigma * sigma)));
+}
+
+void zoom_image_struct_base(const Image *src, Image *dst, double a_x, double a_y)
+{
+    Point centre = {src->largeur / 2, src->hauteur / 2};
+
+    for (int y = 0; y < dst->hauteur; y++)
+    {
+        for (int x = 0; x < dst->largeur; x++)
+        {
+            double dx = x - centre.x;
+            double dy = y - centre.y;
+
+            double src_x = dx / a_x + centre.x;
+            double src_y = dy / a_y + centre.y;
+
+            int ix = (int)src_x;
+            int iy = (int)src_y;
+
+            if (ix >= 0 && ix < src->largeur && iy >= 0 && iy < src->hauteur)
+            {
+                dst->pixels[y * dst->largeur + x] =
+                    src->pixels[iy * src->largeur + ix];
+            }
+            else
+            {
+                dst->pixels[y * dst->largeur + x] = SDL_MapRGB(dst->format, 0, 0, 0);
+            }
+        }
+    }
 }
 
 void zoom_image_struct(const Image *src, Image *dst,
@@ -130,7 +160,7 @@ int main(void)
     }
 
     SDL_Window *window =
-        SDL_CreateWindow("Zoom Atténué - Clic", SDL_WINDOWPOS_CENTERED,
+        SDL_CreateWindow("Zoom", SDL_WINDOWPOS_CENTERED,
                          SDL_WINDOWPOS_CENTERED, WIDTH, HEIGHT, 0);
     if (!window)
     {
@@ -209,10 +239,10 @@ int main(void)
     {
         while (SDL_PollEvent(&e))
         {
-            if (e.type == SDL_QUIT)
+            if (e.type == SDL_QUIT) // leave
                 running = 0;
 
-            if (e.type == SDL_KEYDOWN)
+            else if (e.type == SDL_KEYDOWN)
             {
                 if (e.key.keysym.sym == SDLK_KP_1) // pavé numérique 1
                 {
@@ -224,10 +254,18 @@ int main(void)
                     mode_inverse = 1;
                     printf("Mode : attenuation inverse\n");
                 }
+                else if (e.key.keysym.sym == SDLK_a) // touche 'a'
+                {
+                    zoom_image_struct_base(&src_image, &dst_image, 2.0, 2.0);
+
+                    SDL_BlitSurface(modified, NULL, image, NULL);
+                    SDL_DestroyTexture(texture);
+                    texture = SDL_CreateTextureFromSurface(renderer, image);
+                }
             }
 
-            // 🖱️ Zoom au clic gauche
-            if (e.type == SDL_MOUSEBUTTONDOWN && e.button.button == SDL_BUTTON_LEFT)
+            // gestion du clic gauche
+            else if (e.type == SDL_MOUSEBUTTONDOWN && e.button.button == SDL_BUTTON_LEFT)
             {
                 int clic_x = e.button.x;
                 int clic_y = e.button.y;
@@ -246,7 +284,7 @@ int main(void)
                 texture = SDL_CreateTextureFromSurface(renderer, image);
             }
 
-            if (e.type == SDL_MOUSEBUTTONDOWN && e.button.button == SDL_BUTTON_RIGHT)
+            else if (e.type == SDL_MOUSEBUTTONDOWN && e.button.button == SDL_BUTTON_RIGHT) // remets l'images de base clic droit
             {
                 SDL_BlitSurface(original, NULL, image, NULL);
                 SDL_DestroyTexture(texture);
