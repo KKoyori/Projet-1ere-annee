@@ -18,31 +18,65 @@ typedef struct {
   SDL_PixelFormat *format;
 } Image;
 
-double deg2rad(double deg) { return deg * M_PI / 180.0; }
+double attenuation(double distance, double a_max) {
+  double sigma = 200.0;
+  return 1.0 + (a_max - 1.0) * exp(-distance * distance / (2 * sigma * sigma));
+}
 
-void rotate_image_struct(const Image *src, Image *dst, double angle_degrees) {
-  double angle = deg2rad(angle_degrees);
-  double cos_theta = cos(angle);
-  double sin_theta = sin(angle);
+double inverse_attenuation(double distance, double a_max) {
+  double sigma = 400.0;
+  return 1.0 + (a_max - 1.0) *
+                   (1.0 - exp(-distance * distance / (2 * sigma * sigma)));
+}
 
-  Point centre = {src->largeur / 2, src->hauteur / 2};
-
+void zoom_image_struct(const Image *src, Image *dst, double a_x, double a_y,
+                       int clic_x, int clic_y,
+                       double (*attenuation)(double, double)) {
   for (int y = 0; y < dst->hauteur; y++) {
     for (int x = 0; x < dst->largeur; x++) {
-      Point dst_point = {x, y};
-      int dx = dst_point.x - centre.x;
-      int dy = dst_point.y - centre.y;
+      double dx = x - clic_x;
+      double dy = y - clic_y;
+      double distance = sqrt(dx * dx + dy * dy);
 
-      int src_x = (int)(cos_theta * dx + sin_theta * dy) + centre.x;
-      int src_y = (int)(-sin_theta * dx + cos_theta * dy) + centre.y;
+      double local_ax = attenuation(distance, a_x);
+      double local_ay = attenuation(distance, a_y);
 
-      if (src_x >= 0 && src_x < src->largeur && src_y >= 0 &&
-          src_y < src->hauteur) {
-        dst->pixels[y * dst->largeur + x] =
-            src->pixels[src_y * src->largeur + src_x];
-      } else {
+      double src_x = dx / local_ax + clic_x;
+      double src_y = dy / local_ay + clic_y;
+
+      int ix = (int)src_x;
+      int iy = (int)src_y;
+
+      if (ix >= 0 && ix < src->largeur && iy >= 0 && iy < src->hauteur)
+        dst->pixels[y * dst->largeur + x] = src->pixels[iy * src->largeur + ix];
+      else
         dst->pixels[y * dst->largeur + x] = SDL_MapRGB(dst->format, 0, 0, 0);
-      }
+    }
+  }
+}
+
+void translate_image_struct(const Image *src, Image *dst, double trans_x,
+                            double trans_y, int clic_x, int clic_y,
+                            double (*attenuation)(double, double)) {
+  for (int y = 0; y < dst->hauteur; y++) {
+    for (int x = 0; x < dst->largeur; x++) {
+      double dx = x - clic_x;
+      double dy = y - clic_y;
+      double distance = sqrt(dx * dx + dy * dy);
+
+      double factor =
+          attenuation(distance, 1.0); // atténuation entre 1 et a_max
+
+      double src_x = x - factor * trans_x;
+      double src_y = y - factor * trans_y;
+
+      int ix = (int)src_x;
+      int iy = (int)src_y;
+
+      if (ix >= 0 && ix < src->largeur && iy >= 0 && iy < src->hauteur)
+        dst->pixels[y * dst->largeur + x] = src->pixels[iy * src->largeur + ix];
+      else
+        dst->pixels[y * dst->largeur + x] = SDL_MapRGB(dst->format, 0, 0, 0);
     }
   }
 }
@@ -70,7 +104,7 @@ int main(void) {
   }
 
   SDL_Window *window =
-      SDL_CreateWindow("Rotation SDL", SDL_WINDOWPOS_CENTERED,
+      SDL_CreateWindow("Zoom/Translation localisée", SDL_WINDOWPOS_CENTERED,
                        SDL_WINDOWPOS_CENTERED, WIDTH, HEIGHT, 0);
   if (!window) {
     printf("Erreur création fenêtre: %s\n", SDL_GetError());
@@ -99,7 +133,6 @@ int main(void) {
   SDL_Surface *image =
       SDL_ConvertSurfaceFormat(loaded, SDL_PIXELFORMAT_ARGB8888, 0);
   SDL_FreeSurface(loaded);
-
   if (!image) {
     printf("Erreur conversion format image : %s\n", SDL_GetError());
     SDL_DestroyRenderer(renderer);
@@ -108,10 +141,10 @@ int main(void) {
     return 1;
   }
 
-  SDL_Surface *rotated = SDL_CreateRGBSurfaceWithFormat(
+  SDL_Surface *modified = SDL_CreateRGBSurfaceWithFormat(
       0, image->w, image->h, 32, SDL_PIXELFORMAT_ARGB8888);
-  if (!rotated) {
-    printf("Erreur creation surface de rotation : %s\n", SDL_GetError());
+  if (!modified) {
+    printf("Erreur création surface modifiée : %s\n", SDL_GetError());
     SDL_FreeSurface(image);
     SDL_DestroyRenderer(renderer);
     SDL_DestroyWindow(window);
@@ -119,19 +152,75 @@ int main(void) {
     return 1;
   }
 
+  SDL_Surface *original = SDL_ConvertSurface(image, image->format, 0);
+  if (!original) {
+    printf("Erreur copie image originale : %s\n", SDL_GetError());
+    SDL_FreeSurface(image);
+    SDL_FreeSurface(modified);
+    SDL_DestroyRenderer(renderer);
+    SDL_DestroyWindow(window);
+    SDL_Quit();
+    return 1;
+  }
+
   Image src_image = wrap_surface(image);
-  Image dst_image = wrap_surface(rotated);
+  Image dst_image = wrap_surface(modified);
+  Image original_image = wrap_surface(original);
 
-  rotate_image_struct(&src_image, &dst_image, 90.0);
+  SDL_Texture *texture = SDL_CreateTextureFromSurface(renderer, image);
 
-  SDL_Texture *texture = SDL_CreateTextureFromSurface(renderer, rotated);
-
-  SDL_Event e;
+  int mode_inverse = 0; // 0 = normal, 1 = inverse
   int running = 1;
+  SDL_Event e;
+
   while (running) {
     while (SDL_PollEvent(&e)) {
       if (e.type == SDL_QUIT)
         running = 0;
+
+      if (e.type == SDL_KEYDOWN) {
+        if (e.key.keysym.sym == SDLK_KP_1) {
+          mode_inverse = 0;
+          printf("Mode : attenuation normale\n");
+        } else if (e.key.keysym.sym == SDLK_KP_2) {
+          mode_inverse = 1;
+          printf("Mode : attenuation inverse\n");
+        }
+      }
+
+      if (e.type == SDL_MOUSEBUTTONDOWN && e.button.button == SDL_BUTTON_LEFT) {
+        int clic_x = e.button.x;
+        int clic_y = e.button.y;
+
+        if (SDL_GetModState() & KMOD_SHIFT) {
+          // Translation localisée (SHIFT + clic gauche)
+          printf("Translation localisée vers la droite\n");
+          translate_image_struct(&src_image, &dst_image, 50.0, 0.0, clic_x,
+                                 clic_y, attenuation);
+        } else {
+          // Zoom localisé
+          if (mode_inverse)
+            zoom_image_struct(&src_image, &dst_image, 2.0, 2.0, clic_x, clic_y,
+                              inverse_attenuation);
+          else
+            zoom_image_struct(&src_image, &dst_image, 2.0, 2.0, clic_x, clic_y,
+                              attenuation);
+        }
+
+        SDL_BlitSurface(modified, NULL, image, NULL);
+        SDL_DestroyTexture(texture);
+        texture = SDL_CreateTextureFromSurface(renderer, image);
+        src_image = wrap_surface(image);
+      }
+
+      if (e.type == SDL_MOUSEBUTTONDOWN &&
+          e.button.button == SDL_BUTTON_RIGHT) {
+        SDL_BlitSurface(original, NULL, image, NULL);
+        SDL_BlitSurface(original, NULL, modified, NULL);
+        SDL_DestroyTexture(texture);
+        texture = SDL_CreateTextureFromSurface(renderer, image);
+        src_image = wrap_surface(image);
+      }
     }
 
     SDL_RenderClear(renderer);
@@ -140,7 +229,8 @@ int main(void) {
   }
 
   SDL_FreeSurface(image);
-  SDL_FreeSurface(rotated);
+  SDL_FreeSurface(modified);
+  SDL_FreeSurface(original);
   SDL_DestroyTexture(texture);
   SDL_DestroyRenderer(renderer);
   SDL_DestroyWindow(window);
