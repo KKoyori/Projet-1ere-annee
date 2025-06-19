@@ -28,10 +28,10 @@ int **matriceAdjacenceAleatoire(int taille) {
     matrice[i] = malloc(taille * sizeof(int));
     for (int j = 0; j <= i; j++) {
       if (i == j) {
-        matrice[i][j] = 1;
+        matrice[i][j] = 0;
       } else {
-        int n = rand() % 100;
-        if (n <= 15) {
+        int n = rand() % 10;
+        if (n == 1) {
           matrice[i][j] = 1;
           matrice[j][i] = 1;
         } else {
