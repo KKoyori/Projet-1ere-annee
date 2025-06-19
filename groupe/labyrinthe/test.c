@@ -89,11 +89,15 @@ void crea_laby(char laby[2 * HEIGHT + 1][2 * WIDTH + 1],
     }
   }
 
+  printlaby(laby);
+  afficher_matrice(matrice);
+
   int i = 0;
   while (i < nb_arete) {
     arete e = aretes[i];
-    int case1 = e.y1 * WIDTH + e.x1;
-    int case2 = e.y2 * WIDTH + e.x2;
+    int case1 = e.x1 * WIDTH + e.y1;
+    int case2 = e.x2 * WIDTH + e.y2;
+    afficher_arete(e);
 
     if (trouver_racine(partitions, case1) !=
         trouver_racine(partitions, case2)) {
@@ -118,15 +122,28 @@ void crea_laby(char laby[2 * HEIGHT + 1][2 * WIDTH + 1],
         }
       }
 
+<<<<<<< HEAD
       // Supprimer le mur dans le rendu ASCII
       if (e.x1 != e.x2) {
         laby[2 * e.y1 + 1][2 * e.x1 + 2] = ' ';
       } else {
         laby[2 * e.y1 + 2][2 * e.x1 + 1] = ' ';
+=======
+      // Supprimer le mur entre les deux cellules
+      if (e.y1 != e.y2) { // Mur horizontal à enlever
+        laby[2 * e.x1 + 1][2 * e.y1 + 2] = ' ';
+      } else { // Mur vertical à enlever
+        laby[2 * e.x1 + 2][2 * e.y1 + 1] = ' ';
+>>>>>>> d0f9b213d9bcedb8ad5185cf51fe7eae7207a624
       }
     }
+<<<<<<< HEAD
 
     i++;
+=======
+    printlaby(laby);
+    afficher_matrice(matrice);
+>>>>>>> d0f9b213d9bcedb8ad5185cf51fe7eae7207a624
   }
 
   *nb_ar = nb_arete;
