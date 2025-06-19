@@ -80,34 +80,15 @@ void generateMaze(char maze[2 * HEIGHT + 1][2 * WIDTH + 1]) {
     }
   }
 
-  // Construire l'arbre couvrant (labyrinthe sans cycles)
-  for (int i = 0; i < edgeCount; i++) {
-    Edge e = edges[i];
-    int cell1 = e.y1 * WIDTH + e.x1;
-    int cell2 = e.y2 * WIDTH + e.x2;
+  int main() {
+    srand(time(NULL)); // Initialiser le générateur aléatoire
 
-    if (find(subsets, cell1) != find(subsets, cell2)) {
-      unionSubsets(subsets, cell1, cell2);
+    char maze[2 * HEIGHT + 1][2 * WIDTH + 1];
 
-      // Supprimer le mur entre les deux cellules
-      if (e.x1 != e.x2) { // Mur horizontal à enlever
-        maze[2 * e.y1 + 1][2 * e.x1 + 2] = ' ';
-      } else { // Mur vertical à enlever
-        maze[2 * e.y1 + 2][2 * e.x1 + 1] = ' ';
-      }
-    }
+    generateMaze(maze);
+
+    printf("Labyrinthe généré avec Kruskal (sans cycles) :\n");
+    printMaze(maze);
+
+    return 0;
   }
-}
-
-int main() {
-  srand(time(NULL)); // Initialiser le générateur aléatoire
-
-  char maze[2 * HEIGHT + 1][2 * WIDTH + 1];
-
-  generateMaze(maze);
-
-  printf("Labyrinthe généré avec Kruskal (sans cycles) :\n");
-  printMaze(maze);
-
-  return 0;
-}
