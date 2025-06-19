@@ -74,4 +74,16 @@ Pour la transformation sur les images nous lui avons demandé une précision sur
 Cela nous a permis de mieux comprendre.
 Objectif : implémenter la représentation demandé pour les labyrinthes. Faire la représentation SDL.
 
+Aujourd'hui nous avons implémenté un labyrinthe suivant la logique des partitions vues précédement et en utilisant Krustal.
+Nous avons pu créer une partie textuelle fonctionnelle ainsi que deux parties SDL :
+une avec des droites 
+une autre avec des sprites associés aux différents murs
+Nous prévoyons de réutiliser ceci pour le jeu vidéo avec des sprites différents plus adaptés, des pack d'objets 2D comme des clés ou des rochers.
+Nous envisageons aussi de mettre des ennemis dans le labyrinthe et de faire plusieurs niveaux avec une sortie représentée sous la forme d'un sprite d'une échelle.
+Cela nous permettrait de créer plusieurs niveaux.
+
+Objectifspour demain : 
+Implémenter les différents parcours de graphes demandés.
+Finaliser les préparations de la soutenance pendant la pause du midi.
+Commencer à réfléchir aux sprites à choisir pour le jeu vidéo.
 
