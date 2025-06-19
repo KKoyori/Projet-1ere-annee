@@ -99,20 +99,6 @@ void generateMaze(char maze[2 * HEIGHT + 1][2 * WIDTH + 1]) {
   }
 }
 
-// Affichage amélioré du labyrinthe
-void printMaze(char maze[2 * HEIGHT + 1][2 * WIDTH + 1]) {
-  for (int y = 0; y < 2 * HEIGHT + 1; y++) {
-    for (int x = 0; x < 2 * WIDTH + 1; x++) {
-      if (maze[y][x] == '#') {
-        printf("█"); // Mur
-      } else {
-        printf(" "); // Passage
-      }
-    }
-    printf("\n");
-  }
-}
-
 int main() {
   srand(time(NULL)); // Initialiser le générateur aléatoire
 
