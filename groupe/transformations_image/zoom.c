@@ -8,13 +8,13 @@
 #define HEIGHT 680
 
 // fonction dite à l'oral que j'ai essayé de reproduire
-double attenuation(double distance, double a_max)
+double cible_zoom(double distance, double a_max)
 {
     double sigma = 200.0; // modif + grand = zoom plus loin
     return 1.0 + (a_max - 1.0) * exp(-distance * distance / (2 * sigma * sigma));
 }
 
-double inverse_attenuation(double distance, double a_max)
+double inverse_cible_zoom(double distance, double a_max)
 {
     double sigma = 400.0; // modif + grand = partie dézoomée plus loin
     return 1.0 + (a_max - 1.0) * (1.0 - exp(-distance * distance / (2 * sigma * sigma)));
@@ -38,15 +38,15 @@ void zoom_image_struct_base(const Image *src, Image *dst, double a_x, double a_y
             int ix = (int)src_x;
             int iy = (int)src_y;
 
-            if (ix >= 0 && ix < src->largeur && iy >= 0 && iy < src->hauteur)
+            if (ix >= 0 && ix < src->largeur && iy >= 0 && iy < src->hauteur) //si la valeur calculer est valide
             {
                 dst->pixels[y * dst->largeur + x] =
                     src->pixels[iy * src->largeur + ix];
             }
-            else
+            else // si elle est est pas valide on met un pixel noir a la place.
             {
                 dst->pixels[y * dst->largeur + x] = SDL_MapRGB(dst->format, 0, 0, 0);
-            }
+            } // est utile uniquement si a_x ou a_y < 1 (dezoom)
         }
     }
 }
@@ -54,7 +54,7 @@ void zoom_image_struct_base(const Image *src, Image *dst, double a_x, double a_y
 void zoom_image_struct(const Image *src, Image *dst,
                        double a_x, double a_y,
                        int clic_x, int clic_y,
-                       double (*attenuation)(double, double))
+                       double (*fonction)(double, double))
 {
     for (int y = 0; y < dst->hauteur; y++)
     {
@@ -65,8 +65,8 @@ void zoom_image_struct(const Image *src, Image *dst,
 
             double distance = sqrt(dx * dx + dy * dy);
 
-            double local_ax = attenuation(distance, a_x);
-            double local_ay = attenuation(distance, a_y);
+            double local_ax = fonction(distance, a_x);
+            double local_ay = fonction(distance, a_y);
 
             double src_x = dx / local_ax + clic_x;
             double src_y = dy / local_ay + clic_y;
@@ -74,15 +74,16 @@ void zoom_image_struct(const Image *src, Image *dst,
             int ix = (int)src_x;
             int iy = (int)src_y;
 
-            if (ix >= 0 && ix < src->largeur && iy >= 0 && iy < src->hauteur)
+            if (ix >= 0 && ix < src->largeur && iy >= 0 && iy < src->hauteur)//si la valeur calculer est valide
             {
                 dst->pixels[y * dst->largeur + x] =
                     src->pixels[iy * src->largeur + ix];
             }
-            else
+            else// si elle est est pas valide on met un pixel noir a la place.
             {
                 dst->pixels[y * dst->largeur + x] = SDL_MapRGB(dst->format, 0, 0, 0);
-            }
+            }//en réalité avec les fonctions qu'on a donné on entrera jamais dans le else
+            // pour tester on peut prendre une fonction qui dezoom
         }
     }
 }
@@ -202,12 +203,12 @@ int main(void)
                 if (e.key.keysym.sym == SDLK_KP_1) // pavé numérique 1
                 {
                     mode_inverse = 0;
-                    printf("Mode : attenuation normale\n");
+                    printf("Mode : cible_zoom normale\n");
                 }
                 else if (e.key.keysym.sym == SDLK_KP_2) // pavé numérique 2
                 {
                     mode_inverse = 1;
-                    printf("Mode : attenuation inverse\n");
+                    printf("Mode : cible_zoom inverse\n");
                 }
                 else if (e.key.keysym.sym == SDLK_a) // touche 'a'
                 {
@@ -227,11 +228,11 @@ int main(void)
 
                 if (mode_inverse)
                 {
-                    zoom_image_struct(&src_image, &dst_image, 2.0, 2.0, clic_x, clic_y, inverse_attenuation);
+                    zoom_image_struct(&src_image, &dst_image, 2.0, 2.0, clic_x, clic_y, inverse_cible_zoom);
                 }
                 else
                 {
-                    zoom_image_struct(&src_image, &dst_image, 2.0, 2.0, clic_x, clic_y, attenuation);
+                    zoom_image_struct(&src_image, &dst_image, 2.0, 2.0, clic_x, clic_y, cible_zoom);
                 }
 
                 SDL_BlitSurface(modified, NULL, image, NULL);
