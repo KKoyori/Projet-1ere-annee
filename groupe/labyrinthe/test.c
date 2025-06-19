@@ -1,9 +1,11 @@
+#include <SDL2/SDL.h>
+#include <SDL2/SDL_image.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
 
-#define WIDTH 10  // Largeur du labyrinthe
-#define HEIGHT 10 // Hauteur du labyrinthe
+#define WIDTH 10
+#define HEIGHT 10
 
 #define haut 1
 #define droite 2
@@ -11,8 +13,8 @@
 #define gauche 8
 
 typedef struct {
-  int x1, y1, x2, y2; // Coordonnées des cases connectées par l'arête
-  int weight;         // Poids de l'arête
+  int x1, y1, x2, y2;
+  int weight;
 } arete;
 
 typedef struct {
@@ -28,9 +30,8 @@ void initialiser_partition(part partitions[], int size) {
 }
 
 int trouver_racine(part partitions[], int i) {
-  if (partitions[i].parent != i) {
+  if (partitions[i].parent != i)
     return trouver_racine(partitions, partitions[i].parent);
-  }
   return partitions[i].parent;
 }
 
@@ -41,17 +42,16 @@ void fusion(part partitions[], int x, int y) {
   if (rX == rY)
     return;
 
-  if (partitions[rX].hauteur < partitions[rY].hauteur) {
+  if (partitions[rX].hauteur < partitions[rY].hauteur)
     partitions[rX].parent = rY;
-  } else if (partitions[rX].hauteur > partitions[rY].hauteur) {
+  else if (partitions[rX].hauteur > partitions[rY].hauteur)
     partitions[rY].parent = rX;
-  } else {
+  else {
     partitions[rY].parent = rX;
     partitions[rX].hauteur++;
   }
 }
 
-// Mélange aléatoire des arêtes avec fisher-yate
 void fisheryate(arete aretes[], int n) {
   for (int i = n - 1; i > 0; i--) {
     int j = rand() % (i + 1);
@@ -62,224 +62,168 @@ void fisheryate(arete aretes[], int n) {
 }
 
 int comp_ar(arete a) {
-  int x1 = a.x1;
-  int y1 = a.y1;
-  int x2 = a.x2;
-  int y2 = a.y2;
-  if (x1 == x2) {
-    if (y1 > y2) {
-      return 1;
-    } else {
-      return 0;
-    }
-  } else {
-    if (x1 > x2) {
-      return 3;
-    } else {
-      return 2;
-    }
-  }
+  if (a.x1 == a.x2)
+    return (a.y1 > a.y2) ? 1 : 0;
+  else
+    return (a.x1 > a.x2) ? 3 : 2;
 }
 
-void crea_laby(char laby[2 * HEIGHT + 1][2 * WIDTH + 1],
-               arete aretes[HEIGHT * WIDTH * 2], int *nb_ar,
+void crea_laby(arete aretes[HEIGHT * WIDTH * 2], int *nb_ar,
                int matrice[WIDTH][HEIGHT]) {
-
   int nb_arete = 0;
-
-  // Initialisation des arêtes entre cases adjacentes
   for (int y = 0; y < HEIGHT; y++) {
     for (int x = 0; x < WIDTH; x++) {
-      if (x < WIDTH - 1) { // Arête horizontale
+      if (x < WIDTH - 1)
         aretes[nb_arete++] = (arete){x, y, x + 1, y, rand()};
-      }
-      if (y < HEIGHT - 1) { // Arête verticale
+      if (y < HEIGHT - 1)
         aretes[nb_arete++] = (arete){x, y, x, y + 1, rand()};
-      }
     }
   }
 
-  // Mélanger aléatoirement les arêtes au lieu de trier
   fisheryate(aretes, nb_arete);
-
   part partitions[WIDTH * HEIGHT];
   initialiser_partition(partitions, WIDTH * HEIGHT);
 
-  // Initialiser le labyrinthe avec des murs partout
-  for (int y = 0; y < 2 * HEIGHT + 1; y++) {
-    for (int x = 0; x < 2 * WIDTH + 1; x++) {
-      laby[y][x] = (y % 2 == 0 || x % 2 == 0) ? '#' : ' ';
-    }
-  }
-
-  // printlaby(laby);
-  // afficher_matrice(matrice);
-
   int i = 0;
-
-  // Construire l'arbre couvrant (labyrinthe sans cycles) : Kruskal
   while (i != nb_arete + 1) {
     arete e = aretes[i];
     int case1 = e.x1 * WIDTH + e.y1;
     int case2 = e.x2 * WIDTH + e.y2;
-    // afficher_arete(e);
 
     if (trouver_racine(partitions, case1) !=
-        trouver_racine(partitions, case2)) { // si pas de la même classe
+        trouver_racine(partitions, case2)) {
       fusion(partitions, case1, case2);
       i++;
 
       int test = comp_ar(e);
       switch (test) {
       case 0:
-        matrice[e.x1][e.y1] = matrice[e.x1][e.y1] - 2;
-        matrice[e.x2][e.y2] = matrice[e.x2][e.y2] - 8;
+        matrice[e.x1][e.y1] -= droite;
+        matrice[e.x2][e.y2] -= gauche;
         break;
       case 1:
-        matrice[e.x1][e.y1] = matrice[e.x1][e.y1] - 8;
-        matrice[e.x2][e.y2] = matrice[e.x2][e.y2] - 2;
+        matrice[e.x1][e.y1] -= gauche;
+        matrice[e.x2][e.y2] -= droite;
         break;
       case 2:
-        matrice[e.x1][e.y1] = matrice[e.x1][e.y1] - 4;
-        matrice[e.x2][e.y2] = matrice[e.x2][e.y2] - 1;
+        matrice[e.x1][e.y1] -= bas;
+        matrice[e.x2][e.y2] -= haut;
         break;
       case 3:
-        matrice[e.x1][e.y1] = matrice[e.x1][e.y1] - 1;
-        matrice[e.x2][e.y2] = matrice[e.x2][e.y2] - 4;
+        matrice[e.x1][e.y1] -= haut;
+        matrice[e.x2][e.y2] -= bas;
         break;
-      }
-
-      // Supprimer le mur entre les deux cellules
-      if (e.y1 != e.y2) { // Mur horizontal à enlever
-        laby[2 * e.x1 + 1][2 * e.y1 + 2] = ' ';
-      } else { // Mur vertical à enlever
-        laby[2 * e.x1 + 2][2 * e.y1 + 1] = ' ';
       }
     } else {
       aretes[i] = aretes[nb_arete];
       nb_arete--;
     }
-    // printlaby(laby);
-    // afficher_matrice(matrice);
   }
 
   *nb_ar = nb_arete;
 
-  int x_sortie;
-  int y_sortie;
-  int rdm;
-  int pos_arete = rand() % 4; // 0: haut, 1: bas, 2: gauche, 3: droite
-  switch (pos_arete) {
-  case 0: // Sortie en haut
-    rdm = 2 * (rand() % WIDTH) + 1;
-    laby[0][rdm] = ' ';
-    x_sortie = 0;
-    y_sortie = rdm;
+  // Génération d'une sortie (facultatif visuellement)
+  int rdm = rand() % 4;
+  int x = rand() % WIDTH;
+  int y = rand() % HEIGHT;
+  switch (rdm) {
+  case 0:
+    matrice[x][0] -= haut;
     break;
-  case 1: // Sortie en bas
-    rdm = 2 * (rand() % WIDTH) + 1;
-    laby[2 * HEIGHT][rdm] = ' ';
-    x_sortie = 2 * HEIGHT;
-    y_sortie = rdm;
+  case 1:
+    matrice[x][HEIGHT - 1] -= bas;
     break;
-  case 2: // Sortie à gauche
-    rdm = 2 * (rand() % HEIGHT) + 1;
-    laby[rdm][0] = ' ';
-    x_sortie = rdm;
-    y_sortie = 0;
+  case 2:
+    matrice[0][y] -= gauche;
     break;
-  case 3: // Sortie à droite
-    rdm = 2 * (rand() % HEIGHT) + 1;
-    laby[rdm][2 * WIDTH] = ' ';
-    x_sortie = rdm;
-    y_sortie = 2 * WIDTH;
+  case 3:
+    matrice[WIDTH - 1][y] -= droite;
     break;
-  }
-  printf("Coordonnées sortie laby : (%d %d)\n", x_sortie, y_sortie);
-  if (x_sortie == 0) {
-    y_sortie = (y_sortie / 2);
-    matrice[x_sortie][y_sortie] = matrice[x_sortie][y_sortie] - 1;
-  } else if (x_sortie == 2 * HEIGHT) {
-    x_sortie = HEIGHT - 1;
-    y_sortie = (y_sortie / 2);
-    matrice[x_sortie][y_sortie] = matrice[x_sortie][y_sortie] - 4;
-  } else if (y_sortie == 0) {
-    x_sortie = (x_sortie / 2);
-    matrice[x_sortie][y_sortie] = matrice[x_sortie][y_sortie] - 8;
-  } else {
-    y_sortie = WIDTH - 1;
-    x_sortie = (x_sortie / 2);
-    matrice[x_sortie][y_sortie] = matrice[x_sortie][y_sortie] - 2;
-  }
-  printf("Coordonnées sortie matrice : (%d %d)\n", x_sortie, y_sortie);
-}
-
-void printlaby(char laby[2 * HEIGHT + 1][2 * WIDTH + 1]) {
-  for (int x = 0; x < 2 * HEIGHT + 1; x++) {
-    for (int y = 0; y < 2 * WIDTH + 1; y++) {
-      if (laby[x][y] == '#') {
-        printf("█"); // Mur
-        // printf("x");
-      } else {
-        printf(" "); // Passage
-      }
-    }
-    printf("\n");
   }
 }
 
 void remplir_matrice(int tab[WIDTH][HEIGHT]) {
-  for (int i = 0; i < HEIGHT; i++) {
-    for (int j = 0; j < WIDTH; j++) {
+  for (int i = 0; i < WIDTH; i++)
+    for (int j = 0; j < HEIGHT; j++)
       tab[i][j] = 15;
+}
+
+void charger_sprites(SDL_Texture *sprites[16], SDL_Renderer *renderer) {
+  char chemin[64];
+  for (int i = 0; i < 16; i++) {
+    sprintf(chemin, "sprite swamp/1 Tiles/%d.png", i);
+
+    SDL_Surface *surf = IMG_Load(chemin);
+    if (!surf) {
+      fprintf(stderr, "Erreur chargement %s: %s\n", chemin, IMG_GetError());
+      exit(1);
     }
+    sprites[i] = SDL_CreateTextureFromSurface(renderer, surf);
+    SDL_FreeSurface(surf);
   }
 }
 
-void afficher_matrice(int tab[WIDTH][HEIGHT]) {
-  for (int i = 0; i < HEIGHT; i++) {
-    for (int j = 0; j < WIDTH; j++) {
-      printf("%d ", tab[i][j]);
+void afficher_labyrinthe(SDL_Renderer *renderer, SDL_Texture *sprites[16],
+                         int matrice[WIDTH][HEIGHT]) {
+  SDL_Rect dst = {0, 0, 32, 32};
+  for (int y = 0; y < HEIGHT; y++) {
+    for (int x = 0; x < WIDTH; x++) {
+      dst.x = x * 32;
+      dst.y = y * 32;
+      SDL_RenderCopy(renderer, sprites[matrice[x][y]], NULL, &dst);
     }
-    printf("\n");
   }
-}
-
-void afficher_arete(arete a) {
-  printf("(%d %d) - (%d %d)\n", a.x1, a.y1, a.x2, a.y2);
 }
 
 int main() {
   srand(time(NULL));
 
-  arete aretes[HEIGHT * WIDTH *
-               2]; // PEUT AVOIR UN PROBLEME PAR RAPPORT A LA TAILLE :
-                   // NORMALEMENT laby n*p -> (n-1)*p + (p-1)*n
+  // Initialisation SDL
+  if (SDL_Init(SDL_INIT_VIDEO) < 0 ||
+      !(IMG_Init(IMG_INIT_PNG) & IMG_INIT_PNG)) {
+    fprintf(stderr, "Erreur SDL: %s\n", SDL_GetError());
+    return 1;
+  }
 
+  SDL_Window *window = SDL_CreateWindow("Labyrinthe", SDL_WINDOWPOS_CENTERED,
+                                        SDL_WINDOWPOS_CENTERED, WIDTH * 32,
+                                        HEIGHT * 32, SDL_WINDOW_SHOWN);
+  SDL_Renderer *renderer =
+      SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED);
+
+  // Chargement des sprites
+  SDL_Texture *sprites[16];
+  charger_sprites(sprites, renderer);
+
+  // Génération du labyrinthe
+  int matrice[WIDTH][HEIGHT];
+  arete aretes[WIDTH * HEIGHT * 2];
   int nb_ar = 0;
 
-  int matrice[WIDTH][HEIGHT];
-
-  char laby[2 * HEIGHT + 1][2 * WIDTH + 1];
-
   remplir_matrice(matrice);
-  // afficher_matrice(matrice); // on a bien tout = 15
+  crea_laby(aretes, &nb_ar, matrice);
 
-  crea_laby(laby, aretes, &nb_ar, matrice);
+  // Boucle d'affichage
+  int running = 1;
+  SDL_Event e;
+  while (running) {
+    while (SDL_PollEvent(&e)) {
+      if (e.type == SDL_QUIT)
+        running = 0;
+    }
 
-  printf("%d\n", nb_ar);
+    SDL_RenderClear(renderer);
+    afficher_labyrinthe(renderer, sprites, matrice);
+    SDL_RenderPresent(renderer);
+  }
 
-  /*for (int i = 0; i < nb_ar; i++) {
-    afficher_arete(aretes[i]);
-    printf("comp = %d ", comp_ar(aretes[i]));
-    printf("\n");
-  }*/
-
-  afficher_matrice(matrice);
-
-  printf("Labyrinthe :\n");
-
-  printlaby(laby);
+  // Nettoyage
+  for (int i = 0; i < 16; i++)
+    SDL_DestroyTexture(sprites[i]);
+  SDL_DestroyRenderer(renderer);
+  SDL_DestroyWindow(window);
+  IMG_Quit();
+  SDL_Quit();
 
   return 0;
 }
