@@ -1,0 +1,149 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+
+#define WIDTH 10  // Largeur du labyrinthe
+#define HEIGHT 10 // Hauteur du labyrinthe
+
+typedef struct {
+  int x1, y1, x2, y2; // Coordonnées des cases connectées par l'arête
+  int weight;         // Poids de l'arête
+} arete;
+
+typedef struct {
+  int parent;
+  int hauteur;
+} part;
+
+void initialiser_partition(part partitions[], int size) {
+  for (int i = 0; i < size; i++) {
+    partitions[i].parent = i;
+    partitions[i].hauteur = 0;
+  }
+}
+
+int trouver_racine(part partitions[], int i) {
+  if (partitions[i].parent != i) {
+    return trouver_racine(partitions, partitions[i].parent);
+  }
+  return partitions[i].parent;
+}
+
+void fusion(part partitions[], int x, int y) {
+  int rX = trouver_racine(partitions, x);
+  int rY = trouver_racine(partitions, y);
+
+  if (rX == rY)
+    return;
+
+  if (partitions[rX].hauteur < partitions[rY].hauteur) {
+    partitions[rX].parent = rY;
+  } else if (partitions[rX].hauteur > partitions[rY].hauteur) {
+    partitions[rY].parent = rX;
+  } else {
+    partitions[rY].parent = rX;
+    partitions[rX].hauteur++;
+  }
+}
+
+// Mélange aléatoire des arêtes avec fisher-yate
+void fisheryate(arete aretes[], int n) {
+  for (int i = n - 1; i > 0; i--) {
+    int j = rand() % (i + 1);
+    arete temp = aretes[i];
+    aretes[i] = aretes[j];
+    aretes[j] = temp;
+  }
+}
+
+void crea_laby(char laby[2 * HEIGHT + 1][2 * WIDTH + 1]) {
+  arete aretes[HEIGHT * WIDTH * 2]; // pour mettre les murs où il faut
+  int nb_arete = 0;
+
+  // Initialisation des arêtes entre cellules adjacentes
+  for (int y = 0; y < HEIGHT; y++) {
+    for (int x = 0; x < WIDTH; x++) {
+      if (x < WIDTH - 1) { // Arête horizontale
+        aretes[nb_arete++] = (arete){x, y, x + 1, y, rand()};
+      }
+      if (y < HEIGHT - 1) { // Arête verticale
+        aretes[nb_arete++] = (arete){x, y, x, y + 1, rand()};
+      }
+    }
+  }
+
+  // Mélanger aléatoirement les arêtes au lieu de trier
+  fisheryate(aretes, nb_arete);
+
+  part partitions[WIDTH * HEIGHT];
+  initialiser_partition(partitions, WIDTH * HEIGHT);
+
+  // Initialiser le labyrinthe avec des murs partout
+  for (int y = 0; y < 2 * HEIGHT + 1; y++) {
+    for (int x = 0; x < 2 * WIDTH + 1; x++) {
+      laby[y][x] = (y % 2 == 0 || x % 2 == 0) ? '#' : ' ';
+    }
+  }
+
+  // Construire l'arbre couvrant (labyrinthe sans cycles) : Kruskal
+  for (int i = 0; i < nb_arete; i++) {
+    arete e = aretes[i];
+    int case1 = e.y1 * WIDTH + e.x1;
+    int case2 = e.y2 * WIDTH + e.x2;
+
+    if (trouver_racine(partitions, case1) !=
+        trouver_racine(partitions, case2)) { // si pas de la même classe
+      fusion(partitions, case1, case2);
+
+      // Supprimer le mur entre les deux cellules
+      if (e.x1 != e.x2) { // Mur horizontal à enlever
+        laby[2 * e.y1 + 1][2 * e.x1 + 2] = ' ';
+      } else { // Mur vertical à enlever
+        laby[2 * e.y1 + 2][2 * e.x1 + 1] = ' ';
+      }
+    }
+  }
+
+  int pos_arete = rand() % 4; // 0: haut, 1: bas, 2: gauche, 3: droite
+  switch (pos_arete) {
+  case 0: // Sortie en haut
+    laby[0][2 * (rand() % WIDTH) + 1] = ' ';
+    break;
+  case 1: // Sortie en bas
+    laby[2 * HEIGHT][2 * (rand() % WIDTH) + 1] = ' ';
+    break;
+  case 2: // Sortie à gauche
+    laby[2 * (rand() % HEIGHT) + 1][0] = ' ';
+    break;
+  case 3: // Sortie à droite
+    laby[2 * (rand() % HEIGHT) + 1][2 * WIDTH] = ' ';
+    break;
+  }
+}
+
+void printlaby(char laby[2 * HEIGHT + 1][2 * WIDTH + 1]) {
+  for (int x = 0; x < 2 * HEIGHT + 1; x++) {
+    for (int y = 0; y < 2 * WIDTH + 1; y++) {
+      if (laby[x][y] == '#') {
+        printf("█"); // Mur
+      } else {
+        printf(" "); // Passage
+      }
+    }
+    printf("\n");
+  }
+}
+
+int main() {
+  srand(time(NULL));
+
+  char laby[2 * HEIGHT + 1][2 * WIDTH + 1];
+
+  crea_laby(laby);
+
+  printf("Labyrinthe :\n");
+
+  printlaby(laby);
+
+  return 0;
+}
