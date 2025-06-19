@@ -128,20 +128,20 @@ void crea_laby(char laby[2 * HEIGHT + 1][2 * WIDTH + 1],
       int test = comp_ar(e);
       switch (test) {
       case 0:
-        matrice[e.x1][e.y1] = matrice[e.x1][e.y1] & droite;
-        matrice[e.x2][e.y2] = matrice[e.x2][e.y2] & gauche;
+        matrice[e.x1][e.y1] = matrice[e.x1][e.y1] - 2;
+        matrice[e.x2][e.y2] = matrice[e.x2][e.y2] - 8;
         break;
       case 1:
-        matrice[e.x1][e.y1] = matrice[e.x1][e.y1] & gauche;
-        matrice[e.x2][e.y2] = matrice[e.x2][e.y2] & droite;
+        matrice[e.x1][e.y1] = matrice[e.x1][e.y1] - 8;
+        matrice[e.x2][e.y2] = matrice[e.x2][e.y2] - 2;
         break;
       case 2:
-        matrice[e.x1][e.y1] = matrice[e.x1][e.y1] & bas;
-        matrice[e.x2][e.y2] = matrice[e.x2][e.y2] & haut;
+        matrice[e.x1][e.y1] = matrice[e.x1][e.y1] - 4;
+        matrice[e.x2][e.y2] = matrice[e.x2][e.y2] - 1;
         break;
       case 3:
-        matrice[e.x1][e.y1] = matrice[e.x1][e.y1] & haut;
-        matrice[e.x2][e.y2] = matrice[e.x2][e.y2] & bas;
+        matrice[e.x1][e.y1] = matrice[e.x1][e.y1] - 1;
+        matrice[e.x2][e.y2] = matrice[e.x2][e.y2] - 4;
         break;
       }
 
@@ -180,7 +180,8 @@ void printlaby(char laby[2 * HEIGHT + 1][2 * WIDTH + 1]) {
   for (int x = 0; x < 2 * HEIGHT + 1; x++) {
     for (int y = 0; y < 2 * WIDTH + 1; y++) {
       if (laby[x][y] == '#') {
-        printf("█"); // Mur
+        // printf("█"); // Mur
+        printf("+");
       } else {
         printf("°"); // Passage
       }
@@ -207,7 +208,36 @@ void afficher_matrice(int tab[WIDTH][HEIGHT]) {
 }
 
 void afficher_arete(arete a) {
-  printf("(%d %d) - (%d %d)\n", a.x1, a.y1, a.x2, a.y2);
+  printf("(%d %d) - (%d %d)", a.x1, a.y1, a.x2, a.y2);
+}
+
+void afficher_case(int valeur) {
+  int mur_gauche = (valeur & 8) >> 3; // Bit de gauche (8*x)
+  int mur_bas = (valeur & 4) >> 2;    // Bit du bas (4*y)
+  int mur_droite = (valeur & 2) >> 1; // Bit de droite (2*z)
+  int mur_haut = (valeur & 1);        // Bit du haut (1*k)
+
+  // Affichage des murs dans la console
+  printf(" ");
+  if (mur_haut)
+    printf("─");
+  else
+    printf(" ");
+
+  if (mur_gauche)
+    printf("│");
+  else
+    printf(" ");
+
+  if (mur_bas)
+    printf("_");
+  else
+    printf(" ");
+
+  if (mur_droite)
+    printf("│");
+  else
+    printf(" ");
 }
 
 int main() {
@@ -224,7 +254,7 @@ int main() {
   char laby[2 * HEIGHT + 1][2 * WIDTH + 1];
 
   remplir_matrice(matrice);
-  afficher_matrice(matrice);
+  // afficher_matrice(matrice); // on a bien tout = 15
 
   crea_laby(laby, aretes, &nb_ar, matrice);
 
@@ -232,9 +262,20 @@ int main() {
 
   for (int i = 0; i < nb_ar; i++) {
     afficher_arete(aretes[i]);
+    printf("comp = %d ", comp_ar(aretes[i]));
+    printf("\n");
   }
 
   afficher_matrice(matrice);
+
+  printf("\n");
+  for (int i = 0; i < HEIGHT; i++) {
+    for (int j = 0; j < WIDTH; j++) {
+      afficher_case(matrice[i][j]);
+    }
+    printf("\n");
+  }
+  printf("\n");
 
   printf("Labyrinthe :\n");
 
