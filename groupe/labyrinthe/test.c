@@ -195,8 +195,23 @@ void crea_laby(char laby[2 * HEIGHT + 1][2 * WIDTH + 1],
     y_sortie = 2 * WIDTH;
     break;
   }
-  printf("Coordonnées sortie : (%d %d)\n", (x_sortie / 2) + 1,
-         (y_sortie / 2) + 1);
+  printf("Coordonnées sortie laby : (%d %d)\n", x_sortie, y_sortie);
+  if (x_sortie == 0) {
+    y_sortie = (y_sortie / 2);
+    matrice[x_sortie][y_sortie] = matrice[x_sortie][y_sortie] - 1;
+  } else if (x_sortie == 2 * HEIGHT) {
+    x_sortie = HEIGHT - 1;
+    y_sortie = (y_sortie / 2);
+    matrice[x_sortie][y_sortie] = matrice[x_sortie][y_sortie] - 4;
+  } else if (y_sortie == 0) {
+    x_sortie = (x_sortie / 2);
+    matrice[x_sortie][y_sortie] = matrice[x_sortie][y_sortie] - 8;
+  } else {
+    y_sortie = WIDTH - 1;
+    x_sortie = (x_sortie / 2);
+    matrice[x_sortie][y_sortie] = matrice[x_sortie][y_sortie] - 2;
+  }
+  printf("Coordonnées sortie matrice : (%d %d)\n", x_sortie, y_sortie);
 }
 
 void printlaby(char laby[2 * HEIGHT + 1][2 * WIDTH + 1]) {
