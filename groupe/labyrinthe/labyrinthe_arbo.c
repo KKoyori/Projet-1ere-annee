@@ -70,27 +70,28 @@ void generate_kruskal() {
 
     // Génération des arêtes possibles
     arete *tab_aretes = malloc(rows * cols * 2 * sizeof(arete));
-    int edge_count = 0;
+    int compeur_aretes = 0;
     for (int y = 0; y < rows; y++) {
         for (int x = 0; x < cols; x++) {
             if (x < cols - 1)
-                tab_aretes[edge_count++] = (arete){x, y, x + 1, y};
+                tab_aretes[compeur_aretes++] = (arete){x, y, x + 1, y};
             if (y < rows - 1)
-                tab_aretes[edge_count++] = (arete){x, y, x, y + 1};
+                tab_aretes[compeur_aretes++] = (arete){x, y, x, y + 1};
         }
     }
 
     // Mélange des arêtes (fisher_yate)
-    fisher_yate(tab_aretes, edge_count);
+    fisher_yate(tab_aretes, compeur_aretes);
 
     // Kruskal
-    for (int i = 0; i < edge_count; i++) {
+    for (int i = 0; i < compeur_aretes; i++) {
         arete e = tab_aretes[i];
         int id1 = identifiant_case(e.x1, e.y1);
         int id2 = identifiant_case(e.x2, e.y2);
 
         if (trouverRacine(tab, id1) != trouverRacine(tab, id2)) { //si elles sont pas de la même classe
             fusionner(tab, hauteur, id1, id2); //représente casser le mur
+
             remove_wall(e.x1, e.y1, e.x2, e.y2);
         }
     }
