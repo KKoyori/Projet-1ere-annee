@@ -250,14 +250,6 @@ void afficher_arete(arete a) {
 }
 
 //---- PARTIE SDL ----
-SDL_Texture *sprites[16];
-
-void charger_sprites() {
-  sprites[0] = charger("sprites/0000.png");      // Aucun mur
-  sprites[1] = charger("sprites/0001.png");      // Mur en haut
-  sprites[2] = charger("sprites/0010.png");      // Mur à droite
-  ... sprites[15] = charger("sprites/1111.png"); // Tous les murs
-}
 
 int main() {
   srand(time(NULL));
