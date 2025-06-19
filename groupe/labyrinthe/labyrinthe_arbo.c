@@ -181,7 +181,7 @@ int main() {
     cols = 10;
     total_cells = rows * cols;
 
-    generate_kruskal(0.7);
+    generate_kruskal_non_arborescent(0.7);
     print_maze();
 
     return 0;
