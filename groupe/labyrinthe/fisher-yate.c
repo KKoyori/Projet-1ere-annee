@@ -5,6 +5,11 @@
 #define WIDTH 10  // Largeur du labyrinthe
 #define HEIGHT 10 // Hauteur du labyrinthe
 
+#define haut 1
+#define droite 2
+#define bas 4
+#define gauche 8
+
 typedef struct {
   int x1, y1, x2, y2; // Coordonnées des cases connectées par l'arête
   int weight;         // Poids de l'arête
@@ -18,7 +23,7 @@ typedef struct {
 void initialiser_partition(part partitions[], int size) {
   for (int i = 0; i < size; i++) {
     partitions[i].parent = i;
-    partitions[i].hauteur = 0;
+    partitions[i].hauteur = 1;
   }
 }
 
@@ -56,8 +61,9 @@ void fisheryate(arete aretes[], int n) {
   }
 }
 
-void crea_laby(char laby[2 * HEIGHT + 1][2 * WIDTH + 1]) {
-  arete aretes[HEIGHT * WIDTH * 2];
+void crea_laby(char laby[2 * HEIGHT + 1][2 * WIDTH + 1],
+               arete aretes[HEIGHT * WIDTH * 2]) {
+
   int nb_arete = 0;
 
   // Initialisation des arêtes entre cases adjacentes
@@ -84,6 +90,8 @@ void crea_laby(char laby[2 * HEIGHT + 1][2 * WIDTH + 1]) {
       laby[y][x] = (y % 2 == 0 || x % 2 == 0) ? '#' : ' ';
     }
   }
+
+  int debut = 0;
 
   // Construire l'arbre couvrant (labyrinthe sans cycles) : Kruskal
   for (int i = 0; i < nb_arete; i++) {
@@ -134,12 +142,38 @@ void printlaby(char laby[2 * HEIGHT + 1][2 * WIDTH + 1]) {
   }
 }
 
+void remplir_matrice(int tab[WIDTH][HEIGHT]) {
+  for (int i = 0; i < HEIGHT; i++) {
+    for (int j = 0; j < WIDTH; j++) {
+      tab[i][j] = 15;
+    }
+  }
+}
+
+void afficher_matrice(int tab[WIDTH][HEIGHT]) {
+  for (int i = 0; i < HEIGHT; i++) {
+    for (int j = 0; j < WIDTH; j++) {
+      printf("%d ", tab[i][j]);
+    }
+    printf("\n");
+  }
+}
+
 int main() {
   srand(time(NULL));
 
+  arete aretes[HEIGHT * WIDTH *
+               2]; // PEUT AVOIR UN PROBLEME PAR RAPPORT A LA TAILLE :
+                   // NORMALEMENT laby n*p -> (n-1)*p + (p-1)*n
+
+  int tab[WIDTH][HEIGHT];
+
   char laby[2 * HEIGHT + 1][2 * WIDTH + 1];
 
-  crea_laby(laby);
+  remplir_matrice(tab);
+  afficher_matrice(tab);
+
+  crea_laby(laby, aretes);
 
   printf("Labyrinthe :\n");
 
