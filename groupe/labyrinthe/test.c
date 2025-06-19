@@ -221,7 +221,7 @@ void printlaby(char laby[2 * HEIGHT + 1][2 * WIDTH + 1]) {
         printf("█"); // Mur
         // printf("x");
       } else {
-        printf("°"); // Passage
+        printf(" "); // Passage
       }
     }
     printf("\n");
