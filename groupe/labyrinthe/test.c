@@ -186,10 +186,10 @@ void printlaby(char laby[2 * HEIGHT + 1][2 * WIDTH + 1]) {
   for (int x = 0; x < 2 * HEIGHT + 1; x++) {
     for (int y = 0; y < 2 * WIDTH + 1; y++) {
       if (laby[x][y] == '#') {
-        printf("█"); // Mur
-        // printf("+");
+        // printf("█"); // Mur
+        printf("x");
       } else {
-        printf("°"); // Passage
+        printf(" "); // Passage
       }
     }
     printf("\n");
