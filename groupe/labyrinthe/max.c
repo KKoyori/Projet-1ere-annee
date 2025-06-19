@@ -97,6 +97,7 @@ void generateMaze(char maze[2 * HEIGHT + 1][2 * WIDTH + 1]) {
       }
     }
   }
+  maze[2 * HEIGHT - 1][2 * WIDTH] = ' '; // Sortie
 }
 
 // Affichage amélioré du labyrinthe
