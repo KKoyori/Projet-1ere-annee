@@ -1,0 +1,9 @@
+graph G {
+  0 [style=filled, fillcolor=red];
+  1 [style=filled, fillcolor=red];
+  3 [style=filled, fillcolor=red];
+  7 [style=filled, fillcolor=red];
+  3 -- 1;
+  7 -- 0;
+  7 -- 1;
+}

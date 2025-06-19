@@ -1,0 +1,5 @@
+graph G {
+  6 [style=filled, fillcolor=orange];
+  9 [style=filled, fillcolor=orange];
+  9 -- 6;
+}
