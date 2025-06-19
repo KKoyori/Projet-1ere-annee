@@ -259,7 +259,7 @@ void render_ascii_world(char world[S_HEIGHT][WORLD_WIDTH], int viewport_start,
 }
 
 int main() {
-  int text = 0; // si text == 1, on passe en mode textuel
+  int text = 1; // si text == 1, on passe en mode textuel
   if (text == 1) {
     srand(time(NULL)); // Initialiser le générateur aléatoire
 
