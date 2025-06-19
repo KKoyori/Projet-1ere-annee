@@ -312,6 +312,41 @@ void afficher_arete(arete a)
     printf("(%d %d) - (%d %d)\n", a.x1, a.y1, a.x2, a.y2);
 }
 
+void charger_textures(SDL_Renderer *renderer, SDL_Texture *textures[16])
+{
+    char filename[20];
+    for (int i = 0; i < 16; i++)
+    {
+        sprintf(filename, "sprite_swamp/Tiles/%d.png", i);
+        SDL_Surface *surface = IMG_Load(filename);
+        if (!surface)
+        {
+            printf("Erreur chargement %s: %s\n", filename, IMG_GetError());
+            exit(1);
+        }
+        textures[i] = SDL_CreateTextureFromSurface(renderer, surface);
+        SDL_FreeSurface(surface);
+    }
+}
+
+void afficher_labyrinthe(SDL_Renderer *renderer, SDL_Texture *textures[16], int matrice[WIDTH][HEIGHT])
+{
+    SDL_Rect dest;
+    dest.w = TILE_SIZE;
+    dest.h = TILE_SIZE;
+
+    for (int y = 0; y < HEIGHT; y++)
+    {
+        for (int x = 0; x < WIDTH; x++)
+        {
+            int val = matrice[y][x]; // valeur entre 0 et 15
+            dest.x = x * TILE_SIZE;
+            dest.y = y * TILE_SIZE;
+            SDL_RenderCopy(renderer, textures[val], NULL, &dest);
+        }
+    }
+}
+
 int main()
 {
     srand(time(NULL));
@@ -320,7 +355,6 @@ int main()
     int nb_ar = 0;
     int matrice[WIDTH][HEIGHT];
     char laby[2 * HEIGHT + 1][2 * WIDTH + 1];
-
     remplir_matrice(matrice);
     crea_laby(laby, aretes, &nb_ar, matrice);
 
@@ -328,7 +362,40 @@ int main()
     afficher_matrice(matrice);
     printf("Labyrinthe :\n");
     printlaby(laby);
+    SDL_Init(SDL_INIT_VIDEO);
+    IMG_Init(IMG_INIT_PNG);
+
+    SDL_Window *window = SDL_CreateWindow("Labyrinthe", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, WIDTH * TILE_SIZE, HEIGHT * TILE_SIZE, 0);
+    SDL_Renderer *renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED);
+
+    SDL_Texture *textures[16];
+    charger_textures(renderer, textures);
+
+    SDL_Event e;
+    int quit = 0;
+
+    while (!quit)
+    {
+        while (SDL_PollEvent(&e))
+        {
+            if (e.type == SDL_QUIT)
+                quit = 1;
+        }
+
+        SDL_RenderClear(renderer);
+        afficher_labyrinthe(renderer, textures, matrice);
+        SDL_RenderPresent(renderer);
+    }
+
+    for (int i = 0; i < 16; i++)
+    {
+        SDL_DestroyTexture(textures[i]);
+    }
+
+    SDL_DestroyRenderer(renderer);
+    SDL_DestroyWindow(window);
+    IMG_Quit();
+    SDL_Quit();
 
     return 0;
 }
-
