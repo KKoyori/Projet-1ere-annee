@@ -112,13 +112,17 @@ void crea_laby(char laby[2 * HEIGHT + 1][2 * WIDTH + 1],
     }
   }
 
+  printlaby(laby);
+  afficher_matrice(matrice);
+
   int i = 0;
 
   // Construire l'arbre couvrant (labyrinthe sans cycles) : Kruskal
   while (i != nb_arete + 1) {
     arete e = aretes[i];
-    int case1 = e.y1 * WIDTH + e.x1;
-    int case2 = e.y2 * WIDTH + e.x2;
+    int case1 = e.x1 * WIDTH + e.y1;
+    int case2 = e.x2 * WIDTH + e.y2;
+    afficher_arete(e);
 
     if (trouver_racine(partitions, case1) !=
         trouver_racine(partitions, case2)) { // si pas de la même classe
@@ -146,15 +150,17 @@ void crea_laby(char laby[2 * HEIGHT + 1][2 * WIDTH + 1],
       }
 
       // Supprimer le mur entre les deux cellules
-      if (e.x1 != e.x2) { // Mur horizontal à enlever
-        laby[2 * e.y1 + 1][2 * e.x1 + 2] = ' ';
+      if (e.y1 != e.y2) { // Mur horizontal à enlever
+        laby[2 * e.x1 + 1][2 * e.y1 + 2] = ' ';
       } else { // Mur vertical à enlever
-        laby[2 * e.y1 + 2][2 * e.x1 + 1] = ' ';
+        laby[2 * e.x1 + 2][2 * e.y1 + 1] = ' ';
       }
     } else {
       aretes[i] = aretes[nb_arete];
       nb_arete--;
     }
+    printlaby(laby);
+    afficher_matrice(matrice);
   }
 
   *nb_ar = nb_arete;
