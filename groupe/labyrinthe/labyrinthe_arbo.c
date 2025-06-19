@@ -80,10 +80,10 @@ void generate_kruskal() {
         }
     }
 
-    // Mélange des arêtes
+    // Mélange des arêtes (fisher_yate)
     fisher_yate(tab_aretes, edge_count);
 
-    // Algorithme de Kruskal
+    // Kruskal
     for (int i = 0; i < edge_count; i++) {
         arete e = tab_aretes[i];
         int id1 = identifiant_case(e.x1, e.y1);
