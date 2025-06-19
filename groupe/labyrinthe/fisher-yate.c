@@ -6,110 +6,125 @@
 #define HEIGHT 10 // Hauteur du labyrinthe
 
 typedef struct {
-  int x1, y1, x2, y2; // Coordonnées des cellules connectées par l'arête
-  int weight;         // Poids de l'arête (plus utile ici, mais on garde)
-} Edge;
+  int x1, y1, x2, y2; // Coordonnées des cases connectées par l'arête
+  int weight;         // Poids de l'arête
+} arete;
 
 typedef struct {
   int parent;
-  int rank;
-} Subset;
+  int hauteur;
+} part;
 
-void initializeSubset(Subset subsets[], int size) {
+void initialiser_partition(part partitions[], int size) {
   for (int i = 0; i < size; i++) {
-    subsets[i].parent = i;
-    subsets[i].rank = 0;
+    partitions[i].parent = i;
+    partitions[i].hauteur = 0;
   }
 }
 
-int find(Subset subsets[], int i) {
-  if (subsets[i].parent != i) {
-    return find(subsets, subsets[i].parent);
+int trouver_racine(part partitions[], int i) {
+  if (partitions[i].parent != i) {
+    return trouver_racine(partitions, partitions[i].parent);
   }
-  return subsets[i].parent;
+  return partitions[i].parent;
 }
 
-void unionSubsets(Subset subsets[], int x, int y) {
-  int rootX = find(subsets, x);
-  int rootY = find(subsets, y);
+void fusion(part partitions[], int x, int y) {
+  int rX = trouver_racine(partitions, x);
+  int rY = trouver_racine(partitions, y);
 
-  if (rootX == rootY)
+  if (rX == rY)
     return;
 
-  if (subsets[rootX].rank < subsets[rootY].rank) {
-    subsets[rootX].parent = rootY;
-  } else if (subsets[rootX].rank > subsets[rootY].rank) {
-    subsets[rootY].parent = rootX;
+  if (partitions[rX].hauteur < partitions[rY].hauteur) {
+    partitions[rX].parent = rY;
+  } else if (partitions[rX].hauteur > partitions[rY].hauteur) {
+    partitions[rY].parent = rX;
   } else {
-    subsets[rootY].parent = rootX;
-    subsets[rootX].rank++;
+    partitions[rY].parent = rX;
+    partitions[rX].hauteur++;
   }
 }
 
-// Mélange aléatoire des arêtes avec Fisher-Yates
-void shuffleEdges(Edge edges[], int n) {
+// Mélange aléatoire des arêtes avec fisher-yate
+void fisheryate(arete aretes[], int n) {
   for (int i = n - 1; i > 0; i--) {
     int j = rand() % (i + 1);
-    Edge temp = edges[i];
-    edges[i] = edges[j];
-    edges[j] = temp;
+    arete temp = aretes[i];
+    aretes[i] = aretes[j];
+    aretes[j] = temp;
   }
 }
 
-void generateMaze(char maze[2 * HEIGHT + 1][2 * WIDTH + 1]) {
-  Edge edges[HEIGHT * WIDTH * 2];
-  int edgeCount = 0;
+void crea_laby(char laby[2 * HEIGHT + 1][2 * WIDTH + 1]) {
+  arete aretes[HEIGHT * WIDTH * 2]; // pour mettre les murs où il faut
+  int nb_arete = 0;
 
   // Initialisation des arêtes entre cellules adjacentes
   for (int y = 0; y < HEIGHT; y++) {
     for (int x = 0; x < WIDTH; x++) {
       if (x < WIDTH - 1) { // Arête horizontale
-        edges[edgeCount++] = (Edge){x, y, x + 1, y, rand()};
+        aretes[nb_arete++] = (arete){x, y, x + 1, y, rand()};
       }
       if (y < HEIGHT - 1) { // Arête verticale
-        edges[edgeCount++] = (Edge){x, y, x, y + 1, rand()};
+        aretes[nb_arete++] = (arete){x, y, x, y + 1, rand()};
       }
     }
   }
 
   // Mélanger aléatoirement les arêtes au lieu de trier
-  shuffleEdges(edges, edgeCount);
+  fisheryate(aretes, nb_arete);
 
-  // Initialiser Union-Find
-  Subset subsets[WIDTH * HEIGHT];
-  initializeSubset(subsets, WIDTH * HEIGHT);
+  part partitions[WIDTH * HEIGHT];
+  initialiser_partition(partitions, WIDTH * HEIGHT);
 
   // Initialiser le labyrinthe avec des murs partout
   for (int y = 0; y < 2 * HEIGHT + 1; y++) {
     for (int x = 0; x < 2 * WIDTH + 1; x++) {
-      maze[y][x] = (y % 2 == 0 || x % 2 == 0) ? '#' : ' ';
+      laby[y][x] = (y % 2 == 0 || x % 2 == 0) ? '#' : ' ';
     }
   }
 
-  // Construire l'arbre couvrant (labyrinthe sans cycles)
-  for (int i = 0; i < edgeCount; i++) {
-    Edge e = edges[i];
-    int cell1 = e.y1 * WIDTH + e.x1;
-    int cell2 = e.y2 * WIDTH + e.x2;
+  // Construire l'arbre couvrant (labyrinthe sans cycles) : Kruskal
+  for (int i = 0; i < nb_arete; i++) {
+    arete e = aretes[i];
+    int case1 = e.y1 * WIDTH + e.x1;
+    int case2 = e.y2 * WIDTH + e.x2;
 
-    if (find(subsets, cell1) != find(subsets, cell2)) {
-      unionSubsets(subsets, cell1, cell2);
+    if (trouver_racine(partitions, case1) !=
+        trouver_racine(partitions, case2)) { // si pas de la même classe
+      fusion(partitions, case1, case2);
 
       // Supprimer le mur entre les deux cellules
       if (e.x1 != e.x2) { // Mur horizontal à enlever
-        maze[2 * e.y1 + 1][2 * e.x1 + 2] = ' ';
+        laby[2 * e.y1 + 1][2 * e.x1 + 2] = ' ';
       } else { // Mur vertical à enlever
-        maze[2 * e.y1 + 2][2 * e.x1 + 1] = ' ';
+        laby[2 * e.y1 + 2][2 * e.x1 + 1] = ' ';
       }
     }
   }
+
+  int pos_arete = rand() % 4; // 0: haut, 1: bas, 2: gauche, 3: droite
+  switch (pos_arete) {
+  case 0: // Sortie en haut
+    laby[0][2 * (rand() % WIDTH) + 1] = ' ';
+    break;
+  case 1: // Sortie en bas
+    laby[2 * HEIGHT][2 * (rand() % WIDTH) + 1] = ' ';
+    break;
+  case 2: // Sortie à gauche
+    laby[2 * (rand() % HEIGHT) + 1][0] = ' ';
+    break;
+  case 3: // Sortie à droite
+    laby[2 * (rand() % HEIGHT) + 1][2 * WIDTH] = ' ';
+    break;
+  }
 }
 
-// Affichage amélioré du labyrinthe
-void printMaze(char maze[2 * HEIGHT + 1][2 * WIDTH + 1]) {
-  for (int y = 0; y < 2 * HEIGHT + 1; y++) {
-    for (int x = 0; x < 2 * WIDTH + 1; x++) {
-      if (maze[y][x] == '#') {
+void printlaby(char laby[2 * HEIGHT + 1][2 * WIDTH + 1]) {
+  for (int x = 0; x < 2 * HEIGHT + 1; x++) {
+    for (int y = 0; y < 2 * WIDTH + 1; y++) {
+      if (laby[x][y] == '#') {
         printf("█"); // Mur
       } else {
         printf(" "); // Passage
@@ -120,14 +135,15 @@ void printMaze(char maze[2 * HEIGHT + 1][2 * WIDTH + 1]) {
 }
 
 int main() {
-  srand(time(NULL)); // Initialiser le générateur aléatoire
+  srand(time(NULL));
 
-  char maze[2 * HEIGHT + 1][2 * WIDTH + 1];
+  char laby[2 * HEIGHT + 1][2 * WIDTH + 1];
 
-  generateMaze(maze);
+  crea_laby(laby);
 
-  printf("Labyrinthe généré avec Kruskal + ordre aléatoire (Fisher-Yates) :\n");
-  printMaze(maze);
+  printf("Labyrinthe :\n");
+
+  printlaby(laby);
 
   return 0;
 }
