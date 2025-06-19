@@ -57,10 +57,10 @@ void fisheryate(arete aretes[], int n) {
 }
 
 void crea_laby(char laby[2 * HEIGHT + 1][2 * WIDTH + 1]) {
-  arete aretes[HEIGHT * WIDTH * 2]; // pour mettre les murs où il faut
+  arete aretes[HEIGHT * WIDTH * 2];
   int nb_arete = 0;
 
-  // Initialisation des arêtes entre cellules adjacentes
+  // Initialisation des arêtes entre cases adjacentes
   for (int y = 0; y < HEIGHT; y++) {
     for (int x = 0; x < WIDTH; x++) {
       if (x < WIDTH - 1) { // Arête horizontale
