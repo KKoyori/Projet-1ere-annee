@@ -152,7 +152,7 @@ void crea_laby(char laby[2 * HEIGHT + 1][2 * WIDTH + 1],
     int i = 0;
 
     // Construire l'arbre couvrant (labyrinthe sans cycles) : Kruskal
-    while (i != nb_arete + 1)
+    while (i != nb_arete)
     {
         arete e = aretes[i];
         int case1 = e.x1 * WIDTH + e.y1;
@@ -198,7 +198,7 @@ void crea_laby(char laby[2 * HEIGHT + 1][2 * WIDTH + 1],
         }
         else
         {
-            aretes[i] = aretes[nb_arete];
+            aretes[i] = aretes[nb_arete - 1];
             nb_arete--;
         }
         // printlaby(laby);
@@ -314,7 +314,7 @@ void afficher_arete(arete a)
 
 void charger_textures(SDL_Renderer *renderer, SDL_Texture *textures[16])
 {
-    char filename[20];
+    char filename[40];
     for (int i = 0; i < 16; i++)
     {
         sprintf(filename, "sprite_swamp/Tiles/%d.png", i);

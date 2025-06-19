@@ -7,6 +7,7 @@
 #define WIDTH 1200
 #define HEIGHT 680
 
+// fonction dite à l'oral que j'ai essayé de reproduire
 double attenuation(double distance, double a_max)
 {
     double sigma = 200.0; // modif + grand = zoom plus loin
@@ -19,6 +20,7 @@ double inverse_attenuation(double distance, double a_max)
     return 1.0 + (a_max - 1.0) * (1.0 - exp(-distance * distance / (2 * sigma * sigma)));
 }
 
+//zoom a*z fonction donnée dans le document
 void zoom_image_struct_base(const Image *src, Image *dst, double a_x, double a_y)
 {
     Point centre = {src->largeur / 2, src->hauteur / 2};
@@ -90,10 +92,11 @@ Image wrap_surface(SDL_Surface *surface)
     Image img;
     img.largeur = surface->w;
     img.hauteur = surface->h;
-    img.pixels = (Uint32 *)surface->pixels;
-    img.format = surface->format;
+    img.pixels = (Uint32 *)surface->pixels; //recup un pointeur pour pouvoir manip les pixels
+    img.format = surface->format; //pour ensuite utilisé mapRGB et getRGB
     return img;
 }
+
 /*
 int main(void)
 {
