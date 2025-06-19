@@ -61,8 +61,29 @@ void fisheryate(arete aretes[], int n) {
   }
 }
 
+int comp_ar(arete a) {
+  int x1 = a.x1;
+  int y1 = a.y1;
+  int x2 = a.x2;
+  int y2 = a.y2;
+  if (x1 == x2) {
+    if (y1 > y2) {
+      return 1;
+    } else {
+      return 0;
+    }
+  } else {
+    if (x1 > x2) {
+      return 3;
+    } else {
+      return 2;
+    }
+  }
+}
+
 void crea_laby(char laby[2 * HEIGHT + 1][2 * WIDTH + 1],
-               arete aretes[HEIGHT * WIDTH * 2]) {
+               arete aretes[HEIGHT * WIDTH * 2], int *nb_ar,
+               int matrice[WIDTH][HEIGHT]) {
 
   int nb_arete = 0;
 
@@ -91,42 +112,106 @@ void crea_laby(char laby[2 * HEIGHT + 1][2 * WIDTH + 1],
     }
   }
 
-  int debut = 0;
+  // printlaby(laby);
+  // afficher_matrice(matrice);
+
+  int i = 0;
 
   // Construire l'arbre couvrant (labyrinthe sans cycles) : Kruskal
-  for (int i = 0; i < nb_arete; i++) {
+  while (i != nb_arete + 1) {
     arete e = aretes[i];
-    int case1 = e.y1 * WIDTH + e.x1;
-    int case2 = e.y2 * WIDTH + e.x2;
+    int case1 = e.x1 * WIDTH + e.y1;
+    int case2 = e.x2 * WIDTH + e.y2;
+    // afficher_arete(e);
 
     if (trouver_racine(partitions, case1) !=
         trouver_racine(partitions, case2)) { // si pas de la même classe
       fusion(partitions, case1, case2);
+      i++;
+
+      int test = comp_ar(e);
+      switch (test) {
+      case 0:
+        matrice[e.x1][e.y1] = matrice[e.x1][e.y1] - 2;
+        matrice[e.x2][e.y2] = matrice[e.x2][e.y2] - 8;
+        break;
+      case 1:
+        matrice[e.x1][e.y1] = matrice[e.x1][e.y1] - 8;
+        matrice[e.x2][e.y2] = matrice[e.x2][e.y2] - 2;
+        break;
+      case 2:
+        matrice[e.x1][e.y1] = matrice[e.x1][e.y1] - 4;
+        matrice[e.x2][e.y2] = matrice[e.x2][e.y2] - 1;
+        break;
+      case 3:
+        matrice[e.x1][e.y1] = matrice[e.x1][e.y1] - 1;
+        matrice[e.x2][e.y2] = matrice[e.x2][e.y2] - 4;
+        break;
+      }
 
       // Supprimer le mur entre les deux cellules
-      if (e.x1 != e.x2) { // Mur horizontal à enlever
-        laby[2 * e.y1 + 1][2 * e.x1 + 2] = ' ';
+      if (e.y1 != e.y2) { // Mur horizontal à enlever
+        laby[2 * e.x1 + 1][2 * e.y1 + 2] = ' ';
       } else { // Mur vertical à enlever
-        laby[2 * e.y1 + 2][2 * e.x1 + 1] = ' ';
+        laby[2 * e.x1 + 2][2 * e.y1 + 1] = ' ';
       }
+    } else {
+      aretes[i] = aretes[nb_arete];
+      nb_arete--;
     }
+    // printlaby(laby);
+    // afficher_matrice(matrice);
   }
 
+  *nb_ar = nb_arete;
+
+  int x_sortie;
+  int y_sortie;
+  int rdm;
   int pos_arete = rand() % 4; // 0: haut, 1: bas, 2: gauche, 3: droite
   switch (pos_arete) {
   case 0: // Sortie en haut
-    laby[0][2 * (rand() % WIDTH) + 1] = ' ';
+    rdm = 2 * (rand() % WIDTH) + 1;
+    laby[0][rdm] = ' ';
+    x_sortie = 0;
+    y_sortie = rdm;
     break;
   case 1: // Sortie en bas
-    laby[2 * HEIGHT][2 * (rand() % WIDTH) + 1] = ' ';
+    rdm = 2 * (rand() % WIDTH) + 1;
+    laby[2 * HEIGHT][rdm] = ' ';
+    x_sortie = 2 * HEIGHT;
+    y_sortie = rdm;
     break;
   case 2: // Sortie à gauche
-    laby[2 * (rand() % HEIGHT) + 1][0] = ' ';
+    rdm = 2 * (rand() % HEIGHT) + 1;
+    laby[rdm][0] = ' ';
+    x_sortie = rdm;
+    y_sortie = 0;
     break;
   case 3: // Sortie à droite
-    laby[2 * (rand() % HEIGHT) + 1][2 * WIDTH] = ' ';
+    rdm = 2 * (rand() % HEIGHT) + 1;
+    laby[rdm][2 * WIDTH] = ' ';
+    x_sortie = rdm;
+    y_sortie = 2 * WIDTH;
     break;
   }
+  // printf("Coordonnées sortie laby : (%d %d)\n", x_sortie, y_sortie);
+  if (x_sortie == 0) {
+    y_sortie = (y_sortie / 2);
+    matrice[x_sortie][y_sortie] = matrice[x_sortie][y_sortie] - 1;
+  } else if (x_sortie == 2 * HEIGHT) {
+    x_sortie = HEIGHT - 1;
+    y_sortie = (y_sortie / 2);
+    matrice[x_sortie][y_sortie] = matrice[x_sortie][y_sortie] - 4;
+  } else if (y_sortie == 0) {
+    x_sortie = (x_sortie / 2);
+    matrice[x_sortie][y_sortie] = matrice[x_sortie][y_sortie] - 8;
+  } else {
+    y_sortie = WIDTH - 1;
+    x_sortie = (x_sortie / 2);
+    matrice[x_sortie][y_sortie] = matrice[x_sortie][y_sortie] - 2;
+  }
+  // printf("Coordonnées sortie matrice : (%d %d)\n", x_sortie, y_sortie);
 }
 
 void printlaby(char laby[2 * HEIGHT + 1][2 * WIDTH + 1]) {
@@ -134,6 +219,7 @@ void printlaby(char laby[2 * HEIGHT + 1][2 * WIDTH + 1]) {
     for (int y = 0; y < 2 * WIDTH + 1; y++) {
       if (laby[x][y] == '#') {
         printf("█"); // Mur
+        // printf("x");
       } else {
         printf(" "); // Passage
       }
@@ -159,6 +245,10 @@ void afficher_matrice(int tab[WIDTH][HEIGHT]) {
   }
 }
 
+void afficher_arete(arete a) {
+  printf("(%d %d) - (%d %d)\n", a.x1, a.y1, a.x2, a.y2);
+}
+
 int main() {
   srand(time(NULL));
 
@@ -166,14 +256,26 @@ int main() {
                2]; // PEUT AVOIR UN PROBLEME PAR RAPPORT A LA TAILLE :
                    // NORMALEMENT laby n*p -> (n-1)*p + (p-1)*n
 
-  int tab[WIDTH][HEIGHT];
+  int nb_ar = 0;
+
+  int matrice[WIDTH][HEIGHT];
 
   char laby[2 * HEIGHT + 1][2 * WIDTH + 1];
 
-  remplir_matrice(tab);
-  afficher_matrice(tab);
+  remplir_matrice(matrice);
+  // afficher_matrice(matrice); // on a bien tout = 15
 
-  crea_laby(laby, aretes);
+  crea_laby(laby, aretes, &nb_ar, matrice);
+
+  printf("%d\n", nb_ar);
+
+  /*for (int i = 0; i < nb_ar; i++) {
+    afficher_arete(aretes[i]);
+    printf("comp = %d ", comp_ar(aretes[i]));
+    printf("\n");
+  }*/
+
+  afficher_matrice(matrice);
 
   printf("Labyrinthe :\n");
 
