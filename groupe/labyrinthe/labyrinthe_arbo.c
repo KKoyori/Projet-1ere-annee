@@ -103,6 +103,56 @@ void generate_kruskal() {
     free(hauteur);
 }
 
+void generate_kruskal_non_arborescent(float p) {
+    int *tab = malloc(rows * cols * sizeof(int));
+    int *hauteur = malloc(rows * cols * sizeof(int));
+
+    creerPartition(tab, hauteur, rows * cols);
+
+    // Tous les murs présents
+    for (int y = 0; y < rows; y++)
+        for (int x = 0; x < cols; x++)
+            for (int d = 0; d < DIRS; d++)
+                walls[y][x][d] = true;
+
+    // Génération des arêtes possibles
+    arete *tab_aretes = malloc(rows * cols * 2 * sizeof(arete));
+    int compeur_aretes = 0;
+    for (int y = 0; y < rows; y++) {
+        for (int x = 0; x < cols; x++) {
+            if (x < cols - 1)
+                tab_aretes[compeur_aretes++] = (arete){x, y, x + 1, y};
+            if (y < rows - 1)
+                tab_aretes[compeur_aretes++] = (arete){x, y, x, y + 1};
+        }
+    }
+
+    fisher_yate(tab_aretes, compeur_aretes);
+
+    for (int i = 0; i < compeur_aretes; i++) {
+        arete e = tab_aretes[i];
+        int id1 = identifiant_case(e.x1, e.y1);
+        int id2 = identifiant_case(e.x2, e.y2);
+
+        bool racines_diff = trouverRacine(tab, id1) != trouverRacine(tab, id2);
+        bool casser_mur_par_hasard = ((float)rand() / RAND_MAX) < p;
+
+        if (racines_diff || casser_mur_par_hasard) {
+            if (racines_diff)
+                fusionner(tab, hauteur, id1, id2); // fusion seulement si racines différentes
+
+            remove_wall(e.x1, e.y1, e.x2, e.y2);
+        }
+    }
+
+    walls[rows - 1][cols - 1][1] = false; // sortie
+
+    free(tab_aretes);
+    free(tab);
+    free(hauteur);
+}
+
+
 // Affichage du labyrinthe dans la console
 void print_maze() {
     for (int y = 0; y < rows; y++) {
@@ -131,7 +181,7 @@ int main() {
     cols = 10;
     total_cells = rows * cols;
 
-    generate_kruskal();
+    generate_kruskal(0.7);
     print_maze();
 
     return 0;
