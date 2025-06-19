@@ -91,6 +91,8 @@ void crea_laby(char laby[2 * HEIGHT + 1][2 * WIDTH + 1],
     }
   }
 
+  int debut = 0;
+
   // Construire l'arbre couvrant (labyrinthe sans cycles) : Kruskal
   for (int i = 0; i < nb_arete; i++) {
     arete e = aretes[i];
@@ -160,7 +162,7 @@ void afficher_matrice(int tab[WIDTH][HEIGHT]) {
 int main() {
   srand(time(NULL));
 
-  arete *arete[HEIGHT * WIDTH *
+  arete aretes[HEIGHT * WIDTH *
                2]; // PEUT AVOIR UN PROBLEME PAR RAPPORT A LA TAILLE :
                    // NORMALEMENT laby n*p -> (n-1)*p + (p-1)*n
 
@@ -171,7 +173,7 @@ int main() {
   remplir_matrice(tab);
   afficher_matrice(tab);
 
-  crea_laby(laby, final);
+  crea_laby(laby, aretes);
 
   printf("Labyrinthe :\n");
 
