@@ -180,8 +180,8 @@ void printlaby(char laby[2 * HEIGHT + 1][2 * WIDTH + 1]) {
   for (int x = 0; x < 2 * HEIGHT + 1; x++) {
     for (int y = 0; y < 2 * WIDTH + 1; y++) {
       if (laby[x][y] == '#') {
-        // printf("█"); // Mur
-        printf("+");
+        printf("█"); // Mur
+        // printf("+");
       } else {
         printf("°"); // Passage
       }
@@ -208,7 +208,7 @@ void afficher_matrice(int tab[WIDTH][HEIGHT]) {
 }
 
 void afficher_arete(arete a) {
-  printf("(%d %d) - (%d %d)", a.x1, a.y1, a.x2, a.y2);
+  printf("(%d %d) - (%d %d)\n", a.x1, a.y1, a.x2, a.y2);
 }
 
 void afficher_case(int valeur) {
@@ -260,15 +260,15 @@ int main() {
 
   printf("%d\n", nb_ar);
 
-  for (int i = 0; i < nb_ar; i++) {
+  /*for (int i = 0; i < nb_ar; i++) {
     afficher_arete(aretes[i]);
     printf("comp = %d ", comp_ar(aretes[i]));
     printf("\n");
-  }
+  }*/
 
   afficher_matrice(matrice);
 
-  printf("\n");
+  /*printf("\n");
   for (int i = 0; i < HEIGHT; i++) {
     for (int j = 0; j < WIDTH; j++) {
       afficher_case(matrice[i][j]);
@@ -276,7 +276,7 @@ int main() {
     printf("\n");
   }
   printf("\n");
-
+*/
   printf("Labyrinthe :\n");
 
   printlaby(laby);
