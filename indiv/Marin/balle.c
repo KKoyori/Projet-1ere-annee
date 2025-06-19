@@ -81,15 +81,17 @@ void end_sdl(char ok,                  // fin normale : ok = 0 ; anormale ok = 1
 SDL_bool program_on = SDL_TRUE, event_utile = SDL_FALSE;
 SDL_Event event;
 
-void drawBall(SDL_Renderer *renderer, int x, int y, int radius, int r, int g,
-              int b, int h) {
+void dessineBalle(SDL_Renderer *renderer, int x, int y, int radius, int r,
+                  int g, int b, int h) {
   // Dessine un cercle plein
-  SDL_SetRenderDrawColor(renderer, r, g, b, h); // Couleur rouge
-  for (int w = 0; w < radius * 2; w++) {
+  SDL_SetRenderDrawColor(renderer, r, g, b,
+                         h);             // On change la couleur du dessin
+  for (int w = 0; w < radius * 2; w++) { // Fait un carré autour du cercle
     for (int h = 0; h < radius * 2; h++) {
-      int dx = radius - w; // Distance horizontale du centre
-      int dy = radius - h; // Distance verticale du centre
-      if ((dx * dx + dy * dy) <= (radius * radius)) {
+      int dx = radius - w; // Distance du centre
+      int dy = radius - h;
+      if ((dx * dx + dy * dy) <=
+          (radius * radius)) { // Si le point est dans le cercle
         SDL_RenderDrawPoint(renderer, x + dx, y + dy);
       }
     }
@@ -144,7 +146,7 @@ int main(int argc, char **argv) {
 
   int largeurFenetre, hauteurFenetre;
   SDL_GetWindowSize(window, &largeurFenetre, &hauteurFenetre);
-  int xBalle = largeurFenetre / 2;
+  int xBalle = largeurFenetre / 2; // On centre la balle dans la fenêtre
   int yBalle = hauteurFenetre / 2;
   int vitesseX = 10, vitesseY = 10; // Vitesse de la balle
   int directionX = 1;               // 1 = droite, -1 = gauche
@@ -152,7 +154,9 @@ int main(int argc, char **argv) {
 
   int compteurRebonds = 0;
 
-  int traineeX[LONGUEUR_TRAINEE] = {-1};
+  int traineeX[LONGUEUR_TRAINEE] = {
+      -1}; // -1 pour pas qu'on voit les balles de la trainées sur l'image
+           // (elles sont hors du cadre)
   int traineeY[LONGUEUR_TRAINEE] = {-1};
   int traineeIndice = 0;
 
@@ -230,47 +234,47 @@ int main(int argc, char **argv) {
       printf("Compteur de rebonds : %d\n", compteurRebonds);
     }
 
-    // On récupère la taille de la fenêtre
     SDL_GetWindowSize(window, &largeurFenetre, &hauteurFenetre);
 
+    // On enregistre la position de la balle dans la traînée
     traineeX[traineeIndice] = xBalle;
     traineeY[traineeIndice] = yBalle;
     traineeIndice = (traineeIndice + 1) % LONGUEUR_TRAINEE;
 
-    // Mise à jour de la position de la balle
+    // On change la direction de la balle
     xBalle += directionX * vitesseX;
     yBalle += directionY * vitesseY;
 
     // Vérification des collisions avec les bords de la fenêtre
-    if (xBalle - radius < 0) {
+    if (xBalle - radius <= 0) {
       directionX = 1;  // rebond vers la droite
-      xBalle = radius; // on place la balle pile au bord gauche
+      xBalle = radius; // bord gauche
       compteurRebonds++;
       radius += 1;
       if (radius > 100)
         radius = 100;
     }
 
-    if (xBalle + radius > largeurFenetre) {
-      directionX = -1;                  // rebond vers la gauche
-      xBalle = largeurFenetre - radius; // place pile au bord droit
+    if (xBalle + radius >= largeurFenetre) {
+      directionX = -1;                  // Rebond vers la gauche
+      xBalle = largeurFenetre - radius; // bord droit
       compteurRebonds++;
       radius += 1;
-      if (radius > 50)
-        radius = 50;
+      if (radius > 100)
+        radius = 100;
     }
 
-    if (yBalle - radius < 0) {
-      directionY = 1;  // rebond vers le bas
+    if (yBalle - radius <= 0) {
+      directionY = 1;  // Rebond vers le bas
       yBalle = radius; // bord haut
       compteurRebonds++;
       radius += 1;
-      if (radius > 50)
-        radius = 50;
+      if (radius > 100)
+        radius = 100;
     }
 
-    if (yBalle + radius > hauteurFenetre) {
-      directionY = -1;                  // rebond vers le haut
+    if (yBalle + radius >= hauteurFenetre) {
+      directionY = -1;                  // Rebond vers le haut
       yBalle = hauteurFenetre - radius; // bord bas
       compteurRebonds++;
       radius += 1;
@@ -278,28 +282,27 @@ int main(int argc, char **argv) {
         radius = 50;
     }
 
-    // Mise à jour graphique
+    // On remet le renderer à zéro
     SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255); // noir
     SDL_RenderClear(renderer);
 
     for (int i = 0; i < LONGUEUR_TRAINEE; i++) {
-      int index = (traineeIndice + i) % LONGUEUR_TRAINEE;
+      int indAParcourir =
+          (traineeIndice + i) %
+          LONGUEUR_TRAINEE; // C'est pour pouvoir parcourir LONGUEUR_TRAINEE
+                            // fois le tableau des trainees
 
       int r, g, b;
-      getCouleurArcEnCiel(i, &r, &g, &b); // Remplace HSV par couleur fixe
+      getCouleurArcEnCiel(i, &r, &g, &b);
 
-      int alpha = 255 - (255 * i) / LONGUEUR_TRAINEE;
-      if (alpha < 50)
-        alpha = 50;
-
-      drawBall(renderer, traineeX[index], traineeY[index], radius, r, g, b,
-               alpha);
+      dessineBalle(renderer, traineeX[indAParcourir], traineeY[indAParcourir],
+                   radius, r, g, b, 255);
     }
 
-    drawBall(renderer, xBalle, yBalle, radius, r, g, b, h);
-    SDL_RenderPresent(renderer);
+    dessineBalle(renderer, xBalle, yBalle, radius, r, g, b, h);
+    SDL_RenderPresent(renderer); // On a affiche le rendu
 
-    SDL_Delay(16);
+    SDL_Delay(15);
   }
 
   end_sdl(1, "Normal ending", window, renderer);
