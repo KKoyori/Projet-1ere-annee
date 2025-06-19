@@ -62,3 +62,16 @@ Objectif : changer notre implémentation où nous faisions d'abord le tableau pu
 Cette après-midi, nous avons complétement terminé la partie sur les transformations du plan.
 Nous avons aussi terminé la partie qui été prévue sur la structure de partitions.
 Demain, nous prévoyons de faire la partie sur la création du labyrinthe.
+
+-- Jeudi 19/06/25 --
+
+13H45 : 
+Question : précision sur le sujet sur la conception du labyrinthe et explication sur les transformations images
+Mr DANIEL nous a expliqué la façon dont nous devions représentés les murs dans le labyrinthe à l'aide de cases contenant un nombre.
+On initialise ses cases à 15 puis lors des fusions on retire au nombre de la case la valeur du mur associé.
+Il nous a aussi parlé de la représentation textuelle qui peut être fait sur un tableau plus grand et pas besoin de l'alloué.
+Pour la transformation sur les images nous lui avons demandé une précision sur la formule donnée à appliquer pour effectuer une rotation.
+Cela nous a permis de mieux comprendre.
+Objectif : implémenter la représentation demandé pour les labyrinthes. Faire la représentation SDL.
+
+
