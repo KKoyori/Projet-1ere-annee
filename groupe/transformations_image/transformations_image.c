@@ -120,7 +120,7 @@ int main(void)
           }
           else if (key == SDLK_a)
           {
-            zoom_image_struct_base(&src_image, &dst_image, 2.0, 2.0);
+            zoom_image_struct_base(&src_image, &dst_image, 2.0, 2.0); // on peut modif les params 2.0
             SDL_BlitSurface(modified, NULL, image, NULL);
             SDL_DestroyTexture(texture);
             texture = SDL_CreateTextureFromSurface(renderer, image);
@@ -193,7 +193,7 @@ int main(void)
             printf("a : Zoom global 2x\n");
             printf("Clic gauche : Zoom local (Shift + clic gauche : Translation)\n");
             printf("Clic droit : Réinitialiser\n");
-            translate_image_struct(&src_image, &dst_image, -50.0, 50.0, clic_x, clic_y, attenuation);
+            translate_image_struct(&src_image, &dst_image, -50.0, 50.0, clic_x, clic_y, cible_zoom);
           }
           else
           {
@@ -207,9 +207,9 @@ int main(void)
             printf("Clic gauche : Zoom local (Shift + clic gauche : Translation)\n");
             printf("Clic droit : Réinitialiser\n");
             if (mode_inverse)
-              zoom_image_struct(&src_image, &dst_image, 2.0, 2.0, clic_x, clic_y, inverse_attenuation);
+              zoom_image_struct(&src_image, &dst_image, 2.0, 2.0, clic_x, clic_y, inverse_cible_zoom);
             else
-              zoom_image_struct(&src_image, &dst_image, 2.0, 2.0, clic_x, clic_y, attenuation);
+              zoom_image_struct(&src_image, &dst_image, 2.0, 2.0, clic_x, clic_y, cible_zoom);
           }
 
           SDL_BlitSurface(modified, NULL, image, NULL);

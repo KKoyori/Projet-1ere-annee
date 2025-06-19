@@ -22,19 +22,19 @@ typedef Point (*RotationFunc)(Point z_p, Point z0, double theta_max, double d0,
                               double d1, double dmax);
 
 // zoom
-double attenuation(double distance, double a_max);
-double inverse_attenuation(double distance, double a_max);
+double cible_zoom(double distance, double a_max);
+double inverse_cible_zoom(double distance, double a_max);
 void zoom_image_struct_base(const Image *src, Image *dst, double a_x, double a_y);
 void zoom_image_struct(const Image *src, Image *dst,
                        double a_x, double a_y,
                        int clic_x, int clic_y,
-                       double (*attenuation)(double, double));
+                       double (*fonction)(double, double));
 Image wrap_surface(SDL_Surface *surface);
 
 //translation
 void translate_image_struct(const Image *src, Image *dst, double trans_x,
                             double trans_y, int clic_x, int clic_y,
-                            double (*attenuation)(double, double));
+                            double (*fonction)(double, double));
 
 //rotation
 double deg2rad(double deg);
