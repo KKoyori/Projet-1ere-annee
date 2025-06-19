@@ -14,56 +14,57 @@
 #define FRAME_WIDTH 128
 #define FRAME_HEIGHT 128
 
-#define IDLE_FRAME_COUNT 6
-#define WALK_FRAME_COUNT 12
-#define SHOOT_FRAME_COUNT 4
-#define DEATH_FRAME_COUNT 5
+#define IDLE_NB_FRAME 6
+#define WALK_NB_FRAME 12
+#define SHOOT_NB_FRAME 4
+#define DEATH_NB_FRAME 5
 
-typedef enum { STATE_IDLE, STATE_WALK, STATE_SHOOT, STATE_DEATH } PlayerState;
+typedef enum { ETAT_IDLE, ETAT_WALK, ETAT_SHOOT, ETAT_DEATH } PlayerState;
 
-typedef struct {
-  SDL_Rect rect;
-  int velocityX;
-  int currentFrame;
-  int frameTimer;
-  PlayerState state;
-  SDL_RendererFlip flip;
-  bool isShooting;
-} Player;
+typedef struct Joueur {
+  SDL_Rect rect;          // Rectangle de position et taille du joueur
+  int vitesseX;           // Vitesse horizontale du joueur
+  int frameEnCours;       // Indice de la frame actuelle
+  int frameTimer;         // Compteur pour le changement de frame
+  PlayerState etat;       // État actuel du joueur
+  SDL_RendererFlip flip;  // Orientation du sprite (normal ou inversé)
+  bool estEnTrainDeTirer; // Indique si le joueur est en train de tirer
+} Joueur;
 
-int getFrameCount(PlayerState state) {
-  switch (state) {
-  case STATE_IDLE:
-    return IDLE_FRAME_COUNT;
-  case STATE_WALK:
-    return WALK_FRAME_COUNT;
-  case STATE_SHOOT:
-    return SHOOT_FRAME_COUNT;
-  case STATE_DEATH:
-    return DEATH_FRAME_COUNT;
+int getNbFrame(PlayerState etat) { // Retourne le nombre de frames pour l'état
+  switch (etat) {
+  case ETAT_IDLE:
+    return IDLE_NB_FRAME;
+  case ETAT_WALK:
+    return WALK_NB_FRAME;
+  case ETAT_SHOOT:
+    return SHOOT_NB_FRAME;
+  case ETAT_DEATH:
+    return DEATH_NB_FRAME;
   default:
-    return IDLE_FRAME_COUNT;
+    return IDLE_NB_FRAME;
   }
 }
 
-SDL_Texture *getTextureForState(PlayerState state, SDL_Texture *idle,
+SDL_Texture *getTexturePourEtat(PlayerState etat, SDL_Texture *idle,
                                 SDL_Texture *walk, SDL_Texture *shoot,
                                 SDL_Texture *death) {
-  switch (state) {
-  case STATE_IDLE:
+  switch (etat) {
+  case ETAT_IDLE:
     return idle;
-  case STATE_WALK:
+  case ETAT_WALK:
     return walk;
-  case STATE_SHOOT:
+  case ETAT_SHOOT:
     return shoot;
-  case STATE_DEATH:
+  case ETAT_DEATH:
     return death;
   default:
     return idle;
   }
 }
 
-float wrapOffset(float offset, int width) {
+float wrapOffset(float offset,
+                 int width) { // pour gérer la boucle infinie du background
   while (offset < -width)
     offset += width;
   while (offset >= 0)
@@ -71,7 +72,7 @@ float wrapOffset(float offset, int width) {
   return offset;
 }
 
-// --- Version texte simplifiée ---
+// -- Version texte simplifiée --
 void jeu_texte() {
 #define LINE_LENGTH 25
 #define BUILDING_HEIGHT 5
@@ -92,7 +93,6 @@ void jeu_texte() {
          "quitter/mourir.\n");
 
   while (1) {
-    // Affichage des immeubles - plusieurs lignes, de haut en bas
     for (int h = BUILDING_HEIGHT; h > 0; h--) {
       for (int i = 0; i < LINE_LENGTH; i++) {
         if (buildings[i] >= h) {
@@ -104,7 +104,7 @@ void jeu_texte() {
       printf("\n");
     }
 
-    // Affichage de la ligne du joueur
+    // Joueur
     for (int i = 0; i < LINE_LENGTH; i++) {
       if (i == position)
         printf(" A ");
@@ -241,151 +241,160 @@ int jeu_sdl() {
     }
   }
 
-  float bgOffsets[6] = {0};
+  float bgOffsets[6] = {0}; // Pour stocker les offsets des couches
 
-  Player player = {.rect = {SCREEN_WIDTH / 2 - FRAME_WIDTH / 2,
+  Joueur joueur = {.rect = {SCREEN_WIDTH / 2 - FRAME_WIDTH / 2,
                             SCREEN_HEIGHT - FRAME_HEIGHT, FRAME_WIDTH,
                             FRAME_HEIGHT},
-                   .velocityX = 0,
-                   .currentFrame = 0,
+                   .vitesseX = 0,
+                   .frameEnCours = 0,
                    .frameTimer = 0,
-                   .state = STATE_IDLE,
+                   .etat = ETAT_IDLE,
                    .flip = SDL_FLIP_NONE,
-                   .isShooting = false};
+                   .estEnTrainDeTirer = false};
 
-  SDL_Rect srcRect = {0, 0, FRAME_WIDTH, FRAME_HEIGHT};
+  SDL_Rect srcRect = {0, 0, FRAME_WIDTH,
+                      FRAME_HEIGHT}; // Rectangle source pour la texture
 
-  bool running = true;
+  bool program_on = true;
   SDL_Event event;
 
-  bool deathTriggered = false;
-  Uint32 deathStartTime = 0;
+  bool estMort = false;
+  Uint32 debutTempsMort = 0;
 
-  while (running) {
+  while (program_on) {
     while (SDL_PollEvent(&event)) {
       if (event.type == SDL_QUIT ||
           (event.type == SDL_KEYDOWN && event.key.keysym.sym == SDLK_ESCAPE)) {
-        running = false;
+        program_on = false;
       }
-      if (event.type == SDL_KEYDOWN && event.key.keysym.sym == SDLK_d) {
-        if (!deathTriggered) {
-          player.state = STATE_DEATH;
-          player.isShooting = false;
-          player.currentFrame = 0;
-          player.frameTimer = 0;
-          deathTriggered = true;
-          deathStartTime = SDL_GetTicks();
+      if (event.type == SDL_KEYDOWN &&
+          event.key.keysym.sym == SDLK_d) { // Touche D pour mourir
+        if (!estMort) {
+          joueur.etat = ETAT_DEATH;
+          joueur.estEnTrainDeTirer = false;
+          joueur.frameEnCours = 0;
+          joueur.frameTimer = 0;
+          estMort = true;
+          debutTempsMort = SDL_GetTicks();
         }
       }
     }
 
     const Uint8 *keystates = SDL_GetKeyboardState(NULL);
 
-    player.velocityX = 0;
-    if (!player.isShooting) {
+    joueur.vitesseX = 0; //
+    if (!joueur.estEnTrainDeTirer) {
       if (keystates[SDL_SCANCODE_LEFT]) {
-        player.velocityX = -PLAYER_SPEED;
-        if (player.state != STATE_DEATH) {
-          player.flip = SDL_FLIP_HORIZONTAL;
+        joueur.vitesseX = -PLAYER_SPEED;
+        if (joueur.etat != ETAT_DEATH) {
+          joueur.flip = SDL_FLIP_HORIZONTAL;
         }
       } else if (keystates[SDL_SCANCODE_RIGHT]) {
-        player.velocityX = PLAYER_SPEED;
-        if (player.state != STATE_DEATH) {
-          player.flip = SDL_FLIP_NONE;
+        joueur.vitesseX = PLAYER_SPEED;
+        if (joueur.etat != ETAT_DEATH) {
+          joueur.flip = SDL_FLIP_NONE;
         }
       }
     }
 
-    float parallaxFactors[6] = {0.15f, 0.3f, 0.525f, 0.75f, 1.05f, 1.35f};
+    float parallaxFactors[6] = {0.15, 0.3, 0.525, 0.75, 1.05, 1.35};
 
-    int bgWidth = 576;
-
-    if (player.state != STATE_DEATH) {
+    if (joueur.etat != ETAT_DEATH) {
       for (int i = 0; i < 6; ++i) {
-        bgOffsets[i] -= player.velocityX * parallaxFactors[i];
-        bgOffsets[i] = wrapOffset(bgOffsets[i], bgWidth);
+        bgOffsets[i] -= joueur.vitesseX * parallaxFactors[i];
+        bgOffsets[i] =
+            wrapOffset(bgOffsets[i], 576); // 576 est la largeur de l'écran
       }
     }
 
-    if (!deathTriggered) {
-      if (keystates[SDL_SCANCODE_SPACE] && !player.isShooting) {
-        player.state = STATE_SHOOT;
-        player.isShooting = true;
-        player.currentFrame = 0;
-        player.frameTimer = 0;
-      } else if (!player.isShooting) {
-        if (player.velocityX != 0) {
-          player.state = STATE_WALK;
+    if (!estMort) {
+      if (keystates[SDL_SCANCODE_SPACE] && !joueur.estEnTrainDeTirer) {
+        joueur.etat = ETAT_SHOOT;
+        joueur.estEnTrainDeTirer = true;
+        joueur.frameEnCours = 0;
+        joueur.frameTimer = 0;
+      } else if (!joueur.estEnTrainDeTirer) {
+        if (joueur.vitesseX != 0) {
+          joueur.etat = ETAT_WALK;
         } else {
-          player.state = STATE_IDLE;
+          joueur.etat = ETAT_IDLE;
         }
       }
     }
 
-    if (player.state != STATE_DEATH) {
-      player.rect.x += player.velocityX;
-      if (player.rect.x < 0)
-        player.rect.x = 0;
-      if (player.rect.x > SCREEN_WIDTH - FRAME_WIDTH)
-        player.rect.x = SCREEN_WIDTH - FRAME_WIDTH;
+    if (joueur.etat != ETAT_DEATH) {
+      joueur.rect.x += joueur.vitesseX;
+      if (joueur.rect.x < 0) // Pour éviter de sortir de l'écran (à gauche)
+        joueur.rect.x = 0;
+      if (joueur.rect.x > SCREEN_WIDTH - FRAME_WIDTH) // à droite
+        joueur.rect.x = SCREEN_WIDTH - FRAME_WIDTH;
     }
 
-    player.frameTimer++;
-    if (player.frameTimer >= 5) {
-      player.currentFrame++;
-      player.frameTimer = 0;
+    joueur.frameTimer++;
+    if (joueur.frameTimer >= 5) { // Changement de frame toutes les 5 itérations
+      joueur.frameEnCours++;      // On passe à la frame suivante
+      joueur.frameTimer = 0;
 
-      if (player.currentFrame >= getFrameCount(player.state)) {
-        if (player.state == STATE_DEATH) {
-          player.currentFrame = getFrameCount(STATE_DEATH) - 1;
-        } else if (player.isShooting) {
-          player.isShooting = false;
-          player.state = (player.velocityX != 0) ? STATE_WALK : STATE_IDLE;
-          player.currentFrame = 0;
+      if (joueur.frameEnCours >=
+          getNbFrame(joueur.etat)) {     // Si on a dépassé le nombre de frames
+        if (joueur.etat == ETAT_DEATH) { // Si on meurt
+          joueur.frameEnCours =
+              getNbFrame(ETAT_DEATH) -
+              1; // Dernière frame de mort (pour que le joueur reste mort)
+        } else if (joueur.estEnTrainDeTirer) { // Si on tire
+          joueur.estEnTrainDeTirer = false;
+          joueur.etat = ETAT_IDLE; // On revient à l'état idle après le tir
+          joueur.frameEnCours = 0;
         } else {
-          player.currentFrame = 0;
+          joueur.frameEnCours = 0;
         }
       }
     }
 
-    srcRect.x = player.currentFrame * FRAME_WIDTH;
-    srcRect.y = 0;
+    srcRect.x =
+        joueur.frameEnCours * FRAME_WIDTH; // Pour savoir quelle frame afficher
+    srcRect.y = 0; // Les frames sont sur une seule ligne
     srcRect.w = FRAME_WIDTH;
     srcRect.h = FRAME_HEIGHT;
 
-    SDL_RenderClear(renderer);
+    SDL_RenderClear(renderer); // On vide le renderer
 
-    for (int i = 0; i < 6; ++i) {
-      SDL_Rect dst1 = {(int)bgOffsets[i], 0, SCREEN_WIDTH, SCREEN_HEIGHT};
+    for (int i = 0; i < 6; ++i) { // Pour chaque couche de background
+      SDL_Rect dst1 = {
+          (int)bgOffsets[i], 0, SCREEN_WIDTH,
+          SCREEN_HEIGHT}; // Position de la première partie du background
       SDL_Rect dst2 = {(int)bgOffsets[i] + SCREEN_WIDTH, 0, SCREEN_WIDTH,
-                       SCREEN_HEIGHT};
+                       SCREEN_HEIGHT}; // Position de la seconde partie du
+                                       // background, décalée
       SDL_RenderCopy(renderer, bgLayers[i], NULL, &dst1);
       SDL_RenderCopy(renderer, bgLayers[i], NULL, &dst2);
     }
 
-    SDL_Texture *currentTexture = getTextureForState(
-        player.state, idleTexture, walkTexture, shootTexture, deathTexture);
+    SDL_Texture *currentTexture = getTexturePourEtat(
+        joueur.etat, idleTexture, walkTexture, shootTexture, deathTexture);
 
-    SDL_RenderCopyEx(renderer, currentTexture, &srcRect, &player.rect, 0, NULL,
-                     player.flip);
+    SDL_RenderCopyEx(renderer, currentTexture, &srcRect, &joueur.rect, 0, NULL,
+                     joueur.flip);
 
-    if (deathTriggered) {
+    if (estMort) {
       Uint32 now = SDL_GetTicks();
       SDL_Color white = {255, 255, 255, 255};
-      SDL_Surface *surface = TTF_RenderText_Blended(font, "GAME OVER", white);
+      SDL_Surface *surface = TTF_RenderText_Blended(
+          font, "GAME OVER", white); // On affiche "GAME OVER" en blanc
       if (!surface) {
         fprintf(stderr, "Erreur TTF_RenderText_Blended: %s\n", TTF_GetError());
       } else {
-        SDL_Texture *textTexture =
-            SDL_CreateTextureFromSurface(renderer, surface);
+        SDL_Texture *textTexture = SDL_CreateTextureFromSurface(
+            renderer, surface); // On transforme la surface en texture
         if (!textTexture) {
           fprintf(stderr, "Erreur SDL_CreateTextureFromSurface: %s\n",
                   SDL_GetError());
         } else {
-          SDL_Rect textRect;
+          SDL_Rect textRect; // Rectangle pour mettre le texte
           textRect.w = surface->w;
           textRect.h = surface->h;
-          textRect.x = (SCREEN_WIDTH - textRect.w) / 2;
+          textRect.x = (SCREEN_WIDTH - textRect.w) / 2; // au centre
           textRect.y = (SCREEN_HEIGHT - textRect.h) / 2;
 
           SDL_RenderCopy(renderer, textTexture, NULL, &textRect);
@@ -394,8 +403,8 @@ int jeu_sdl() {
         }
         SDL_FreeSurface(surface);
       }
-      if (now - deathStartTime >= 2000) {
-        running = false;
+      if (now - debutTempsMort >= 2000) { // Pour attendre 2s
+        program_on = false;               // On arrête le jeu
       }
     }
     SDL_RenderPresent(renderer);
