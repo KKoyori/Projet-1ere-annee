@@ -1,130 +1,127 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <time.h>
 
-// Structure pour représenter une arête
-struct Edge {
-    int src, dest, weight;
-};
+#define WIDTH 20  // Largeur du labyrinthe
+#define HEIGHT 10 // Hauteur du labyrinthe
 
-// Structure pour représenter un graphe
-struct Graph {
-    int V, E; // Nombre de sommets et d'arêtes
-    struct Edge* edges;
-};
+typedef struct {
+  int x1, y1, x2, y2; // Coordonnées des cellules connectées par l'arête
+  int weight;         // Poids de l'arête
+} Edge;
 
-// Structure pour représenter un sous-ensemble pour l'Union-Find
-struct Subset {
-    int parent;
-    int rank;
-};
+typedef struct {
+  int parent;
+  int rank;
+} Subset;
 
-// Fonction pour créer un graphe avec V sommets et E arêtes
-struct Graph* createGraph(int V, int E) {
-    struct Graph* graph = (struct Graph*)malloc(sizeof(struct Graph));
-    graph->V = V;
-    graph->E = E;
-    graph->edges = (struct Edge*)malloc(E * sizeof(struct Edge));
-    return graph;
+void initializeSubset(Subset subsets[], int size) {
+  for (int i = 0; i < size; i++) {
+    subsets[i].parent = i;
+    subsets[i].rank = 0;
+  }
 }
 
-// Trouver la racine d'un ensemble avec compression de chemin
-int find(struct Subset subsets[], int i) {
-    if (subsets[i].parent != i) {
-        subsets[i].parent = find(subsets, subsets[i].parent);
-    }
-    return subsets[i].parent;
+int find(Subset subsets[], int i) {
+  if (subsets[i].parent != i) {
+    subsets[i].parent = find(subsets, subsets[i].parent);
+  }
+  return subsets[i].parent;
 }
 
-// Union de deux ensembles
-void Union(struct Subset subsets[], int x, int y) {
-    int rootX = find(subsets, x);
-    int rootY = find(subsets, y);
+void unionSubsets(Subset subsets[], int x, int y) {
+  int rootX = find(subsets, x);
+  int rootY = find(subsets, y);
 
-    if (subsets[rootX].rank < subsets[rootY].rank) {
-        subsets[rootX].parent = rootY;
-    } else if (subsets[rootX].rank > subsets[rootY].rank) {
-        subsets[rootY].parent = rootX;
-    } else {
-        subsets[rootY].parent = rootX;
-        subsets[rootX].rank++;
-    }
+  if (rootX == rootY)
+    return;
+
+  if (subsets[rootX].rank < subsets[rootY].rank) {
+    subsets[rootX].parent = rootY;
+  } else if (subsets[rootX].rank > subsets[rootY].rank) {
+    subsets[rootY].parent = rootX;
+  } else {
+    subsets[rootY].parent = rootX;
+    subsets[rootX].rank++;
+  }
 }
 
-// Comparateur pour trier les arêtes par poids croissant
-int compareEdges(const void* a, const void* b) {
-    struct Edge* edgeA = (struct Edge*)a;
-    struct Edge* edgeB = (struct Edge*)b;
-    return edgeA->weight - edgeB->weight;
+int compareEdges(const void *a, const void *b) {
+  return ((Edge *)a)->weight - ((Edge *)b)->weight;
 }
 
-// Algorithme de Kruskal
-void kruskalMST(struct Graph* graph) {
-    int V = graph->V;
-    struct Edge result[V]; // Stocker les arêtes du MST
-    int e = 0; // Compteur pour les arêtes du MST
-    int i = 0; // Compteur pour les arêtes triées
+void generateMaze(char maze[2 * HEIGHT + 1][2 * WIDTH + 1]) {
+  Edge edges[HEIGHT * WIDTH * 2];
+  int edgeCount = 0;
 
-    // Trier les arêtes par poids croissant
-    qsort(graph->edges, graph->E, sizeof(graph->edges[0]), compareEdges);
-
-    // Allouer de la mémoire pour les sous-ensembles
-    struct Subset* subsets = (struct Subset*)malloc(V * sizeof(struct Subset));
-
-    for (int v = 0; v < V; ++v) {
-        subsets[v].parent = v;
-        subsets[v].rank = 0;
+  // Initialisation des arêtes entre cellules adjacentes
+  for (int y = 0; y < HEIGHT; y++) {
+    for (int x = 0; x < WIDTH; x++) {
+      if (x < WIDTH - 1) { // Arête horizontale
+        edges[edgeCount++] = (Edge){x, y, x + 1, y, rand()};
+      }
+      if (y < HEIGHT - 1) { // Arête verticale
+        edges[edgeCount++] = (Edge){x, y, x, y + 1, rand()};
+      }
     }
+  }
 
-    while (e < V - 1 && i < graph->E) {
-        struct Edge nextEdge = graph->edges[i++];
+  // Trier les arêtes par poids pour Kruskal
+  qsort(edges, edgeCount, sizeof(Edge), compareEdges);
 
-        int x = find(subsets, nextEdge.src);
-        int y = find(subsets, nextEdge.dest);
+  // Initialiser Union-Find
+  Subset subsets[WIDTH * HEIGHT];
+  initializeSubset(subsets, WIDTH * HEIGHT);
 
-        if (x != y) {
-            result[e++] = nextEdge;
-            Union(subsets, x, y);
-        }
+  // Initialiser le labyrinthe avec des murs partout
+  for (int y = 0; y < 2 * HEIGHT + 1; y++) {
+    for (int x = 0; x < 2 * WIDTH + 1; x++) {
+      maze[y][x] = (y % 2 == 0 || x % 2 == 0) ? '#' : ' ';
     }
+  }
 
-    printf("Les arêtes de l'arbre couvrant de poids minimal sont:\n");
-    for (i = 0; i < e; ++i) {
-        printf("(%d, %d) -> poids %d\n", result[i].src, result[i].dest, result[i].weight);
+  // Construire l'arbre couvrant (labyrinthe sans cycles)
+  for (int i = 0; i < edgeCount; i++) {
+    Edge e = edges[i];
+    int cell1 = e.y1 * WIDTH + e.x1;
+    int cell2 = e.y2 * WIDTH + e.x2;
+
+    if (find(subsets, cell1) != find(subsets, cell2)) {
+      unionSubsets(subsets, cell1, cell2);
+
+      // Supprimer le mur entre les deux cellules
+      if (e.x1 != e.x2) { // Mur horizontal à enlever
+        maze[2 * e.y1 + 1][2 * e.x1 + 2] = ' ';
+      } else { // Mur vertical à enlever
+        maze[2 * e.y1 + 2][2 * e.x1 + 1] = ' ';
+      }
     }
+  }
+}
 
-    free(subsets);
+// Affichage amélioré du labyrinthe
+void printMaze(char maze[2 * HEIGHT + 1][2 * WIDTH + 1]) {
+  for (int y = 0; y < 2 * HEIGHT + 1; y++) {
+    for (int x = 0; x < 2 * WIDTH + 1; x++) {
+      if (maze[y][x] == '#') {
+        printf("█"); // Mur
+      } else {
+        printf(" "); // Passage
+      }
+    }
+    printf("\n");
+  }
 }
 
 int main() {
-    int V = 4; // Nombre de sommets
-    int E = 5; // Nombre d'arêtes
-    struct Graph* graph = createGraph(V, E);
+  srand(time(NULL)); // Initialiser le générateur aléatoire
 
-    // Ajouter des arêtes
-    graph->edges[0].src = 0;
-    graph->edges[0].dest = 1;
-    graph->edges[0].weight = 10;
+  char maze[2 * HEIGHT + 1][2 * WIDTH + 1];
 
-    graph->edges[1].src = 0;
-    graph->edges[1].dest = 2;
-    graph->edges[1].weight = 6;
+  generateMaze(maze);
 
-    graph->edges[2].src = 0;
-    graph->edges[2].dest = 3;
-    graph->edges[2].weight = 5;
+  printf("Labyrinthe généré avec Kruskal (sans cycles) :\n");
+  printMaze(maze);
 
-    graph->edges[3].src = 1;
-    graph->edges[3].dest = 3;
-    graph->edges[3].weight = 15;
-
-    graph->edges[4].src = 2;
-    graph->edges[4].dest = 3;
-    graph->edges[4].weight = 4;
-
-    kruskalMST(graph);
-
-    free(graph->edges);
-    free(graph);
-
-    return 0;
+  return 0;
 }
