@@ -4,6 +4,7 @@
         "transformations_images.h": "c",
         "random": "c",
         "graphe_couple": "c",
-        "graphe.h": "c"
+        "graphe.h": "c",
+        "sdl.h": "c"
     }
 }
