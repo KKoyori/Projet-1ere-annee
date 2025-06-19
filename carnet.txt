@@ -82,7 +82,7 @@ Nous prévoyons de réutiliser ceci pour le jeu vidéo avec des sprites différe
 Nous envisageons aussi de mettre des ennemis dans le labyrinthe et de faire plusieurs niveaux avec une sortie représentée sous la forme d'un sprite d'une échelle.
 Cela nous permettrait de créer plusieurs niveaux.
 
-Objectifspour demain : 
+Objectifs pour demain : 
 Implémenter les différents parcours de graphes demandés.
 Finaliser les préparations de la soutenance pendant la pause du midi.
 Commencer à réfléchir aux sprites à choisir pour le jeu vidéo.
