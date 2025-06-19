@@ -1,0 +1,16 @@
+# Fichiers binaires
+a.out
+*.exe
+*.out
+*.o
+*.obj
+
+# Sauvegardes d'éditeurs
+*~
+*.swp
+
+# Répertoires de compilation
+/build/
+/bin/
+/debug/
+/release/
