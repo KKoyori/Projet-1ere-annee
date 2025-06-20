@@ -118,7 +118,7 @@ void crea_laby(char laby[2 * HEIGHT + 1][2 * WIDTH + 1],
   int i = 0;
 
   // Construire l'arbre couvrant (labyrinthe sans cycles) : Kruskal
-  while (i != nb_arete + 1) {
+  while (i != nb_arete) {
     arete e = aretes[i];
     int case1 = e.x1 * WIDTH + e.y1;
     int case2 = e.x2 * WIDTH + e.y2;
@@ -156,7 +156,7 @@ void crea_laby(char laby[2 * HEIGHT + 1][2 * WIDTH + 1],
         laby[2 * e.x1 + 2][2 * e.y1 + 1] = ' ';
       }
     } else {
-      aretes[i] = aretes[nb_arete];
+      aretes[i] = aretes[nb_arete - 1];
       nb_arete--;
     }
     // printlaby(laby);

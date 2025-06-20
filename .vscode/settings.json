@@ -5,6 +5,7 @@
         "random": "c",
         "graphe_couple": "c",
         "graphe.h": "c",
-        "sdl.h": "c"
+        "sdl.h": "c",
+        "stdlib.h": "c"
     }
 }

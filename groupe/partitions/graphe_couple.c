@@ -6,25 +6,23 @@
 #define NB_MAX_ARETES (TAILLE_MAX * (TAILLE_MAX - 1) / 2)
 
 // Couleurs pour Graphviz
-char *couleurs[] = {"red", "blue", "green", "yellow", "orange",
-                    "purple", "cyan", "magenta", "brown", "pink"};
+char *couleurs[] = {"red",    "blue", "green",   "yellow", "orange",
+                    "purple", "cyan", "magenta", "brown",  "pink"};
 
-typedef struct
-{
+typedef struct {
   int nb_noeuds;
   int nb_aretes;
   int tab[NB_MAX_ARETES][2];
-} graphe; //nouvelle structure avec des aretes
+} graphe; // nouvelle structure avec des aretes
 
-void genererGrapheAleatoire(graphe *g, int taille)
-{
+void genererGrapheAleatoire(graphe *g, int taille) {
   g->nb_noeuds = taille;
   g->nb_aretes = 0;
-  for (int i = 0; i < taille; i++)
-  {
-    for (int j = 0; j < i; j++)
-    {
-      if (rand() % 12 == 1 && g->nb_aretes < NB_MAX_ARETES) //on va donner des aretes aléatoires avec une proba de 1/12
+  for (int i = 0; i < taille; i++) {
+    for (int j = 0; j < i; j++) {
+      if (rand() % 12 == 1 &&
+          g->nb_aretes < NB_MAX_ARETES) // on va donner des aretes aléatoires
+                                        // avec une proba de 1/12
       {
         g->tab[g->nb_aretes][0] = i;
         g->tab[g->nb_aretes][1] = j;
@@ -48,25 +46,23 @@ void afficherClasses(int tab[], int taille)
 void afficherGraphe(graphe *g)
 {
   printf("Liste des arêtes du graphe :\n");
-  for (int i = 0; i < g->nb_aretes; i++)
-  {
+  for (int i = 0; i < g->nb_aretes; i++) {
     printf("%d -- %d\n", g->tab[i][0], g->tab[i][1]);
   }
 }
 
-void creerPartition(int tab[], int hauteur[], int taille) //meme fonction que précédement
+void creerPartition(int tab[], int hauteur[],
+                    int taille) // meme fonction que précédement
 {
-  for (int i = 0; i < taille; i++)
-  {
+  for (int i = 0; i < taille; i++) {
     tab[i] = i;
     hauteur[i] = 1;
   }
 }
 
-int trouverRacine(int tab[], int x) //meme fonction que précédement
+int trouverRacine(int tab[], int x) // meme fonction que précédement
 {
-  if (tab[x] != x)
-  {
+  if (tab[x] != x) {
     return trouverRacine(tab, tab[x]);
   }
   return tab[x];
@@ -77,10 +73,8 @@ void fusionner(int tab[], int hauteur[], int x, int y)
   int rx = trouverRacine(tab, x);
   int ry = trouverRacine(tab, y);
 
-  if (rx != ry)
-  {
-    if (hauteur[rx] > hauteur[ry])
-    {
+  if (rx != ry) {
+    if (hauteur[rx] > hauteur[ry]) {
       tab[ry] = rx;
       printf("%d = %d\n", tab[ry], rx);
     }
@@ -107,8 +101,7 @@ void regrouperParClasse(int tab[], int taille, int classes[TAILLE_MAX][TAILLE_MA
 
   *nbClasses = 0;
 
-  for (int i = 0; i < taille; i++)
-  {
+  for (int i = 0; i < taille; i++) {
     int racine = trouverRacine(tab, i);
 
     int classeIndex = racineToClasse[racine];
@@ -187,11 +180,9 @@ void ecrireGraphvizParClasse(int nbClasses, int classes[TAILLE_MAX][TAILLE_MAX],
   }
 }
 
-
-void fusionArretes(graphe *g, int tab[], int hauteur[]) //remplace fusionAlea
+void fusionArretes(graphe *g, int tab[], int hauteur[]) // remplace fusionAlea
 {
-  for (int i = 0; i < g->nb_aretes; i++)
-  {
+  for (int i = 0; i < g->nb_aretes; i++) {
     int u = g->tab[i][0];
     int v = g->tab[i][1];
     fusionner(tab, hauteur, u, v);
