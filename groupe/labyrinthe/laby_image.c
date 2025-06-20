@@ -255,7 +255,7 @@ void afficher_arete(arete a) {
 void charger_textures(SDL_Renderer *renderer, SDL_Texture *textures[16]) {
   char filename[40];
   for (int i = 0; i < 16; i++) {
-    sprintf(filename, "sprite_swamp/Tiles/%d.png", i);
+    sprintf(filename, "sprite_classique/%d.png", i);
     SDL_Surface *surface = IMG_Load(filename);
     if (!surface) {
       printf("Erreur chargement %s: %s\n", filename, IMG_GetError());
@@ -317,7 +317,7 @@ int main() {
           (e.type == SDL_KEYDOWN && e.key.keysym.sym == SDLK_ESCAPE))
         quit = 1;
     }
-
+    SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
     SDL_RenderClear(renderer);
     afficher_labyrinthe(renderer, textures, matrice);
     SDL_RenderPresent(renderer);
