@@ -16,15 +16,30 @@ graphe init_graphe(int nb_arete, arete aretes[nb_arete]) {
   return G;
 }
 
+void afficher_tab(int tab[HEIGHT * WIDTH]) {
+  for (int i = 0; i < HEIGHT; i++) {
+    for (int j = 0; j < WIDTH; j++) {
+      printf("%d ", tab[i * WIDTH + j]);
+    }
+    printf("\n");
+  }
+}
+
+// faire une fonction trouve min dans le tableau d'arêtes si !=est_dans(tasmin)
+
 void Dijkstra(graphe G, int sommets[HEIGHT * WIDTH], int som_dep) {
   TasMin tas;
   tas.taille = 0;
+  int predecesseur[HEIGHT * WIDTH];
   int distance[HEIGHT * WIDTH];
   for (int i = 0; i < HEIGHT; i++) {
     for (int j = 0; j < WIDTH; j++) {
-      distance[i] = -1;
+      distance[i * WIDTH + j] = -1;
+      predecesseur[i * WIDTH + j] = i * WIDTH + j;
     }
   }
+  // afficher_tab(distance);
+  // afficher_tab(predecesseur);
   distance[som_dep] = 0;
   while (tas.taille != (HEIGHT * WIDTH)) {
     // choisir un sommet a hors de P de plus petite distance d[a]
@@ -54,10 +69,10 @@ int main() {
   int sommets[HEIGHT * WIDTH];
   for (int i = 0; i < HEIGHT; i++) {
     for (int j = 0; j < WIDTH; j++) {
-      sommets[i] = i * HEIGHT + j;
-      printf("%d ", sommets[i]);
+      sommets[i * WIDTH + j] = i * WIDTH + j;
+      // printf("%d ", sommets[i * WIDTH + j]);
     }
-    printf("\n");
+    // printf("\n");
   }
 
   graphe G = init_graphe(nb_ar, aretes);
