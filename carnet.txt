@@ -9,6 +9,7 @@ résolu grâce à son aide.
 -- Maxime :
 - redécouverte SDL + manipulation de fenêtres grâce au cours
 pas de difficultés particulières
+-- Marin : exercice sur la gestion des fenêtres
 
 Ce matin nous avons individuellement produits des codes pour manipuler les fenêtres.
 Cette après-midi, nous prévoyons d'essayer de créer des jeux en SDL à l'aide de formes géométriques.
@@ -33,6 +34,15 @@ réponse : oui, c'est améliorable pour faire un jeu par exemple
 - difficulté rencontrée : faire disparaître les briques à chaque fois qu'il y a collision
 - solution : faire une structure de brique avec un booléen, si true : on display la brique, si false, on ne la display pas.
 
+-- Marin :
+- création d'une animation avec une balle :
+1) dessin sur un rendu avec des formes géométriques
+2) la balle rebondit sur les murs (il faut faire attention aux collisions)
+3) si la balle touche un rebord, sa taille augmente
+4) on peut augmenter sa vitesse ou la réduire
+5) la taille de la fenêtre est modifiable pendant l'animation
+- difficulté : faire la trainée de la balle
+- solution : créer un tableau circulaire objecti où on stocke les positions
 
 Cet après-midi, nous avons chacun fini notre jeu.
 Demain nous prévoyons de faire la partie sur la manipulation des textures.
@@ -52,6 +62,9 @@ bonus : découverte du alt + DOWN/UP & conseils pour optimiser un code, le rendr
 et des animations dans une fenêtre SDL
 - pas de difficultés particulières puisque j'ai fait des tests de fonctions du cours
 
+-- Marin :
+- test des fonctions du poly, j'ai quand même eu assez de mal à comprendre tout ce qu'elles font
+
 # Après-midi #
 
 15h00 : question par rapport à un bug lors de l'animation du sprite
@@ -69,10 +82,23 @@ Demain nous commencerons le travail de groupe sur les transformations du plan.
 
 -- Maxime :
 - création d'un "mini jeu" avec un background en parallaxe et une animation de sprite
-- difficultée rencontrée : tout faire d'un coup
-- solution : créer un fichier pour l'animation du personnage, un autre pour le background et la parallaxe,
+- difficultées rencontrées : 
+1) tout faire d'un coup
+-> solution : créer un fichier pour l'animation du personnage, un autre pour le background et la parallaxe,
 puis les fusionner. 
+2) faire le parallaxe ;
+-> en fait le problème est que je chargeais tous les sprite que j'avais récupérées pour faire le background,
+sauf que l'un de ces sprites était le background entier, donc la parallaxe ne fonctionnait pas car c'était 1 seule image qui était chargée en plus de tous les autres sprites
+je suis resté bloqué au moins 1 h sur ce problème alors qu'il suffisait d'enlever 1 load de texture (le mauvais).
 
+-- Marin :
+- mise en place d'une animation :
+1) le personnage peut bouger de gauche à droite, tirer et mourir
+2) le fond est un fond avec 6 couches en paralaxe
+- difficultés :
+1) code très lourd à mettre en place en  terme de réflexion (j'ai eu bcp de mal avec la SDL)
+2) mettre en place le paralaxe, avec les facteurs pour chaque couches
+solution : j'ai mis en place un tableau dans lequel je mets le facteur de vitesse pour chaque couche
 
 ---- Mercredi 18/06/25 ----
 
@@ -89,9 +115,14 @@ Cette après-midi, nous prévoyons de finir cette partie ainsi que de faire la s
 - tentative de faire des transformation d'image, en particulier une rotation dans une région
 - Mise en place d'un menu pour 2 rotations (on choisit celle qui nous intéresse)
 - difficultés rencontrées :
-1) comprendre les fonctions de rotation (--> demande d'aide à Mr YJD)
+1) comprendre les fonctions de rotation (--> demande d'aide à Mr Daniel)
 2) garder les couleurs de l'image (--> les conserver dans un tableau)
 
+-- Marin :
+- difficulté :
+1) j'ai eu beaucoup de mal avec les transformations d'image
+2) comprendre les fonctions données dans le poly
+J'ai seulement réussi à faire la translation simple de l'image entière
 
 # Après-midi #
 
@@ -105,7 +136,7 @@ puis on recommence jusqu'à avoir fini.
 
 16h20:
 Question : précision sur le sujet sur la structure de partition
-Explication de Mr DANIEL : faire une matrice d'adjacence aléatoire puis la parcourir
+Explication de Mr DANIEL : faire "une matrice d'adjacence aléatoire puis la parcourir
 faire une fusion avec les deux points quand un 1 est rencontré
 à partir de cet arbre faire un graph connexe et donner les composantes.
 Objectif : changer notre implémentation où nous faisions d'abord le tableau puis la matrice.
@@ -117,6 +148,11 @@ Objectif : changer notre implémentation où nous faisions d'abord le tableau pu
 - assez grosse difficulté sur l'implémentation
 -> pas de solution particulière, ça a juste pris du temps.
 + beaucoup de travail ensembles car debug compliqué
+
+-- Marin :
+-commencé à faire le diapo
+- implémentation de partition avec des marqueurs
+
 
 Cette après-midi, nous avons complétement terminé la partie sur les transformations du plan.
 Nous avons aussi terminé la partie qui été prévue sur la structure de partitions.
@@ -142,12 +178,21 @@ Objectif : implémenter la représentation demandée pour les labyrinthes. Faire
 - Affichage de ce dernier grâce à un tableau 2 fois plus grands
 (dans l'algo, on a que des murs dans le tableau et quand on trouve une arête intéressante alors on "casse le mur")
 
+-- Marin : 
+- Recherche des sprites à utiliser
+- J'avais trouvé des sprites avec un effet de 2,5 dimensions mais nous avions mal compris comment il fallait représenter les labyrinthes en SDL
+- Nouveau sprite à utiliser
+- Aide pour Maxime sur les méthodes à utiliser pour représenter le tableau en mémoire
+
 
 # Après-midi #
 
 -- Maxime : (fait à plusieurs)
 - récupération du tableau d'arêtes lors de l'algorithme de Kruskal
 - durant ce même algo, on récupère la matrice où chaque nombre représente une case entourée de différents murs
+
+-- Marin :
+- aide Maxime
 
 
 Aujourd'hui nous avons implémenté un labyrinthe suivant la logique des partitions vues précédement et en utilisant Kruskal.
@@ -173,7 +218,12 @@ Commencer à réfléchir aux sprites à choisir pour le jeu vidéo.
 - implémentation du tas binaire (ici tas min)
 - début de recherche d'implémentation de Dijkstra
 
+-- Marin 
+- mise en place d'un premier programme pour pouvoir récupérer le graphe créé par l'algo de Fisher-Yates, en utilisant une structure graphe_couple
+pour ensuite avoir le graphe entier du labyrinthe aléatoire
 
 Ce matin, nous avons détecté un problème dans une fonction précédemment faite que nous souhaitions utiliser,
 nous avons donc dû fix ce problème.
 + implémentation de tas binaire, arbre binaire de recherche et "file circulaire"
+
+
