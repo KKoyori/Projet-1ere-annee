@@ -9,7 +9,12 @@ résolu grâce à son aide.
 -- Maxime :
 - redécouverte SDL + manipulation de fenêtres grâce au cours
 pas de difficultés particulières
+
 -- Marin : exercice sur la gestion des fenêtres
+
+-- Lucas :
+- manipulations de fenêtres SDL, possibilité de la redimensionner, la bouger, la fermer ...
+- pas de difficultés particulières
 
 Ce matin nous avons individuellement produits des codes pour manipuler les fenêtres.
 Cette après-midi, nous prévoyons d'essayer de créer des jeux en SDL à l'aide de formes géométriques.
@@ -44,6 +49,20 @@ réponse : oui, c'est améliorable pour faire un jeu par exemple
 - difficulté : faire la trainée de la balle
 - solution : créer un tableau circulaire objecti où on stocke les positions
 
+-- Lucas :
+- Création d'un jeu style Pac-Man
+. implémentation de carrés représentants Pac-man et les ennemis
+. Possibilité de contrôler Pac-man en utilisant les flèches (SDLK)
+. fonction pour faire bouger les ennemis aléatoirement (sauf dans le mur)
+. fonction pour gérer les collisions entre les ennemis et Pac-man
+. création d'un labyrinthe unique
+- Résultat :
+. Jeu jouable
+. améliorable en réglant l'IA des ennemis qui se déplacent aléatoirement
+- difficultés rencontrées : 
+. la gestion des collisions un peu technique à gérer à cause des swaps entre les ennemis et Pac-man
+. Sinon utilisation du cours pour les rendus donc pas de difficultés particulières
+
 Cet après-midi, nous avons chacun fini notre jeu.
 Demain nous prévoyons de faire la partie sur la manipulation des textures.
 
@@ -64,6 +83,12 @@ et des animations dans une fenêtre SDL
 
 -- Marin :
 - test des fonctions du poly, j'ai quand même eu assez de mal à comprendre tout ce qu'elles font
+
+-- Lucas :
+- essais des fonctions du cours pour comprendre le travail à réaliser
+- commencement de l'affichage du sprite (le faire bouger tout seul)
+- animer le sprite
+- pas de difficultés particulières j'ai essentiellement utilisé les fonctions données pour cette étape
 
 # Après-midi #
 
@@ -100,6 +125,25 @@ je suis resté bloqué au moins 1 h sur ce problème alors qu'il suffisait d'enl
 2) mettre en place le paralaxe, avec les facteurs pour chaque couches
 solution : j'ai mis en place un tableau dans lequel je mets le facteur de vitesse pour chaque couche
 
+-- Lucas :
+- mise en place d'un fond derrière le personnage
+- mise en place des déplacements du joueur par l'utilisateur
+- mise en place du parallax
+- mise en place d'un slime qui jouera le rôle d'ennemi
+- possibilité de controller totalement le joueur avec un saut aussi
+- but du jeu : sauter au dessus du slime
+- mise en place des hitbox
+- le slime se déplace de plus en plus vite pour ajouter de la difficulté au jeu
+- difficultés rencontrées :
+. pour le parallax certains layers (couches) se mettaient devant les autres 
+. j'ai résolu le problème grâce aux membres de mon groupe
+. Pour gérer les collisions entre le slime et mon perso
+. une recherche internet (chatGPT) m'a donné l'idée d'utiliser des hitbox visuelles pour debug
+. J'ai ensuite pu adapté la hitbox réelle à l'aide des rectangles visuels
+- Résultat :
+. Un jeu avec des layers qui se déplacent à des vitesses différentes
+. game over quand on touche le slime qui se déplace de plus en plus vite
+
 ---- Mercredi 18/06/25 ----
 
 
@@ -123,6 +167,16 @@ Cette après-midi, nous prévoyons de finir cette partie ainsi que de faire la s
 1) j'ai eu beaucoup de mal avec les transformations d'image
 2) comprendre les fonctions données dans le poly
 J'ai seulement réussi à faire la translation simple de l'image entière
+
+-- Lucas :
+- mise en place du zoom pour les transformations d'image
+- utilisation d'un zoom normale (j'ai utilisé la formule donnée pour celui-ci)
+- mise en place d'un zoom différent suite à une explication de Mr. DANIEL
+- pour celui-ci j'ai utilisé une formule trouvée sur internet et je l'ai implémenté
+- la seule difficulté ici était de trouver la bonne formule pour faire un zoom comme je l'avais pensé
+- aussi des difficultés pour comprendre il m'a fallu beaucoup de temps
+- on peut ensuite l'intégrer simplement en appliquant la formule aux coordonnées destinations
+- et en utilisant la formule permettant d'afficher le zoom résultat (avec un paramètre prenant un pointeur de fonction en argument)
 
 # Après-midi #
 
@@ -150,8 +204,21 @@ Objectif : changer notre implémentation où nous faisions d'abord le tableau pu
 + beaucoup de travail ensembles car debug compliqué
 
 -- Marin :
--commencé à faire le diapo
+- commencé à faire le diapo
 - implémentation de partition avec des marqueurs
+
+-- Lucas :
+- Finalisation du travail sur les transformations d'images (ENSEMBLE)
+- mise en commun des différentes transformations réalisées dans un même dossier (ENSEMBLE)
+- difficultés rencontrées : 
+. Adapter au mieux chaque fonction et éviter de se répéter
+- Début du travail sur les partitions : (ENSEMBLE)
+- difficultés rencontrées :
+. compréhension de ce qu'il fallait faire avec la matrice
+. choix de la bonne structure
+. Nous pensions ne pas faire le travail correctement mais au final cela correspondait, nous avons donc perdu du temps à cause de cela
+. implémentation d'une façon de représenter le graphe avec des arêtes (ENSEMBLE)
+. reprise de quasiment toutes les fonctions précédentes
 
 
 Cette après-midi, nous avons complétement terminé la partie sur les transformations du plan.
@@ -174,7 +241,7 @@ Objectif : implémenter la représentation demandée pour les labyrinthes. Faire
 -- Maxime :
 - Création aléatoire d'un labyrinthe
 - implémentation kruskal
-- implémentation fisher yate
+- implémentation fisher yates
 - Affichage de ce dernier grâce à un tableau 2 fois plus grands
 (dans l'algo, on a que des murs dans le tableau et quand on trouve une arête intéressante alors on "casse le mur")
 
@@ -184,6 +251,11 @@ Objectif : implémenter la représentation demandée pour les labyrinthes. Faire
 - Nouveau sprite à utiliser
 - Aide pour Maxime sur les méthodes à utiliser pour représenter le tableau en mémoire
 
+-- Lucas :
+- implémentation de Kruskal avec une probabilité p de quand même casser le mur
+- création d'un algo en parallèle de Maxime que nous n'avons finalement pas retenu
+- l'algo permettait d'afficher différemment le labyrinthe en version textuelle
+- Kruskal + fisher-Yates
 
 # Après-midi #
 
@@ -193,7 +265,17 @@ Objectif : implémenter la représentation demandée pour les labyrinthes. Faire
 
 -- Marin :
 - aide Maxime
+- en parallele implémentation de la partie SDL avec les sprites
 
+-- Lucas :
+- aide Maxime
+- résolution de bugs (FAIT ENSEMBLE)
+. quand nous étions sur les machines ISIMA tout avait l'air de bien marcher
+. cependant sur nos machines personnelles nous nous sommes rendus compte d'un bug
+. nous avons donc debuggé avec Valgrind qui a été très efficace car nous avons trouvé le problème assez rapidement
+. Le problème venait que nous allions trop loin dans un tableau
+. ChatGPT nous a beaucoup aidé a debbugé grâce au résultat que nous donnait Valgrind
+. Cela nous a permis de mieux comprendre le problème et le résoudre simplement.
 
 Aujourd'hui nous avons implémenté un labyrinthe suivant la logique des partitions vues précédement et en utilisant Kruskal.
 Nous avons pu créer une partie textuelle fonctionnelle ainsi que deux parties SDL :
@@ -225,5 +307,12 @@ pour ensuite avoir le graphe entier du labyrinthe aléatoire
 Ce matin, nous avons détecté un problème dans une fonction précédemment faite que nous souhaitions utiliser,
 nous avons donc dû fix ce problème.
 + implémentation de tas binaire, arbre binaire de recherche et "file circulaire"
+
+-- Lucas
+- Mise en place d'une file circulaire
+- continuer le diapo
+- résolution d'un bug dans graphe_couple.car
+- Résultat : fonctionnel et répond à la problématique
+
 
 
