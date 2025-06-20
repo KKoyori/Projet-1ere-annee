@@ -21,5 +21,6 @@ void queueRemove(queue * q);
 void queueDestroy(queue * q);
 int queueSize(queue * q);
 void queueDisplay(queue * q);
+void testCircular(queue *q);
 
 #endif

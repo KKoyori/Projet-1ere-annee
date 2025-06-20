@@ -29,9 +29,9 @@ void queueAdd(queue *q, int v) {
     elt->value = v;
     if (queueIsEmpty(q)) {
       elt->previous = NULL;
-      elt->next = NULL;
       q->head = elt;
       q->tail = elt;
+      elt->next = elt;
       q->size = 1;
     } else {
       q->size = q->size + 1;
@@ -39,6 +39,7 @@ void queueAdd(queue *q, int v) {
       elt->previous = NULL;
       q->head->previous = elt;
       q->head = elt;
+      q->tail->next = q->head;
     }
   }
 }
@@ -58,7 +59,7 @@ void queueRemove(queue *q) {
     if (q->size == 0) {
       q->head = NULL;
     } else {
-      q->tail->next = NULL;
+      q->tail->next = q->head;
     }
     free(elt);
   }
@@ -88,5 +89,18 @@ void queueDisplay(queue *q) {
       elt = elt->previous;
     }
     printf("\n");
+  }
+}
+
+void testCircular(queue *q) {
+  if (queueIsEmpty(q)) {
+    printf("file vide\n");
+    return;
+  }
+
+  if (q->tail->next == q->head) {
+    printf("✅ La file est bien circulaire (tail->next == head)\n");
+  } else {
+    printf("❌ La file n'est pas circulaire (tail->next != head)\n");
   }
 }
