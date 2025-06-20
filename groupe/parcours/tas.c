@@ -3,13 +3,13 @@
 #include <stdlib.h>
 
 // Fonction pour retourner l'indice du parent
-int parent(int i) { return (i - 1) / 2; }
+int parent_tas(int i) { return (i - 1) / 2; }
 
 // Fonction pour retourner l'indice de l'enfant gauche
-int gauche(int i) { return 2 * i + 1; }
+int gauche_tas(int i) { return 2 * i + 1; }
 
 // Fonction pour retourner l'indice de l'enfant droit
-int droite(int i) { return 2 * i + 2; }
+int droite_tas(int i) { return 2 * i + 2; }
 
 // Fonction pour échanger deux éléments dans le tableau
 void echanger(int *a, int *b) {
@@ -20,17 +20,17 @@ void echanger(int *a, int *b) {
 
 // Fonction pour remonter un élément à sa place correcte
 void monter(TasMin *tas, int i) {
-  while (i > 0 && tas->tab[parent(i)] > tas->tab[i]) {
-    echanger(&tas->tab[i], &tas->tab[parent(i)]);
-    i = parent(i);
+  while (i > 0 && tas->tab[parent_tas(i)] > tas->tab[i]) {
+    echanger(&tas->tab[i], &tas->tab[parent_tas(i)]);
+    i = parent_tas(i);
   }
 }
 
 // Fonction pour descendre un élément à sa place correcte
 void descendre(TasMin *tas, int i) {
   int min = i;
-  int g = gauche(i);
-  int d = droite(i);
+  int g = gauche_tas(i);
+  int d = droite_tas(i);
 
   if (g < tas->taille && tas->tab[g] < tas->tab[min]) {
     min = g;
@@ -76,6 +76,16 @@ void afficher_tas(TasMin *tas) {
   printf("\n");
 }
 
+int est_dans(TasMin *tas, int x) {
+  // return 1 si est présent, 0 sinon
+  for (int i = 0; i < tas->taille; i++) {
+    if (tas->tab[i] == x) {
+      return 1;
+    }
+  }
+  return 0;
+}
+
 // Exemple d'utilisation
 int main() {
   TasMin tas;
@@ -86,6 +96,8 @@ int main() {
   inserer(&tas, 15);
   inserer(&tas, 30);
   inserer(&tas, 5);
+
+  printf("%d \n", est_dans(&tas, 5));
 
   printf("Tas après insertion : ");
   afficher_tas(&tas);

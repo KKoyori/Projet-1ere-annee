@@ -5,8 +5,9 @@ typedef struct {
   int taille;
 } TasMin;
 
-int parent(int i);
-int gauche(int i);
+int parent_tas(int i);
+int gauche_tas(int i);
+int droite_tas(int i);
 void echanger(int *a, int *b);
 void monter(TasMin *tas, int i);
 void descendre(TasMin *tas, int i);
