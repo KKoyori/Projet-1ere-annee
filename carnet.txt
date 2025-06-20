@@ -1,8 +1,19 @@
--- Lundi 16/06/25 --
+---- Lundi 16/06/25 ----
+
+# Matin #
 
 10h30 : question à Mr Yves-Jean Daniel
 motif : problème avec la génération de clés SSH
 résolu grâce à son aide.
+
+-- Maxime :
+- redécouverte SDL + manipulation de fenêtres grâce au cours
+pas de difficultés particulières
+
+Ce matin nous avons individuellement produits des codes pour manipuler les fenêtres.
+Cette après-midi, nous prévoyons d'essayer de créer des jeux en SDL à l'aide de formes géométriques.
+
+# Après-midi #
 
 15H00 : question à Mr Yves-Jean Daniel
 motif : vérification si un jeu type Pac-Man simpliste correspond aux attentes pour le deuxième exercice SDL
@@ -12,15 +23,36 @@ Réponse : oui dans le respect des horaires.
 motif : demande de validation de l'animation pour savoir si les attentes sont remplies
 réponse : oui, c'est améliorable pour faire un jeu par exemple
 
-Aujourd'hui nous avons fini les 2 premières parties sur les bases de la SDL2.
+-- Maxime :
+- création d'un jeu de casse briques, pour se faire : 
+1) dessin sur un rendu avec des formes géométriques
+2) faire bouger le dessin (et notamment la balle du casse briques) automatiquement
+3) gérer les collisions entre les briques et la balle, si collision --> brique disparaît
+4) création du joueur + déplacement de celui-ci
+5) gérer les collisions du joueur et de la balle
+- difficulté rencontrée : faire disparaître les briques à chaque fois qu'il y a collision
+- solution : faire une structure de brique avec un booléen, si true : on display la brique, si false, on ne la display pas.
+
+
+Cet après-midi, nous avons chacun fini notre jeu.
 Demain nous prévoyons de faire la partie sur la manipulation des textures.
 
--- Mardi 17/06/25 --
+---- Mardi 17/06/25 ----
+
+# Matin #
 
 9h30 : question par rapport à l'animation d'une image
 motif : difficultés à faire en sorte que l'animation se fasse tant qu'on n'a pas volontairement quitté avec une touche
 solution : il faut sortir la boucle for de play_with_texture3 et passer le i et le nb_it en paramètres ET appeler la fonction dans la boucle event du main.
 bonus : découverte du alt + DOWN/UP & conseils pour optimiser un code, le rendre + agréable lors de création de gros jeux.
+
+
+-- Maxime :
+- utilisation des fonctions play_with_texture du cours pour tester de mettre des dessins
+et des animations dans une fenêtre SDL
+- pas de difficultés particulières puisque j'ai fait des tests de fonctions du cours
+
+# Après-midi #
 
 15h00 : question par rapport à un bug lors de l'animation du sprite
 bug en question : parfois lorsqu'on avance le personnage, il devient invisible (il disparaît), il doit re-bouger pour réapparaître
@@ -35,14 +67,33 @@ Aujourd'hui nous avons réalisé des travaux sur des animations avec SDL2 avec d
 des parallax essentiellement. Le tout sous la forme de petits jeux ou d'animations interactives.
 Demain nous commencerons le travail de groupe sur les transformations du plan.
 
+-- Maxime :
+- création d'un "mini jeu" avec un background en parallaxe et une animation de sprite
+- difficultée rencontrée : tout faire d'un coup
+- solution : créer un fichier pour l'animation du personnage, un autre pour le background et la parallaxe,
+puis les fusionner. 
 
--- Mercredi 18/06/25 --
+
+---- Mercredi 18/06/25 ----
+
+
+# Matin #
 
 Ce matin nous avons réalisé des travaux sur la partie "transformations du plan"
 nous avons implémenté le zoom, la rotation ainsi que la transition dans un code commun.
 nous avons aussi implémenté des versions plus poussées pour la rotation et le zoom
 avec des animations et des utilisations de fonctions pour faire différents types de zoom/rotations.
 Cette après-midi, nous prévoyons de finir cette partie ainsi que de faire la structure de partition.
+
+-- Maxime :
+- tentative de faire des transformation d'image, en particulier une rotation dans une région
+- Mise en place d'un menu pour 2 rotations (on choisit celle qui nous intéresse)
+- difficultés rencontrées :
+1) comprendre les fonctions de rotation (--> demande d'aide à Mr YJD)
+2) garder les couleurs de l'image (--> les conserver dans un tableau)
+
+
+# Après-midi #
 
 14h20 :
 question sur les partitions sous forme arborescentes.
@@ -59,11 +110,21 @@ faire une fusion avec les deux points quand un 1 est rencontré
 à partir de cet arbre faire un graph connexe et donner les composantes.
 Objectif : changer notre implémentation où nous faisions d'abord le tableau puis la matrice.
 
+-- Maxime :
+- implémentation de partition avec une structure arborescente
+- difficulté rencontrée : choisir la bonne structure
+-> solution : choisir une structure avec un tableau de valeur et un tableau de hauteur
+- assez grosse difficulté sur l'implémentation
+-> pas de solution particulière, ça a juste pris du temps.
++ beaucoup de travail ensembles car debug compliqué
+
 Cette après-midi, nous avons complétement terminé la partie sur les transformations du plan.
 Nous avons aussi terminé la partie qui été prévue sur la structure de partitions.
 Demain, nous prévoyons de faire la partie sur la création du labyrinthe.
 
--- Jeudi 19/06/25 --
+---- Jeudi 19/06/25 ----
+
+# Matin #
 
 13H45 : 
 Question : précisions sur le sujet sur la conception du labyrinthe et explication sur les transformations images
@@ -73,6 +134,21 @@ Il nous a aussi parlé de la représentation textuelle qui peut être faite sur 
 Pour la transformation sur les images nous lui avons demandé une précision sur la formule donnée à appliquer pour effectuer une rotation.
 Cela nous a permis de mieux comprendre.
 Objectif : implémenter la représentation demandée pour les labyrinthes. Faire la représentation SDL.
+
+-- Maxime :
+- Création aléatoire d'un labyrinthe
+- implémentation kruskal
+- implémentation fisher yate
+- Affichage de ce dernier grâce à un tableau 2 fois plus grands
+(dans l'algo, on a que des murs dans le tableau et quand on trouve une arête intéressante alors on "casse le mur")
+
+
+# Après-midi #
+
+-- Maxime : (fait à plusieurs)
+- récupération du tableau d'arêtes lors de l'algorithme de Kruskal
+- durant ce même algo, on récupère la matrice où chaque nombre représente une case entourée de différents murs
+
 
 Aujourd'hui nous avons implémenté un labyrinthe suivant la logique des partitions vues précédement et en utilisant Kruskal.
 Nous avons pu créer une partie textuelle fonctionnelle ainsi que deux parties SDL :
@@ -87,3 +163,17 @@ Implémenter les différents parcours de graphes demandés.
 Finaliser les préparations de la soutenance pendant la pause du midi.
 Commencer à réfléchir aux sprites à choisir pour le jeu vidéo.
 
+
+---- Vendredi 20/06/25 ----
+
+# Matin #
+
+-- Maxime :
+- récupération du code d'arbre binaire de recherche fait en SDD au S2 et review du code
+- implémentation du tas binaire (ici tas min)
+- début de recherche d'implémentation de Dijkstra
+
+
+Ce matin, nous avons détecté un problème dans une fonction précédemment faite que nous souhaitions utiliser,
+nous avons donc dû fix ce problème.
++ implémentation de tas binaire, arbre binaire de recherche et "file circulaire"
