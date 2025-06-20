@@ -11,7 +11,7 @@ void translate_image_struct(const Image *src, Image *dst, double trans_x,
                             double trans_y) {
   for (int y = 0; y < dst->hauteur; y++) {
     for (int x = 0; x < dst->largeur; x++) {
-      // Coordonnées inverses !! On regarde où aller chercher le pixel dans
+      // Coordonnées inverses /!\ On regarde où aller chercher le pixel dans
       // l'image source
       int src_x = (int)(x - trans_x);
       int src_y = (int)(y - trans_y);
