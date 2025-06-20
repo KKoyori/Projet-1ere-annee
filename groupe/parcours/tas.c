@@ -17,10 +17,17 @@ int gauche(int i) { return 2 * i + 1; }
 // Fonction pour retourner l'indice de l'enfant droit
 int droite(int i) { return 2 * i + 2; }
 
+// Fonction pour échanger deux éléments dans le tableau
+void echanger(int *a, int *b) {
+  int temp = *a;
+  *a = *b;
+  *b = temp;
+}
+
 // Fonction pour remonter un élément à sa place correcte
 void monter(TasMin *tas, int i) {
-  while (i > 0 && tas->tableau[parent(i)] > tas->tableau[i]) {
-    echanger(&tas->tableau[i], &tas->tableau[parent(i)]);
+  while (i > 0 && tas->tab[parent(i)] > tas->tab[i]) {
+    echanger(&tas->tab[i], &tas->tab[parent(i)]);
     i = parent(i);
   }
 }
@@ -31,14 +38,14 @@ void descendre(TasMin *tas, int i) {
   int g = gauche(i);
   int d = droite(i);
 
-  if (g < tas->taille && tas->tableau[g] < tas->tableau[min]) {
+  if (g < tas->taille && tas->tab[g] < tas->tab[min]) {
     min = g;
   }
-  if (d < tas->taille && tas->tableau[d] < tas->tableau[min]) {
+  if (d < tas->taille && tas->tab[d] < tas->tab[min]) {
     min = d;
   }
   if (min != i) {
-    echanger(&tas->tableau[i], &tas->tableau[min]);
+    echanger(&tas->tab[i], &tas->tab[min]);
     descendre(tas, min);
   }
 }
@@ -49,7 +56,7 @@ void inserer(TasMin *tas, int valeur) {
     printf("Erreur : le tas est plein.\n");
     return;
   }
-  tas->tableau[tas->taille] = valeur;
+  tas->tab[tas->taille] = valeur;
   monter(tas, tas->taille);
   tas->taille++;
 }
@@ -60,8 +67,8 @@ int extraire_min(TasMin *tas) {
     printf("Erreur : le tas est vide.\n");
     exit(EXIT_FAILURE);
   }
-  int min_val = tas->tableau[0];
-  tas->tableau[0] = tas->tableau[tas->taille - 1];
+  int min_val = tas->tab[0];
+  tas->tab[0] = tas->tab[tas->taille - 1];
   tas->taille--;
   descendre(tas, 0);
   return min_val;
@@ -70,9 +77,29 @@ int extraire_min(TasMin *tas) {
 // Fonction pour afficher les éléments du tas
 void afficher_tas(TasMin *tas) {
   for (int i = 0; i < tas->taille; i++) {
-    printf("%d ", tas->tableau[i]);
+    printf("%d ", tas->tab[i]);
   }
   printf("\n");
 }
 
-int main() { return 0; }
+// Exemple d'utilisation
+int main() {
+  TasMin tas;
+  tas.taille = 0;
+
+  inserer(&tas, 10);
+  inserer(&tas, 20);
+  inserer(&tas, 15);
+  inserer(&tas, 30);
+  inserer(&tas, 5);
+
+  printf("Tas après insertion : ");
+  afficher_tas(&tas);
+
+  printf("Min extrait : %d\n", extraire_min(&tas));
+
+  printf("Tas après extraction : ");
+  afficher_tas(&tas);
+
+  return 0;
+}
