@@ -76,6 +76,16 @@ void afficher_tas(TasMin *tas) {
   printf("\n");
 }
 
+int est_dans(TasMin *tas, int x) {
+  // return 1 si est présent, 0 sinon
+  for (int i = 0; i < tas->taille; i++) {
+    if (tas->tab[i] == x) {
+      return 1;
+    }
+  }
+  return 0;
+}
+
 // Exemple d'utilisation
 int main() {
   TasMin tas;
@@ -86,6 +96,8 @@ int main() {
   inserer(&tas, 15);
   inserer(&tas, 30);
   inserer(&tas, 5);
+
+  printf("%d \n", est_dans(&tas, 5));
 
   printf("Tas après insertion : ");
   afficher_tas(&tas);

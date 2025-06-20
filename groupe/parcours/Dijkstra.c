@@ -4,7 +4,32 @@
 #include <stdlib.h>
 #include <time.h>
 
-void Dijkstra() { int i = 0; }
+typedef struct {
+  int nb_arete;
+  arete *aretes;
+} graphe;
+
+graphe init_graphe(int nb_arete, arete aretes[nb_arete]) {
+  graphe G;
+  G.nb_arete = nb_arete;
+  G.aretes = aretes;
+  return G;
+}
+
+void Dijkstra(graphe G, int sommets[HEIGHT * WIDTH], int som_dep) {
+  TasMin tas;
+  tas.taille = 0;
+  int distance[HEIGHT * WIDTH];
+  for (int i = 0; i < HEIGHT; i++) {
+    for (int j = 0; j < WIDTH; j++) {
+      distance[i] = -1;
+    }
+  }
+  distance[som_dep] = 0;
+  while (tas.taille != (HEIGHT * WIDTH)) {
+    // choisir un sommet a hors de P de plus petite distance d[a]
+  }
+}
 
 int main() {
   srand(time(NULL));
@@ -19,21 +44,24 @@ int main() {
 
   char laby[2 * HEIGHT + 1][2 * WIDTH + 1];
 
-  // remplir_matrice(matrice);
-  // afficher_matrice(matrice); // on a bien tout = 15
-
   crea_laby(laby, aretes, &nb_ar, matrice);
 
-  // printf("%d\n", nb_ar);
-
-  for (int i = 0; i < nb_ar; i++) {
+  /*for (int i = 0; i < nb_ar; i++) {
     afficher_arete(aretes[i]);
+    printf("\n");
+  }*/
+
+  int sommets[HEIGHT * WIDTH];
+  for (int i = 0; i < HEIGHT; i++) {
+    for (int j = 0; j < WIDTH; j++) {
+      sommets[i] = i * HEIGHT + j;
+      printf("%d ", sommets[i]);
+    }
     printf("\n");
   }
 
-  // afficher_matrice(matrice);
-
-  printf("Labyrinthe :\n");
+  graphe G = init_graphe(nb_ar, aretes);
+  Dijkstra(G, sommets, sommets[0]);
 
   // printlaby(laby);
 
