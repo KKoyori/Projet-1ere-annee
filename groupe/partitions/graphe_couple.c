@@ -113,7 +113,7 @@ void ecrireGraphviz(const char *filename, graphe *g) //meme fonction que précé
   system(cmd);
 }
 
-void regrouperParClasse(int tab[], int taille, int classes[TAILLE_MAX][TAILLE_MAX], int tailles[TAILLE_MAX], int *nbClasses)
+void regrouperParClasse(int tab[], int taille, int classes[TAILLE_MAX][TAILLE_MAX], int tailles[TAILLE_MAX], int *nbClasses) //même fonction
 {
   int racineToClasse[TAILLE_MAX];
   for (int i = 0; i < TAILLE_MAX; i++)

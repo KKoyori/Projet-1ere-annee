@@ -1,3 +1,5 @@
 graph G {
-  3 [style=filled, fillcolor=blue];
+  1 [style=filled, fillcolor=blue];
+  8 [style=filled, fillcolor=blue];
+  8 -- 1;
 }

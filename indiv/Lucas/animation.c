@@ -147,12 +147,12 @@ int main(int argc, char **argv) {
     end_sdl(renderer != NULL, "Création renderer", window, NULL);
 
     SDL_Texture *sprite_sheet =
-        load_texture_from_image("sprites/Male3.webp", window, renderer);
+        load_texture_from_image("sprites/Male3.webp", window, renderer); //charge mon sprite
 
     for (int i = 0; i < NB_BG_IMAGES; i++) {
-      snprintf(filename, sizeof(filename),
+      snprintf(filename, sizeof(filename), //snprintf cree une chaine dans le filename avec le chemin du fichier image 
                "sprites/parallax/background2/%d.png", i + 1);
-      bg_textures[i] = load_texture_from_image(filename, window, renderer);
+      bg_textures[i] = load_texture_from_image(filename, window, renderer); //charge tous les fonds formant le paralax
     }
 
     int speed_slime = 1;
@@ -264,7 +264,7 @@ int main(int argc, char **argv) {
       int dest_h = window_dimensions.h;
       float layer_speed;
 
-      for (int i = NB_BG_IMAGES - 1; i > 1;
+      for (int i = NB_BG_IMAGES - 1; i > 1; // on va regler la speed du parallax
            i--) // pour chaque image du parallax (sauf la 1 et la dernière)
       {
         if (i == 3) {
