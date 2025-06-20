@@ -255,7 +255,7 @@ void afficher_arete(arete a) {
 void charger_textures(SDL_Renderer *renderer, SDL_Texture *textures[16]) {
   char filename[40];
   for (int i = 0; i < 16; i++) {
-    sprintf(filename, "sprite_classique/%d.png", i);
+    sprintf(filename, "sprite_swamp/Tiles/%d.png", i);
     SDL_Surface *surface = IMG_Load(filename);
     if (!surface) {
       printf("Erreur chargement %s: %s\n", filename, IMG_GetError());

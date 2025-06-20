@@ -1,12 +1,6 @@
+#include "tas.h"
 #include <stdio.h>
 #include <stdlib.h>
-
-#define TAILLE_MAX 100
-
-typedef struct {
-  int tab[TAILLE_MAX];
-  int taille;
-} TasMin;
 
 // Fonction pour retourner l'indice du parent
 int parent(int i) { return (i - 1) / 2; }
