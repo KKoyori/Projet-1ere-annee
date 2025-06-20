@@ -66,12 +66,12 @@ Demain, nous prévoyons de faire la partie sur la création du labyrinthe.
 -- Jeudi 19/06/25 --
 
 13H45 : 
-Question : précision sur le sujet sur la conception du labyrinthe et explication sur les transformations images
-Mr DANIEL nous a expliqué la façon dont nous devions représentés les murs dans le labyrinthe à l'aide de cases contenant un nombre.
-On initialise ses cases à 15 puis lors des fusions on retire au nombre de la case la valeur du mur associé.
-Il nous a aussi parlé de la représentation textuelle qui peut être fait sur un tableau plus grand et pas besoin de l'alloué.
+Question : précisions sur le sujet sur la conception du labyrinthe et explication sur les transformations images
+Mr DANIEL nous a expliqué la façon dont nous devions représenter les murs dans le labyrinthe à l'aide de cases contenants un nombre.
+On initialise ces cases à 15 puis lors des fusions on retire au nombre de la case la valeur du mur associé.
+Il nous a aussi parlé de la représentation textuelle qui peut être faite sur un tableau plus grand et pas besoin de l'allouer.
 Pour la transformation sur les images nous lui avons demandé une précision sur la formule donnée à appliquer pour effectuer une rotation.
 Cela nous a permis de mieux comprendre.
-Objectif : implémenter la représentation demandé pour les labyrinthes. Faire la représentation SDL.
+Objectif : implémenter la représentation demandée pour les labyrinthes. Faire la représentation SDL.
 
 
