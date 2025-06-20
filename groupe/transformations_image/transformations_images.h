@@ -4,18 +4,16 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-typedef struct
-{
-    int x;
-    int y;
+typedef struct {
+  int x;
+  int y;
 } Point;
 
-typedef struct
-{
-    int largeur;
-    int hauteur;
-    Uint32 *pixels;
-    SDL_PixelFormat *format;
+typedef struct {
+  int largeur;
+  int hauteur;
+  Uint32 *pixels;
+  SDL_PixelFormat *format;
 } Image;
 
 typedef Point (*RotationFunc)(Point z_p, Point z0, double theta_max, double d0,
@@ -24,23 +22,22 @@ typedef Point (*RotationFunc)(Point z_p, Point z0, double theta_max, double d0,
 // zoom
 double cible_zoom(double distance, double a_max);
 double inverse_cible_zoom(double distance, double a_max);
-void zoom_image_struct_base(const Image *src, Image *dst, double a_x, double a_y);
-void zoom_image_struct(const Image *src, Image *dst,
-                       double a_x, double a_y,
+void zoom_image_struct_base(const Image *src, Image *dst, double a_x,
+                            double a_y);
+void zoom_image_struct(const Image *src, Image *dst, double a_x, double a_y,
                        int clic_x, int clic_y,
                        double (*fonction)(double, double));
 Image wrap_surface(SDL_Surface *surface);
 
-//translation
+// translation
 void translate_image_struct(const Image *src, Image *dst, double trans_x,
-                            double trans_y, int clic_x, int clic_y,
-                            double (*fonction)(double, double));
+                            double trans_y);
 
-//rotation
+// rotation
 double deg2rad(double deg);
 void rotate_image_struct(const Image *src, Image *dst, double angle_degrees);
 
-//rotation_région_anim
+// rotation_région_anim
 
 Image gen_image(int largeur, int hauteur, SDL_PixelFormat *format);
 void charger_image(Image *img, const char *path, SDL_PixelFormat *format);

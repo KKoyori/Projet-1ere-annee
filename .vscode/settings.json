@@ -6,6 +6,8 @@
         "graphe_couple": "c",
         "graphe.h": "c",
         "sdl.h": "c",
-        "stdlib.h": "c"
+        "stdlib.h": "c",
+        "sdl_image.h": "c",
+        "graphe_couple.h": "c"
     }
 }

@@ -1,34 +1,29 @@
+#include "transformations_images.h"
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>
 #include <math.h>
 #include <stdio.h>
-#include "transformations_images.h"
 
 #define WIDTH 1200
 #define HEIGHT 680
 
 void translate_image_struct(const Image *src, Image *dst, double trans_x,
-                            double trans_y, int clic_x, int clic_y,
-                            double (*attenuation)(double, double)) {
+                            double trans_y) {
   for (int y = 0; y < dst->hauteur; y++) {
     for (int x = 0; x < dst->largeur; x++) {
-      double dx = x - clic_x;
-      double dy = y - clic_y;
-      double distance = sqrt(dx * dx + dy * dy);
+      // Coordonnées inverses /!\ On regarde où aller chercher le pixel dans
+      // l'image source
+      int src_x = (int)(x - trans_x);
+      int src_y = (int)(y - trans_y);
 
-      double factor =
-          attenuation(distance, 1.0); // atténuation entre 1 et a_max
-
-      double src_x = x - factor * trans_x;
-      double src_y = y - factor * trans_y;
-
-      int ix = (int)src_x;
-      int iy = (int)src_y;
-
-      if (ix >= 0 && ix < src->largeur && iy >= 0 && iy < src->hauteur)
-        dst->pixels[y * dst->largeur + x] = src->pixels[iy * src->largeur + ix];
-      else
-        dst->pixels[y * dst->largeur + x] = SDL_MapRGB(dst->format, 0, 0, 0);
+      if (src_x >= 0 && src_x < src->largeur && src_y >= 0 &&
+          src_y < src->hauteur) { // Si on reste dans les limites
+        dst->pixels[y * dst->largeur + x] =
+            src->pixels[src_y * src->largeur + src_x];
+      } else {
+        dst->pixels[y * dst->largeur + x] =
+            SDL_MapRGB(dst->format, 0, 0, 0); // On met du noir si on sort
+      }
     }
   }
 }
