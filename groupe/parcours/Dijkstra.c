@@ -43,6 +43,7 @@ void Dijkstra(graphe G, int sommets[HEIGHT * WIDTH], int som_dep) {
   distance[som_dep] = 0;
   while (tas.taille != (HEIGHT * WIDTH)) {
     // choisir un sommet a hors de P de plus petite distance d[a]
+    break;
   }
 }
 
