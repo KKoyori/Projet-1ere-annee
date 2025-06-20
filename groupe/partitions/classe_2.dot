@@ -1,3 +1,11 @@
 graph G {
-  4 [style=filled, fillcolor=green];
+  2 [style=filled, fillcolor=green];
+  3 [style=filled, fillcolor=green];
+  5 [style=filled, fillcolor=green];
+  7 [style=filled, fillcolor=green];
+  8 [style=filled, fillcolor=green];
+  2 -- 3;
+  5 -- 3;
+  7 -- 2;
+  8 -- 3;
 }
