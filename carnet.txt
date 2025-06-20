@@ -311,7 +311,7 @@ nous avons donc dû fix ce problème.
 -- Lucas
 - Mise en place d'une file circulaire
 - continuer le diapo
-- résolution d'un bug dans graphe_couple.car
+- résolution d'un bug dans graphe_couple.c 
 - Résultat : fonctionnel et répond à la problématique
 
 
