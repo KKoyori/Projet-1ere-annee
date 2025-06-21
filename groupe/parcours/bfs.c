@@ -101,6 +101,7 @@ int main() {
   // Afficher le labyrinthe
   printf("Labyrinthe :\n");
   printlaby(laby);
+  afficher_matrice(matrice);
 
   // on affiche le graphe obtenu
   printf("Liste des arêtes du graphe :\n");

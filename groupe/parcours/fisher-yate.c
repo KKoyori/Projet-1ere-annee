@@ -242,7 +242,7 @@ void remplir_matrice(int tab[WIDTH][HEIGHT]) {
 void afficher_matrice(int tab[WIDTH][HEIGHT]) {
   for (int i = 0; i < HEIGHT; i++) {
     for (int j = 0; j < WIDTH; j++) {
-      printf("%d ", tab[i][j]);
+      printf("%2d ", tab[i][j]);
     }
     printf("\n");
   }
