@@ -320,6 +320,35 @@ void afficher_distances(SDL_Renderer *renderer, TTF_Font *font, int *distances,
   }
 }
 
+void dessiner_ligne_large(SDL_Renderer *renderer, int x1, int y1, int x2,
+                          int y2, int largeur) { // Pour faire des lignes larges
+  for (int i = -largeur / 2; i <= largeur / 2; i++) {
+    if (abs(y2 - y1) > abs(x2 - x1)) {
+      // Ligne verticale
+      SDL_RenderDrawLine(renderer, x1 + i, y1, x2 + i, y2);
+    } else {
+      // Ligne horizontale
+      SDL_RenderDrawLine(renderer, x1, y1 + i, x2, y2 + i);
+    }
+  }
+}
+
+void afficher_chemin(SDL_Renderer *renderer, int *chemin, int taille_chemin) {
+  SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255); // Rouge
+
+  for (int i = 0; i < taille_chemin - 1; i++) {
+    int node1 = chemin[i];
+    int node2 = chemin[i + 1];
+
+    int x1 = (node1 % WIDTH) * TILE_SIZE + TILE_SIZE / 2;
+    int y1 = (node1 / WIDTH) * TILE_SIZE + TILE_SIZE / 2;
+    int x2 = (node2 % WIDTH) * TILE_SIZE + TILE_SIZE / 2;
+    int y2 = (node2 / WIDTH) * TILE_SIZE + TILE_SIZE / 2;
+
+    dessiner_ligne_large(renderer, x1, y1, x2, y2, 6);
+  }
+}
+
 int main() {
   srand(time(NULL));
 
@@ -424,6 +453,9 @@ int main() {
             SDLK_d) { // Touche 'd' pour afficher les distances
           affichage_distances = !affichage_distances;
         }
+        if (e.key.keysym.sym == SDLK_c) {
+          affichage_chemin = !affichage_chemin;
+        }
       }
     }
     SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
@@ -431,6 +463,10 @@ int main() {
     afficher_labyrinthe(renderer, textures, matrice);
     if (affichage_distances) {
       afficher_distances(renderer, font, distances, distance_max);
+    }
+
+    if (affichage_chemin) {
+      afficher_chemin(renderer, chemin, taille_chemin);
     }
 
     SDL_RenderPresent(renderer);
