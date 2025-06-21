@@ -1,6 +1,7 @@
 #include "../parcours/bfs.h"
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>
+#include <SDL2/SDL_ttf.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
@@ -247,7 +248,7 @@ void afficher_arete(arete a) {
 void charger_textures(SDL_Renderer *renderer, SDL_Texture *textures[16]) {
   char filename[40];
   for (int i = 0; i < 16; i++) {
-    sprintf(filename, "sprite_swamp/Tiles/%d.png", i);
+    sprintf(filename, "sprite_classique/%d.png", i);
     SDL_Surface *surface = IMG_Load(filename);
     if (!surface) {
       printf("Erreur chargement %s: %s\n", filename, IMG_GetError());
@@ -274,6 +275,51 @@ void afficher_labyrinthe(SDL_Renderer *renderer, SDL_Texture *textures[16],
   }
 }
 
+SDL_Color get_gradient_color(int value, int max) {
+  SDL_Color color;
+  if (max == 0) {
+    color.r = 0;
+    color.g = 255;
+    color.b = 0; // Full green
+  } else {
+    float ratio = (float)value / max;
+    color.r = (Uint8)(255 * ratio);       // Va de 0 à 255
+    color.g = (Uint8)(255 * (1 - ratio)); // Va de 255 à 0
+    color.b = 0;
+  }
+  color.a = 255;
+  return color;
+}
+
+void afficher_distances(SDL_Renderer *renderer, TTF_Font *font, int *distances,
+                        int distance_max) {
+  SDL_Rect dest;
+  char buffer[8];
+
+  for (int y = 0; y < HEIGHT; y++) {
+    for (int x = 0; x < WIDTH; x++) {
+      int d = distances[y * WIDTH + x];
+      snprintf(buffer, sizeof(buffer), "%d", d);
+
+      SDL_Color color = get_gradient_color(d, distance_max);
+      SDL_Surface *textSurface = TTF_RenderText_Blended(font, buffer, color);
+      if (!textSurface)
+        continue;
+
+      SDL_Texture *textTexture =
+          SDL_CreateTextureFromSurface(renderer, textSurface);
+      dest.w = textSurface->w;
+      dest.h = textSurface->h;
+      dest.x = x * TILE_SIZE + (TILE_SIZE - dest.w) / 2;
+      dest.y = y * TILE_SIZE + (TILE_SIZE - dest.h) / 2;
+
+      SDL_RenderCopy(renderer, textTexture, NULL, &dest);
+      SDL_FreeSurface(textSurface);
+      SDL_DestroyTexture(textTexture);
+    }
+  }
+}
+
 int main() {
   srand(time(NULL));
 
@@ -291,6 +337,13 @@ int main() {
   printlaby(laby);
   SDL_Init(SDL_INIT_VIDEO);
   IMG_Init(IMG_INIT_PNG);
+  TTF_Init();
+
+  TTF_Font *font = TTF_OpenFont("KRUNCH.ttf", 16);
+  if (!font) {
+    printf("Erreur chargement police : %s\n", TTF_GetError());
+    exit(1);
+  }
 
   // Distance des cases à partir de la sortie
   int *distances = bfs_from_laby(aretes, nb_ar, numero_case_sortie);
@@ -300,6 +353,12 @@ int main() {
       printf("%2d ", distances[i * WIDTH + j]);
     }
     printf("\n");
+  }
+
+  int distance_max = 0; // pour pouvoir faire le dégradé
+  for (int i = 0; i < WIDTH * HEIGHT; i++) {
+    if (distances[i] > distance_max)
+      distance_max = distances[i];
   }
 
   SDL_Window *window = SDL_CreateWindow(
@@ -323,6 +382,8 @@ int main() {
     SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
     SDL_RenderClear(renderer);
     afficher_labyrinthe(renderer, textures, matrice);
+    afficher_distances(renderer, font, distances, distance_max);
+
     SDL_RenderPresent(renderer);
   }
 
@@ -334,6 +395,7 @@ int main() {
   SDL_DestroyWindow(window);
   IMG_Quit();
   SDL_Quit();
+  TTF_Quit();
 
   return 0;
 }
