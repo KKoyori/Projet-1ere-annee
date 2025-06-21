@@ -92,23 +92,25 @@ int main() {
   int matrice[WIDTH][HEIGHT];
 
   char laby[2 * HEIGHT + 1][2 * WIDTH + 1];
+  int numero_case_sortie;
 
   remplir_matrice(matrice);
   // afficher_matrice(matrice); // on a bien tout = 15
 
-  crea_laby(laby, aretes, &nb_ar, matrice);
-  // int nb_noeuds = WIDTH * HEIGHT;
-  afficher_matrice(matrice);
+  crea_laby(laby, aretes, &nb_ar, matrice, &numero_case_sortie);
+  // Afficher le labyrinthe
   printf("Labyrinthe :\n");
   printlaby(laby);
-  // on affiche le graphe obtenu
 
+  // on affiche le graphe obtenu
   printf("Liste des arêtes du graphe :\n");
   for (int i = 0; i < nb_ar; i++) {
     printf("(%d %d) - (%d %d)\n", aretes[i].x1, aretes[i].y1, aretes[i].x2,
            aretes[i].y2);
   }
   printf("Nombre d'arêtes : %d\n", nb_ar);
+
+  printf("%d\n", nb_ar);
 
   ecrire_graphvizint_couple("graph_couple.dot", aretes, nb_ar);
 
@@ -118,11 +120,9 @@ int main() {
     aretes_int[i][1] = coord_to_index(aretes[i].x2, aretes[i].y2);
   }
 
-  int numeroSortie =
-      coord_to_index(aretes[0].x2, aretes[0].y2); // LES 0 À MODIFIER
-  int *distances = bfs(aretes_int, nb_ar, numeroSortie);
+  int *distances = bfs(aretes_int, nb_ar, numero_case_sortie);
 
-  printf("Distances depuis la sortie (%d, %d) :\n", aretes[0].x2, aretes[0].y2);
+  printf("Distances depuis la sortie %d :\n", numero_case_sortie);
   for (int i = 0; i < WIDTH * HEIGHT; i++) {
     if (distances[i] != -1) {
       printf("Noeud %d : distance = %d\n", i, distances[i]);
