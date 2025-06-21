@@ -467,8 +467,14 @@ int main() {
             SDLK_d) { // Touche 'd' pour afficher les distances
           affichage_distances = !affichage_distances;
         }
-        if (e.key.keysym.sym == SDLK_c) {
+        if (e.key.keysym.sym == SDLK_c) { // Touche 'c' pour afficher le chemin
           affichage_chemin = !affichage_chemin;
+          printf("Chemin du joueur vers la sortie :\n");
+          for (int i = 0; i < taille_chemin; i++) {
+
+            printf("%d ", chemin[i]);
+          }
+          printf("\n");
         }
       }
     }
@@ -481,12 +487,6 @@ int main() {
 
     if (affichage_chemin) {
       afficher_chemin(renderer, chemin, taille_chemin);
-      printf("Chemin du joueur vers la sortie :\n");
-      for (int i = 0; i < taille_chemin; i++) {
-
-        printf("%d ", chemin[i]);
-      }
-      printf("\n");
     }
 
     afficher_joueur(renderer, noeud_joueur);
