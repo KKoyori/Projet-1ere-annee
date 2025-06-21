@@ -334,7 +334,8 @@ void dessiner_ligne_large(SDL_Renderer *renderer, int x1, int y1, int x2,
 }
 
 void afficher_chemin(SDL_Renderer *renderer, int *chemin, int taille_chemin) {
-  SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255); // Rouge
+  SDL_SetRenderDrawColor(renderer, 255, 0, 0,
+                         255); // Rouge (on peut changer si jms)
 
   for (int i = 0; i < taille_chemin - 1; i++) {
     int node1 = chemin[i];
@@ -358,7 +359,7 @@ int main() {
   char laby[2 * HEIGHT + 1][2 * WIDTH + 1];
   int numero_case_sortie;
   int affichage_distances = 0;
-  int affichage_chemin = 1;
+  int affichage_chemin = 0;
 
   int noeud_joueur = (HEIGHT / 2) * WIDTH + (WIDTH / 2) - 1;
   ; // Position du joueur (au milieu du labyrinthe)
