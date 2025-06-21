@@ -8,6 +8,8 @@
         "sdl.h": "c",
         "stdlib.h": "c",
         "sdl_image.h": "c",
-        "graphe_couple.h": "c"
+        "graphe_couple.h": "c",
+        "queue.h": "c",
+        "stdio.h": "c"
     }
 }

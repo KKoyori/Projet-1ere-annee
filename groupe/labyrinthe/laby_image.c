@@ -1,3 +1,4 @@
+#include "../parcours/bfs.h"
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>
 #include <stdio.h>
@@ -12,16 +13,6 @@
 #define droite 2
 #define bas 4
 #define gauche 8
-
-typedef struct {
-  int x1, y1, x2, y2; // Coordonnées des cases connectées par l'arête
-  int weight;         // Poids de l'arête
-} arete;
-
-typedef struct {
-  int parent;
-  int hauteur;
-} part;
 
 void initialiser_partition(part partitions[], int size) {
   for (int i = 0; i < size; i++) {
@@ -86,7 +77,7 @@ int comp_ar(arete a) {
 
 void crea_laby(char laby[2 * HEIGHT + 1][2 * WIDTH + 1],
                arete aretes[HEIGHT * WIDTH * 2], int *nb_ar,
-               int matrice[WIDTH][HEIGHT]) {
+               int matrice[WIDTH][HEIGHT], int *numero_case_sortie) {
 
   int nb_arete = 0;
 
@@ -215,6 +206,7 @@ void crea_laby(char laby[2 * HEIGHT + 1][2 * WIDTH + 1],
     matrice[x_sortie][y_sortie] = matrice[x_sortie][y_sortie] - 2;
   }
   printf("Coordonnées sortie matrice : (%d %d)\n", x_sortie, y_sortie);
+  *numero_case_sortie = x_sortie * WIDTH + y_sortie;
 }
 
 void printlaby(char laby[2 * HEIGHT + 1][2 * WIDTH + 1]) {
@@ -242,7 +234,7 @@ void remplir_matrice(int tab[WIDTH][HEIGHT]) {
 void afficher_matrice(int tab[WIDTH][HEIGHT]) {
   for (int i = 0; i < HEIGHT; i++) {
     for (int j = 0; j < WIDTH; j++) {
-      printf("%d ", tab[i][j]);
+      printf("%2d ", tab[i][j]);
     }
     printf("\n");
   }
@@ -289,8 +281,9 @@ int main() {
   int nb_ar = 0;
   int matrice[WIDTH][HEIGHT];
   char laby[2 * HEIGHT + 1][2 * WIDTH + 1];
+  int numero_case_sortie;
   remplir_matrice(matrice);
-  crea_laby(laby, aretes, &nb_ar, matrice);
+  crea_laby(laby, aretes, &nb_ar, matrice, &numero_case_sortie);
 
   printf("%d\n", nb_ar);
   afficher_matrice(matrice);
@@ -298,6 +291,16 @@ int main() {
   printlaby(laby);
   SDL_Init(SDL_INIT_VIDEO);
   IMG_Init(IMG_INIT_PNG);
+
+  // Distance des cases à partir de la sortie
+  int *distances = bfs_from_laby(aretes, nb_ar, numero_case_sortie);
+  printf("Distances à partir de la sortie :\n");
+  for (int i = 0; i < WIDTH; i++) {
+    for (int j = 0; j < HEIGHT; j++) {
+      printf("%2d ", distances[i * WIDTH + j]);
+    }
+    printf("\n");
+  }
 
   SDL_Window *window = SDL_CreateWindow(
       "Labyrinthe", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,

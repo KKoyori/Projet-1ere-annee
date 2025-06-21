@@ -1,4 +1,4 @@
-#include <graphe_couple.h>
+#include "graphe_couple.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
@@ -9,12 +9,6 @@
 // Couleurs pour Graphviz
 char *couleurs[] = {"red",    "blue", "green",   "yellow", "orange",
                     "purple", "cyan", "magenta", "brown",  "pink"};
-
-typedef struct {
-  int nb_noeuds;
-  int nb_aretes;
-  int tab[NB_MAX_ARETES][2];
-} graphe; // nouvelle structure avec des aretes
 
 void genererGrapheAleatoire(graphe *g, int taille) {
   g->nb_noeuds = taille;

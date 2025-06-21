@@ -1,24 +1,7 @@
+#include "fisher-yate.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
-
-#define WIDTH 10  // Largeur du labyrinthe
-#define HEIGHT 10 // Hauteur du labyrinthe
-
-#define haut 1
-#define droite 2
-#define bas 4
-#define gauche 8
-
-typedef struct {
-  int x1, y1, x2, y2; // Coordonnées des cases connectées par l'arête
-  int weight;         // Poids de l'arête
-} arete;
-
-typedef struct {
-  int parent;
-  int hauteur;
-} part;
 
 void initialiser_partition(part partitions[], int size) {
   for (int i = 0; i < size; i++) {
