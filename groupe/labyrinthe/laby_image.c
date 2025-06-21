@@ -328,6 +328,10 @@ int main() {
   int matrice[WIDTH][HEIGHT];
   char laby[2 * HEIGHT + 1][2 * WIDTH + 1];
   int numero_case_sortie;
+  int affichage_distances = 0;
+
+  int noeud_joueur =
+      WIDTH * HEIGHT / 2; // Position du joueur (au milieu du labyrinthe)
   remplir_matrice(matrice);
   crea_laby(laby, aretes, &nb_ar, matrice, &numero_case_sortie);
 
@@ -345,22 +349,6 @@ int main() {
     exit(1);
   }
 
-  // Distance des cases à partir de la sortie
-  int *distances = bfs_from_laby(aretes, nb_ar, numero_case_sortie);
-  printf("Distances à partir de la sortie :\n");
-  for (int i = 0; i < WIDTH; i++) {
-    for (int j = 0; j < HEIGHT; j++) {
-      printf("%2d ", distances[i * WIDTH + j]);
-    }
-    printf("\n");
-  }
-
-  int distance_max = 0; // pour pouvoir faire le dégradé
-  for (int i = 0; i < WIDTH * HEIGHT; i++) {
-    if (distances[i] > distance_max)
-      distance_max = distances[i];
-  }
-
   SDL_Window *window = SDL_CreateWindow(
       "Labyrinthe", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
       WIDTH * TILE_SIZE, HEIGHT * TILE_SIZE, 0);
@@ -373,16 +361,41 @@ int main() {
   SDL_Event e;
   int quit = 0;
 
+  int *distances = bfs_from_laby(aretes, nb_ar, numero_case_sortie);
+  int distance_max = 0; // pour pouvoir faire le dégradé
+  for (int i = 0; i < WIDTH * HEIGHT; i++) {
+    if (distances[i] > distance_max)
+      distance_max = distances[i];
+  }
+  if (affichage_distances) {
+    // Distance des cases à partir de la sortie
+    printf("Distances à partir de la sortie :\n");
+    for (int i = 0; i < WIDTH; i++) {
+      for (int j = 0; j < HEIGHT; j++) {
+        printf("%2d ", distances[i * WIDTH + j]);
+      }
+      printf("\n");
+    }
+  }
+
   while (!quit) {
     while (SDL_PollEvent(&e)) {
       if (e.type == SDL_QUIT ||
           (e.type == SDL_KEYDOWN && e.key.keysym.sym == SDLK_ESCAPE))
         quit = 1;
+      if (e.type == SDL_KEYDOWN) {
+        if (e.key.keysym.sym ==
+            SDLK_d) { // Touche 'd' pour afficher les distances
+          affichage_distances = !affichage_distances;
+        }
+      }
     }
     SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
     SDL_RenderClear(renderer);
     afficher_labyrinthe(renderer, textures, matrice);
-    afficher_distances(renderer, font, distances, distance_max);
+    if (affichage_distances) {
+      afficher_distances(renderer, font, distances, distance_max);
+    }
 
     SDL_RenderPresent(renderer);
   }

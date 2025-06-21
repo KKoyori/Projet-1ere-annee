@@ -18,5 +18,7 @@ int coord_to_index(int x, int y);
 void ecrire_graphvizint_couple(const char *filename, arete aretes[], int nb_ar);
 int *bfs(int aretes[][2], int nb_ar, int numeroSortie);
 int *bfs_from_laby(arete aretes[], int nb_ar, int numeroSortie);
+int *bfs_to_sortie(int aretes[][2], int nb_ar, int numeroSortie,
+                   int noeudJoueur);
 
 #endif

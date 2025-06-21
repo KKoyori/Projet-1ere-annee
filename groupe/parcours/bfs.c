@@ -81,6 +81,48 @@ int *bfs(int aretes[][2], int nb_ar, int numeroSortie) {
   return distances;
 }
 
+int *bfs_to_sortie(int aretes[][2], int nb_ar, int numeroSortie,
+                   int noeudJoueur) {
+  // Renvoie le tableau des noeuds à partir du joueur jusqu'à la sortie
+  int noeud_courant = noeudJoueur;
+  int *distances = bfs(aretes, nb_ar, numeroSortie);
+
+  int *chemin = malloc(WIDTH * HEIGHT * sizeof(int));
+  int longueurChemin = 0;
+  chemin[0] = noeud_courant; // On commence par le noeud du joueur
+  longueurChemin++;
+  while (noeud_courant != numeroSortie) {
+    int min_distance =
+        WIDTH * HEIGHT; // Une valeur plus grande que la distance maximale
+    int prochain_noeud = -1;
+
+    for (int i = 0; i < nb_ar; i++) {
+      if (aretes[i][0] == noeud_courant || aretes[i][1] == noeud_courant) {
+        int voisin;
+        if (aretes[i][0] == noeud_courant) {
+          voisin = aretes[i][1];
+        } else {
+          voisin = aretes[i][0];
+        }
+
+        if (distances[voisin] >= 0 && distances[voisin] < min_distance) {
+          min_distance = distances[voisin];
+          prochain_noeud = voisin;
+        }
+      }
+    }
+
+    if (prochain_noeud == -1) { // Pas de chemin trouvé
+      break;
+    }
+
+    chemin[longueurChemin++] = prochain_noeud;
+    noeud_courant = prochain_noeud;
+  }
+
+  return chemin;
+}
+
 // Fonction principale
 int *bfs_from_laby(arete aretes[], int nb_ar, int numeroSortie) {
   int aretes_int[HEIGHT * WIDTH * 2][2]; // Taille maximale
