@@ -314,5 +314,19 @@ nous avons donc dû fix ce problème.
 - résolution d'un bug dans graphe_couple.c 
 - Résultat : fonctionnel et répond à la problématique
 
+# Après-midi
+
+-- Maxime :
+
+-- Marin :
+
+-- Lucas :
+
+- Préparation de l'oral 
+- algo BFS avec Marin
+
+--- Week-end 21/06/25 - 22/06/25 ---
+
+
 
 
