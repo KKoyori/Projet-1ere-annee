@@ -329,6 +329,7 @@ int main() {
   char laby[2 * HEIGHT + 1][2 * WIDTH + 1];
   int numero_case_sortie;
   int affichage_distances = 0;
+  int affichage_chemin = 1;
 
   int noeud_joueur =
       WIDTH * HEIGHT / 2; // Position du joueur (au milieu du labyrinthe)
@@ -336,9 +337,19 @@ int main() {
   crea_laby(laby, aretes, &nb_ar, matrice, &numero_case_sortie);
 
   printf("%d\n", nb_ar);
-  afficher_matrice(matrice);
+  // afficher_matrice(matrice);
   printf("Labyrinthe :\n");
   printlaby(laby);
+
+  // Affichage avec les numéros de noeuds
+  printf("Labyrinthe avec numéros de noeuds :\n");
+  for (int x = 0; x < HEIGHT; x++) {
+    for (int y = 0; y < WIDTH; y++) {
+      printf("%2d ", x * WIDTH + y);
+    }
+    printf("\n");
+  }
+
   SDL_Init(SDL_INIT_VIDEO);
   IMG_Init(IMG_INIT_PNG);
   TTF_Init();
@@ -361,6 +372,7 @@ int main() {
   SDL_Event e;
   int quit = 0;
 
+  //--- Distances à partir de la sortie ---
   int *distances = bfs_from_laby(aretes, nb_ar, numero_case_sortie);
   int distance_max = 0; // pour pouvoir faire le dégradé
   for (int i = 0; i < WIDTH * HEIGHT; i++) {
@@ -376,6 +388,30 @@ int main() {
       }
       printf("\n");
     }
+  }
+
+  //--- Chemin du joueur vers la sortie ---
+  int taille_chemin = 0;
+
+  printf("Noeud joueur : %d\n", noeud_joueur);
+  printf("Noeud sortie : %d\n", numero_case_sortie);
+
+  int aretes_int[nb_ar][2];
+  for (int i = 0; i < nb_ar; i++) {
+    aretes_int[i][0] = aretes[i].x1 * WIDTH + aretes[i].y1;
+    aretes_int[i][1] = aretes[i].x2 * WIDTH + aretes[i].y2;
+  }
+
+  int *chemin = chemin_vers_sortie(distances, noeud_joueur, aretes_int, nb_ar,
+                                   &taille_chemin);
+
+  if (affichage_chemin) {
+    printf("Chemin du joueur vers la sortie :\n");
+    for (int i = 0; i < taille_chemin; i++) {
+
+      printf("%d ", chemin[i]);
+    }
+    printf("\n");
   }
 
   while (!quit) {

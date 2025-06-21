@@ -81,45 +81,34 @@ int *bfs(int aretes[][2], int nb_ar, int numeroSortie) {
   return distances;
 }
 
-int *bfs_to_sortie(int aretes[][2], int nb_ar, int numeroSortie,
-                   int noeudJoueur) {
-  // Renvoie le tableau des noeuds à partir du joueur jusqu'à la sortie
-  int noeud_courant = noeudJoueur;
-  int *distances = bfs(aretes, nb_ar, numeroSortie);
-
+int *chemin_vers_sortie(int *distances, int noeud_depart, int aretes[][2],
+                        int nb_ar, int *taille_chemin) {
   int *chemin = malloc(WIDTH * HEIGHT * sizeof(int));
-  int longueurChemin = 0;
-  chemin[0] = noeud_courant; // On commence par le noeud du joueur
-  longueurChemin++;
-  while (noeud_courant != numeroSortie) {
-    int min_distance =
-        WIDTH * HEIGHT; // Une valeur plus grande que la distance maximale
-    int prochain_noeud = -1;
+  int index = 0;
+  int courant = noeud_depart;
+  chemin[index++] = courant;
 
+  while (distances[courant] != 0) {
     for (int i = 0; i < nb_ar; i++) {
-      if (aretes[i][0] == noeud_courant || aretes[i][1] == noeud_courant) {
-        int voisin;
-        if (aretes[i][0] == noeud_courant) {
-          voisin = aretes[i][1];
-        } else {
-          voisin = aretes[i][0];
-        }
+      int a = aretes[i][0];
+      int b = aretes[i][1];
+      int voisin = -1;
 
-        if (distances[voisin] >= 0 && distances[voisin] < min_distance) {
-          min_distance = distances[voisin];
-          prochain_noeud = voisin;
-        }
+      if (a == courant && distances[b] < distances[courant]) {
+        voisin = b;
+      } else if (b == courant && distances[a] < distances[courant]) {
+        voisin = a;
+      }
+
+      if (voisin != -1) {
+        courant = voisin;
+        chemin[index++] = courant;
+        break; // On avance d’un pas
       }
     }
-
-    if (prochain_noeud == -1) { // Pas de chemin trouvé
-      break;
-    }
-
-    chemin[longueurChemin++] = prochain_noeud;
-    noeud_courant = prochain_noeud;
   }
 
+  *taille_chemin = index;
   return chemin;
 }
 
