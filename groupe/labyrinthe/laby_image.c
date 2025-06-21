@@ -350,6 +350,17 @@ void afficher_chemin(SDL_Renderer *renderer, int *chemin, int taille_chemin) {
   }
 }
 
+void afficher_joueur(SDL_Renderer *renderer, int noeud_joueur) {
+  int x = (noeud_joueur % WIDTH) * TILE_SIZE;
+  int y = (noeud_joueur / WIDTH) * TILE_SIZE;
+
+  SDL_Rect joueur_rect = {x + TILE_SIZE / 4, y + TILE_SIZE / 4, TILE_SIZE / 2,
+                          TILE_SIZE / 2};
+
+  SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255); // Rouge opaque
+  SDL_RenderFillRect(renderer, &joueur_rect);
+}
+
 int main() {
   srand(time(NULL));
 
@@ -372,6 +383,7 @@ int main() {
   printlaby(laby);
 
   // Affichage avec les numéros de noeuds
+  /*
   printf("Labyrinthe avec numéros de noeuds :\n");
   for (int x = 0; x < HEIGHT; x++) {
     for (int y = 0; y < WIDTH; y++) {
@@ -379,6 +391,7 @@ int main() {
     }
     printf("\n");
   }
+  */
 
   SDL_Init(SDL_INIT_VIDEO);
   IMG_Init(IMG_INIT_PNG);
@@ -468,7 +481,15 @@ int main() {
 
     if (affichage_chemin) {
       afficher_chemin(renderer, chemin, taille_chemin);
+      printf("Chemin du joueur vers la sortie :\n");
+      for (int i = 0; i < taille_chemin; i++) {
+
+        printf("%d ", chemin[i]);
+      }
+      printf("\n");
     }
+
+    afficher_joueur(renderer, noeud_joueur);
 
     SDL_RenderPresent(renderer);
   }
