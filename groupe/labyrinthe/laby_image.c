@@ -331,8 +331,8 @@ int main() {
   int affichage_distances = 0;
   int affichage_chemin = 1;
 
-  int noeud_joueur =
-      WIDTH * HEIGHT / 2; // Position du joueur (au milieu du labyrinthe)
+  int noeud_joueur = (HEIGHT / 2) * WIDTH + (WIDTH / 2) - 1;
+  ; // Position du joueur (au milieu du labyrinthe)
   remplir_matrice(matrice);
   crea_laby(laby, aretes, &nb_ar, matrice, &numero_case_sortie);
 
