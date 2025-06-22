@@ -10,6 +10,8 @@
         "sdl_image.h": "c",
         "graphe_couple.h": "c",
         "queue.h": "c",
-        "stdio.h": "c"
+        "stdio.h": "c",
+        "limits.h": "c",
+        "time.h": "c"
     }
 }
