@@ -46,7 +46,7 @@ void descendre(TasMin *tas, int i) {
 
 // Fonction pour insérer une valeur dans le tas
 void inserer(TasMin *tas, int valeur) {
-  if (tas->taille >= TAILLE_MAX) {
+  if (tas->taille >= TAS_TAILLE_MAX) {
     printf("Erreur : le tas est plein.\n");
     return;
   }
@@ -85,7 +85,7 @@ int est_dans(TasMin *tas, int x) {
   }
   return 0;
 }
-
+/*
 // Exemple d'utilisation
 int main() {
   TasMin tas;
@@ -109,3 +109,4 @@ int main() {
 
   return 0;
 }
+*/

@@ -1,4 +1,5 @@
 #include "../parcours/bfs.h"
+#include "../parcours/a_star.h"
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>
 #include <SDL2/SDL_ttf.h>
@@ -9,6 +10,8 @@
 #define WIDTH 10  // Largeur du labyrinthe
 #define HEIGHT 10 // Hauteur du labyrinthe
 #define TILE_SIZE 32
+
+#define NMAX (WIDTH*HEIGHT)
 
 #define haut 1
 #define droite 2
@@ -55,6 +58,18 @@ void fisheryate(arete aretes[], int n) {
     aretes[j] = temp;
   }
 }
+
+void afficher_aretes(arete *arretes, int nb_ar) {
+    printf("Liste des arêtes (%d) :\n", nb_ar);
+    for (int i = 0; i < nb_ar; i++) {
+        printf("Arête %d : (%d, %d) <-> (%d, %d), poids = %d\n",
+               i,
+               arretes[i].x1, arretes[i].y1,
+               arretes[i].x2, arretes[i].y2,
+               arretes[i].weight);
+    }
+}
+
 
 int comp_ar(arete a) {
   int x1 = a.x1;
@@ -448,6 +463,16 @@ int main() {
   int *chemin = chemin_vers_sortie(distances, noeud_joueur, aretes_int, nb_ar,
                                    &taille_chemin);
 
+  int chemin_a_etoile[NMAX];
+  int index_chemin_star = a_star(aretes,nb_ar,noeud_joueur,numero_case_sortie,euclidienne,chemin_a_etoile);
+
+  for(int i = 0;i<index_chemin_star;i++){
+    printf("%d\n",chemin_a_etoile[i]);
+  }
+
+  afficher_aretes(aretes, nb_ar);
+
+
   if (affichage_chemin) {
     printf("Chemin du joueur vers la sortie :\n");
     for (int i = 0; i < taille_chemin; i++) {
@@ -456,6 +481,10 @@ int main() {
     }
     printf("\n");
   }
+
+  
+
+  
 
   while (!quit) {
     while (SDL_PollEvent(&e)) {
