@@ -376,7 +376,7 @@ void afficher_fruit(SDL_Renderer *renderer, SDL_Texture *fruit_texture,
   SDL_Rect src = {0, 48, 16, 16}; // fruit rouge en bas à gauche
 
   // Rectangle de destination (à l'écran)
-  SDL_Rect dest = {x + 8, y + 8, TILE_SIZE / 1.5,
+  SDL_Rect dest = {x + 11, y + 8, TILE_SIZE / 1.5,
                    TILE_SIZE / 1.5}; // étiré à la taille d'une case
 
   SDL_RenderCopy(renderer, fruit_texture, &src, &dest);
