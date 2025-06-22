@@ -358,13 +358,28 @@ void afficher_chemin(SDL_Renderer *renderer, int *chemin, int taille_chemin) {
 void afficher_joueur(SDL_Renderer *renderer, SDL_Texture *joueur_texture,
                      int noeud_joueur, int current_frame) {
   int x = (noeud_joueur % WIDTH) * TILE_SIZE;
-  int y = (noeud_joueur / WIDTH) * TILE_SIZE - 5;
+  int y = (noeud_joueur / WIDTH) * TILE_SIZE - 7;
 
   SDL_Rect src = {current_frame * FRAME_WIDTH, 0, FRAME_WIDTH, FRAME_HEIGHT};
 
   SDL_Rect dest = {x, y, TILE_SIZE, TILE_SIZE};
 
   SDL_RenderCopy(renderer, joueur_texture, &src, &dest);
+}
+
+void afficher_fruit(SDL_Renderer *renderer, SDL_Texture *fruit_texture,
+                    int noeud_fruit) {
+  int x = (noeud_fruit % WIDTH) * TILE_SIZE;
+  int y = (noeud_fruit / WIDTH) * TILE_SIZE;
+
+  // Rectangle source dans la sprite sheet
+  SDL_Rect src = {0, 48, 16, 16}; // fruit rouge en bas à gauche
+
+  // Rectangle de destination (à l'écran)
+  SDL_Rect dest = {x + 8, y + 8, TILE_SIZE / 1.5,
+                   TILE_SIZE / 1.5}; // étiré à la taille d'une case
+
+  SDL_RenderCopy(renderer, fruit_texture, &src, &dest);
 }
 
 int main() {
@@ -381,18 +396,21 @@ int main() {
   int affichage_distances = 0;
   int affichage_chemin = 0;
 
-  int noeud_destination =
-      rand() % (WIDTH * HEIGHT); // Destination aléatoire initiale
-  int *chemin_random = NULL;
+  int noeud_joueur = (HEIGHT / 2) * WIDTH + (WIDTH / 2) -
+                     1; // Position du joueur (au milieu du labyrinthe)
+
+  int destination; // Noeud cible actuelle
+  int *chemin_actuel = NULL;
   int taille_chemin = 0;
-  int indice_chemin = 0;
-  int temps_depart = SDL_GetTicks();
-  int delai_deplacement = 250; // ms entre chaque déplacement
+  int indice_pas = 0; // Position du joueur dans le chemin
 
-  int noeud_joueur = (HEIGHT / 2) * WIDTH + (WIDTH / 2) - 1;
+  Uint32 last_move_time = SDL_GetTicks();
+  const Uint32 MOVE_DELAY = 500; // délais en ms entre chaque déplacement
 
-  int noeud_origine = noeud_joueur; // Position initiale
-  ; // Position du joueur (au milieu du labyrinthe)
+  do { // On génère une destination random
+    destination = rand() % (WIDTH * HEIGHT);
+  } while (destination == noeud_joueur);
+
   remplir_matrice(matrice);
   crea_laby(laby, aretes, &nb_ar, matrice, &numero_case_sortie);
 
@@ -438,11 +456,18 @@ int main() {
     exit(1);
   }
 
+  SDL_Texture *fruit_texture =
+      IMG_LoadTexture(renderer, "sprite_perso/sprites/fruit.png");
+  if (!fruit_texture) {
+    printf("Erreur chargement image fruit : %s\n", IMG_GetError());
+    exit(1);
+  }
+
   SDL_Event e;
   int quit = 0;
 
-  //--- Distances à partir de la sortie ---
-  int *distances = bfs_from_laby(aretes, nb_ar, numero_case_sortie);
+  //--- Distances à partir de la destination ---
+  int *distances = bfs_from_laby(aretes, nb_ar, destination);
   int distance_max = 0; // pour pouvoir faire le dégradé
   for (int i = 0; i < WIDTH * HEIGHT; i++) {
     if (distances[i] > distance_max)
@@ -460,8 +485,6 @@ int main() {
   }
 
   //--- Chemin du joueur vers la sortie ---
-  int taille_chemin = 0;
-
   printf("Noeud joueur : %d\n", noeud_joueur);
   printf("Noeud sortie : %d\n", numero_case_sortie);
 
@@ -471,17 +494,15 @@ int main() {
     aretes_int[i][1] = aretes[i].x2 * WIDTH + aretes[i].y2;
   }
 
-  int *chemin = chemin_vers_sortie(distances, noeud_joueur, aretes_int, nb_ar,
-                                   &taille_chemin);
-
-  chemin_random = chemin_vers_sortie(distances, noeud_origine, aretes_int,
-                                     nb_ar, &taille_chemin);
+  chemin_actuel = chemin_vers_sortie(distances, noeud_joueur, aretes_int, nb_ar,
+                                     &taille_chemin);
+  indice_pas = 0;
 
   if (affichage_chemin) {
     printf("Chemin du joueur vers la sortie :\n");
     for (int i = 0; i < taille_chemin; i++) {
 
-      printf("%d ", chemin[i]);
+      printf("%d ", chemin_actuel[i]);
     }
     printf("\n");
   }
@@ -501,7 +522,7 @@ int main() {
           printf("Chemin du joueur vers la sortie :\n");
           for (int i = 0; i < taille_chemin; i++) {
 
-            printf("%d ", chemin[i]);
+            printf("%d ", chemin_actuel[i]);
           }
           printf("\n");
         }
@@ -515,7 +536,7 @@ int main() {
     }
 
     if (affichage_chemin) {
-      afficher_chemin(renderer, chemin, taille_chemin);
+      afficher_chemin(renderer, chemin_actuel, taille_chemin);
     }
 
     Uint32 current_time = SDL_GetTicks();
@@ -523,8 +544,29 @@ int main() {
       current_frame = (current_frame + 1) % FRAME_COUNT;
       last_frame_time = current_time;
     }
-
+    afficher_fruit(renderer, fruit_texture, destination);
     afficher_joueur(renderer, joueur_texture, noeud_joueur, current_frame);
+
+    // une animation pas-à-pas au rythme de ANIMATION_SPEED :
+    Uint32 now = SDL_GetTicks();
+    if (now - last_move_time >= MOVE_DELAY) {
+      last_move_time = now;
+      if (indice_pas < taille_chemin - 1) {
+        noeud_joueur = chemin_actuel[++indice_pas];
+      } else {
+        // arrivée, recalcule nouvelle destination + nouveau chemin
+        free(distances);
+        free(chemin_actuel);
+        do {
+          destination = rand() % (WIDTH * HEIGHT);
+        } while (destination == noeud_joueur);
+        distances = bfs_from_laby(aretes, nb_ar, destination);
+        taille_chemin = 0;
+        chemin_actuel = chemin_vers_sortie(distances, noeud_joueur, aretes_int,
+                                           nb_ar, &taille_chemin);
+        indice_pas = 0;
+      }
+    }
 
     SDL_RenderPresent(renderer);
   }
