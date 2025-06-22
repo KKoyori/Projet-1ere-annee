@@ -1,10 +1,10 @@
 #ifndef A_STAR
 #define A_STAR
 
-#include "bfs.h"
+
 #include "fisher-yate.h"
-#include "graphe_couple.h"
-#include "queue.h"
+
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
@@ -16,6 +16,7 @@
 
 #define TAILLE_MAX 10
 #define NB_MAX_ARETES (TAILLE_MAX * (TAILLE_MAX - 1) / 2)
+
 int manhattan(int x1, int y1, int x2, int y2);
 int euclidienne(int x1, int y1, int x2, int y2);
 int tchebychev(int x1, int y1, int x2, int y2);

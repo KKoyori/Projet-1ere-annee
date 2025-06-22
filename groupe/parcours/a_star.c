@@ -1,7 +1,7 @@
-#include "bfs.h"
+
 #include "fisher-yate.h"
-#include "graphe_couple.h"
-#include "queue.h"
+
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>

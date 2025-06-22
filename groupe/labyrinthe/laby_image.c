@@ -101,10 +101,10 @@ void crea_laby(char laby[2 * HEIGHT + 1][2 * WIDTH + 1],
   for (int y = 0; y < HEIGHT; y++) {
     for (int x = 0; x < WIDTH; x++) {
       if (x < WIDTH - 1) { // Arête horizontale
-        aretes[nb_arete++] = (arete){x, y, x + 1, y, rand()};
+        aretes[nb_arete++] = (arete){x, y, x + 1, y, rand()%5};
       }
       if (y < HEIGHT - 1) { // Arête verticale
-        aretes[nb_arete++] = (arete){x, y, x, y + 1, rand()};
+        aretes[nb_arete++] = (arete){x, y, x, y + 1, rand()%5};
       }
     }
   }
