@@ -405,7 +405,7 @@ int main() {
   int indice_pas = 0; // Position du joueur dans le chemin
 
   Uint32 last_move_time = SDL_GetTicks();
-  const Uint32 MOVE_DELAY = 500; // délais en ms entre chaque déplacement
+  const Uint32 MOVE_DELAY = 250; // délais en ms entre chaque déplacement
 
   do { // On génère une destination random
     destination = rand() % (WIDTH * HEIGHT);
