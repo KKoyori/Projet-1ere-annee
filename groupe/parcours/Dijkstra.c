@@ -109,6 +109,7 @@ void dijkstra(arete aretes[], int nb_aretes, int source, int n_sommets,
   }
 }
 
+/*
 int main() {
   srand(time(NULL));
 
@@ -146,3 +147,4 @@ int main() {
 
   return 0;
 }
+*/
