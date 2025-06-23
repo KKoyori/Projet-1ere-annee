@@ -32,19 +32,28 @@ void afficher_chemin(int pred[], int source, int cible, int width) {
 void visualiser_chemin(char laby[2 * HEIGHT + 1][2 * WIDTH + 1], int pred[],
                        int sortie) {
   int curr = sortie;
+  int visited[WIDTH * HEIGHT] = {0}; // Marquer les sommets visités
 
   while (pred[curr] != curr) { // Jusqu'à atteindre l'entrée
+    if (visited[curr]) {       // Vérification pour éviter une boucle infinie
+      // printf("Erreur : boucle infinie détectée au sommet %d\n", curr);
+      return;
+    }
+    visited[curr] = 1;
+
     int x1 = curr / WIDTH;
     int y1 = curr % WIDTH;
     int x2 = pred[curr] / WIDTH;
     int y2 = pred[curr] % WIDTH;
 
     // Marquer le chemin dans le labyrinthe
-    laby[2 * x1 + 1][2 * y1 + 1] = 'X';
-    laby[2 * x2 + 1][2 * y2 + 1] = 'X';
+    laby[2 * x1 + 1][2 * y1 + 1] = 'X'; // Case actuelle
+    laby[2 * x2 + 1][2 * y2 + 1] = 'X'; // Case prédécesseur
 
-    // Marquer le passage entre deux cases (mur abattu)
-    laby[(2 * x1 + 1 + 2 * x2 + 1) / 2][(2 * y1 + 1 + 2 * y2 + 1) / 2] = 'X';
+    // Marquer le passage entre deux cases (mur abattu) si valide
+    if (abs(x1 - x2) + abs(y1 - y2) == 1) { // Vérifie qu'ils sont voisins
+      laby[(2 * x1 + 1 + 2 * x2 + 1) / 2][(2 * y1 + 1 + 2 * y2 + 1) / 2] = 'X';
+    }
 
     curr = pred[curr]; // Passer au prédécesseur
   }
@@ -52,7 +61,7 @@ void visualiser_chemin(char laby[2 * HEIGHT + 1][2 * WIDTH + 1], int pred[],
   // Marquer l'entrée (point de départ)
   int startX = curr / WIDTH;
   int startY = curr % WIDTH;
-  laby[2 * startX + 1][2 * startY + 1] = 'X';
+  laby[2 * startX + 1][2 * startY + 1] = 'X'; // Point de départ
 }
 
 // Implémentation de l'algorithme de Dijkstra
