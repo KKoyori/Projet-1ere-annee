@@ -6,8 +6,8 @@ int parent_tas(int i) { return (i - 1) / 2; }
 int gauche_tas(int i) { return 2 * i + 1; }
 int droite_tas(int i) { return 2 * i + 2; }
 
-void echanger(ElementTas *a, ElementTas *b) {
-  ElementTas temp = *a;
+void echanger(eltTas *a, eltTas *b) {
+  eltTas temp = *a;
   *a = *b;
   *b = temp;
 }
@@ -35,7 +35,7 @@ void descendre(TasMin *tas, int i) {
   }
 }
 
-void inserer(TasMin *tas, ElementTas elem) {
+void inserer(TasMin *tas, eltTas elem) {
   if (tas->taille >= TAS_TAILLE_MAX) {
     printf("Erreur : le tas est plein.\n");
     return;
@@ -45,12 +45,12 @@ void inserer(TasMin *tas, ElementTas elem) {
   tas->taille++;
 }
 
-ElementTas extraire_min(TasMin *tas) {
+eltTas extraire_min(TasMin *tas) {
   if (tas->taille <= 0) {
     printf("Erreur : le tas est vide.\n");
     exit(EXIT_FAILURE);
   }
-  ElementTas min_val = tas->tab[0];
+  eltTas min_val = tas->tab[0];
   tas->tab[0] = tas->tab[tas->taille - 1];
   tas->taille--;
   descendre(tas, 0);
