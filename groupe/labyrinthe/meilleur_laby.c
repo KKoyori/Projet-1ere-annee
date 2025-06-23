@@ -322,8 +322,63 @@ void afficher_labyrinthe(SDL_Renderer *renderer, SDL_Texture *tileset,
   for (int y = 0; y < HEIGHT; y++) {
     for (int x = 0; x < WIDTH; x++) {
       int val = matrice[y][x]; // Valeur dans la matrice (entre 0 et 15)
-      int col = val % 4;
-      int row = val / 4;
+      int col;
+      int row;
+      switch (val) {
+      case 0: // Pas de mur
+        col = 2;
+        row = 3;
+        break;
+      case 1: // Mur en haut
+        col = 2;
+        row = 5;
+        break;
+      case 2: // Mur à droite
+        col = 0;
+        row = 3;
+        break;
+      case 3: // Mur en haut et à droite
+        col = 3;
+        row = 0;
+        break;
+      case 4: // Mur en bas
+        col = 1;
+        row = 5;
+        break;
+      case 5: // Mur en haut et en bas
+        col = 7;
+        row = 0;
+        break;
+      case 6: // Mur en bas et à droite
+        col = 3;
+        row = 1;
+        break;
+      case 7: // Mur en haut, en bas et à droite
+        col = 2;
+        row = 2;
+        break;
+      case 8: // Mur à gauche
+        col = 0;
+        row = 3;
+        break;
+      case 9: // Mur en haut et à gauche
+        col = 2;
+        row = 0;
+        break;
+      case 10: // Mur à gauche et à droite
+        col = 0;
+        row = 2;
+        break;
+      case 11: // Mur en haut, à gauche et à droite
+        col = 5;
+        row = 2;
+        break;
+
+      default:
+        col = 7;
+        row = 6;
+        break;
+      }
 
       src.x = col * TILE_SIZE;
       src.y = row * TILE_SIZE;
@@ -439,7 +494,7 @@ int main() {
   crea_laby(laby, aretes, &nb_ar, matrice, &numero_case_sortie, 0, 0.2);
 
   printf("%d\n", nb_ar);
-  // afficher_matrice(matrice);
+  afficher_matrice(matrice);
   printf("Labyrinthe :\n");
   printlaby(laby);
 
@@ -470,8 +525,7 @@ int main() {
   SDL_Renderer *renderer =
       SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED);
 
-  SDL_Texture *tileset =
-      charger_textures(renderer, "sprite_classique/tilesheet.png");
+  SDL_Texture *tileset = charger_textures(renderer, "Tileset.png");
 
   SDL_Event e;
   int quit = 0;
