@@ -30,7 +30,7 @@ void fisheryate(arete aretes[], int n);
 int comp_ar(arete a);
 void crea_laby(char laby[2 * HEIGHT + 1][2 * WIDTH + 1],
                arete aretes[HEIGHT * WIDTH * 2], int *nb_ar,
-               int matrice[WIDTH][HEIGHT], int *numero_case_sortie);
+               int matrice[WIDTH][HEIGHT], int *numero_case_sortie, int avec_alpha, float p);
 void printlaby(char laby[2 * HEIGHT + 1][2 * WIDTH + 1]);
 void remplir_matrice(int tab[WIDTH][HEIGHT]);
 void afficher_matrice(int tab[WIDTH][HEIGHT]);
