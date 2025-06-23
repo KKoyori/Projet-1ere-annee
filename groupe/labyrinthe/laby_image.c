@@ -10,7 +10,7 @@
 
 #define WIDTH 10  // Largeur du labyrinthe
 #define HEIGHT 10 // Hauteur du labyrinthe
-#define TILE_SIZE 64
+#define TILE_SIZE 96
 
 #define FRAME_WIDTH 32
 #define FRAME_HEIGHT 32
@@ -48,7 +48,7 @@ void afficher_labyrinthe(SDL_Renderer *renderer, SDL_Texture *tileset,
       int row;
 
       int compteurCoins = 0; // Compteur pour savoir quel coin afficher
-      // 0 - Pas de coin
+      // 0 - Pas de coin (même système que pour les murs mais pour les coins)
       // 1 - Coin haut gauche
       // 2 - Coin haut droit
       // 4 - Coin bas droit
@@ -95,10 +95,11 @@ void afficher_labyrinthe(SDL_Renderer *renderer, SDL_Texture *tileset,
         // Maintenant on prend le bon sprite
         switch (compteurCoins) {
         case 0: // Pas de coin
-          col = 1;
-          row = 2;
+          col = 2;
+          row = 3;
           break;
-        case 1: // Coin haut gauche
+        case 1: // Coin haut gaucheCoin haut gauche, droit, bas droit et bas
+                // gauche
           col = 5;
           row = 1;
           break;
@@ -160,18 +161,93 @@ void afficher_labyrinthe(SDL_Renderer *renderer, SDL_Texture *tileset,
           break;
         }
         break;
+
       case 1: // Mur en haut
-        col = 2;
-        row = 5;
+        // 2 cas à tester : coins bas gauche et bas droit
+        // Coin bas droit
+        if (valVoisinDroite == 4 || valVoisinDroite == 6 ||
+            valVoisinDroite == 5 || valVoisinDroite == 7 || valVoisinBas == 2 ||
+            valVoisinBas == 6 || valVoisinBas == 10 || valVoisinBas == 14) {
+          compteurCoins += 4;
+        }
+
+        // Coin bas gauche
+        if (valVoisinBas == 8 || valVoisinBas == 12 || valVoisinBas == 10 ||
+            valVoisinBas == 14 || valVoisinGauche == 4 ||
+            valVoisinGauche == 12 || valVoisinGauche == 5 ||
+            valVoisinGauche == 13) {
+          compteurCoins += 8;
+        }
+
+        switch (compteurCoins) {
+        case 0: // Pas de coin
+          col = 2;
+          row = 5;
+          break;
+        case 4: // Coin bas droit
+          col = 6;
+          row = 4;
+          break;
+        case 8: // Coin bas gauche
+          col = 5;
+          row = 4;
+          break;
+        case 12: // Coin bas droit et bas gauche
+          col = 7;
+          row = 1;
+          break;
+        }
         break;
+
       case 2: // Mur à droite
-        col = 1;
-        row = 3;
+        // 2 cas à tester : coins haut gauche et bas gauche
+        // Coin haut gauche
+        if (valVoisinHaut == 8 || valVoisinHaut == 9 || valVoisinHaut == 10 ||
+            valVoisinHaut == 11 || valVoisinGauche == 1 ||
+            valVoisinGauche == 9 || valVoisinGauche == 5 ||
+            valVoisinGauche == 13) {
+          compteurCoins += 1;
+        }
+
+        // Coin bas gauche
+        if (valVoisinBas == 8 || valVoisinBas == 12 || valVoisinBas == 10 ||
+            valVoisinBas == 14 || valVoisinGauche == 4 ||
+            valVoisinGauche == 12 || valVoisinGauche == 5 ||
+            valVoisinGauche == 13) {
+          compteurCoins += 8;
+        }
+
+        switch (compteurCoins) {
+        case 0:
+          col = 1;
+          row = 3;
+          break;
+        case 1: // Coin haut gauche
+          col = 0;
+          row = 4;
+          break;
+        case 8: // Coin bas gauche
+          col = 2;
+          row = 4;
+          break;
+        case 9: // Coin haut gauche et bas gauche
+          col = 6;
+          row = 1;
+          break;
+        }
         break;
+
       case 3: // Mur en haut et à droite
-        col = 3;
-        row = 0;
+        // 1 cas à tester : coin bas gauche
+
+        switch (compteurCoins) {
+        case 0: // Pas de coin
+          col = 3;
+          row = 0;
+          break;
+        }
         break;
+
       case 4: // Mur en bas
         col = 1;
         row = 5;
