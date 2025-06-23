@@ -46,10 +46,119 @@ void afficher_labyrinthe(SDL_Renderer *renderer, SDL_Texture *tileset,
       int val = matrice[y][x]; // Valeur dans la matrice (entre 0 et 15)
       int col;
       int row;
+
+      int compteurCoins = 0; // Compteur pour savoir quel coin afficher
+      // 0 - Pas de coin
+      // 1 - Coin haut gauche
+      // 2 - Coin haut droit
+      // 4 - Coin bas droit
+      // 8 - Coin bas gauche
+      // Les sommes sont plusieurs coins en même temps
+
+      int valVoisinHaut = (y > 0) ? matrice[y - 1][x] : 0;
+      int valVoisinDroite = (x < WIDTH - 1) ? matrice[y][x + 1] : 0;
+      int valVoisinBas = (y < HEIGHT - 1) ? matrice[y + 1][x] : 0;
+      int valVoisinGauche = (x > 0) ? matrice[y][x - 1] : 0;
+
       switch (val) {
       case 0: // Pas de mur
-        col = 2;
-        row = 3;
+        // Coin haut gauche
+        if (valVoisinHaut == 8 || valVoisinHaut == 9 || valVoisinHaut == 10 ||
+            valVoisinHaut == 11 || valVoisinGauche == 1 ||
+            valVoisinGauche == 9 || valVoisinGauche == 5 ||
+            valVoisinGauche == 13) {
+          compteurCoins += 1;
+        }
+        // Coin haut droit
+        if (valVoisinHaut == 2 || valVoisinHaut == 3 || valVoisinHaut == 10 ||
+            valVoisinHaut == 11 || valVoisinDroite == 1 ||
+            valVoisinDroite == 3 || valVoisinDroite == 5 ||
+            valVoisinDroite == 7) {
+          compteurCoins += 2;
+        }
+
+        // Coin bas droit
+        if (valVoisinDroite == 4 || valVoisinDroite == 6 ||
+            valVoisinDroite == 5 || valVoisinDroite == 7 || valVoisinBas == 2 ||
+            valVoisinBas == 6 || valVoisinBas == 10 || valVoisinBas == 14) {
+          compteurCoins += 4;
+        }
+
+        // Coin bas gauche
+        if (valVoisinBas == 8 || valVoisinBas == 12 || valVoisinBas == 10 ||
+            valVoisinBas == 14 || valVoisinGauche == 4 ||
+            valVoisinGauche == 12 || valVoisinGauche == 5 ||
+            valVoisinGauche == 13) {
+          compteurCoins += 8;
+        }
+
+        // Maintenant on prend le bon sprite
+        switch (compteurCoins) {
+        case 0: // Pas de coin
+          col = 1;
+          row = 2;
+          break;
+        case 1: // Coin haut gauche
+          col = 5;
+          row = 1;
+          break;
+        case 2: // Coin haut droit
+          col = 4;
+          row = 1;
+          break;
+        case 3: // Coin haut gauche et droit
+          col = 7;
+          row = 2;
+          break;
+        case 4: // Coin bas droit
+          col = 4;
+          row = 0;
+          break;
+        case 5: // Coin haut gauche et bas droit
+          col = 4;
+          row = 4;
+          break;
+        case 6: // Coin haut droit et bas droit
+          col = 4;
+          row = 3;
+          break;
+        case 7: // Coin haut gauche, droit et bas droit
+          col = 5;
+          row = 5;
+          break;
+        case 8: // Coin bas gauche
+          col = 5;
+          row = 0;
+          break;
+        case 9: // Coin haut gauche et bas gauche
+          col = 5;
+          row = 4;
+          break;
+        case 10: // Coin haut droit et bas gauche
+          col = 3;
+          row = 4;
+          break;
+        case 11: // Coin haut gauche, droit et bas gauche
+          col = 6;
+          row = 5;
+          break;
+        case 12: // Coin bas droit et bas gauche
+          col = 6;
+          row = 2;
+          break;
+        case 13: // Coin haut gauche, bas droit et bas gauche
+          col = 4;
+          row = 5;
+          break;
+        case 14: // Coin haut droit, bas droit et bas gauche
+          col = 3;
+          row = 5;
+          break;
+        case 15: // Tous les coins
+          col = 3;
+          row = 3;
+          break;
+        }
         break;
       case 1: // Mur en haut
         col = 2;
@@ -174,7 +283,8 @@ void afficher_distances(SDL_Renderer *renderer, TTF_Font *font, int *distances,
 }
 
 void dessiner_ligne_large(SDL_Renderer *renderer, int x1, int y1, int x2,
-                          int y2, int largeur) { // Pour faire des lignes larges
+                          int y2,
+                          int largeur) { // Pour faire des lignes larges
   for (int i = -largeur / 2; i <= largeur / 2; i++) {
     if (abs(y2 - y1) > abs(x2 - x1)) {
       // Ligne verticale
