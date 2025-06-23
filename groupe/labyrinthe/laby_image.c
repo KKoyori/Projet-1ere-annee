@@ -240,9 +240,21 @@ void afficher_labyrinthe(SDL_Renderer *renderer, SDL_Texture *tileset,
       case 3: // Mur en haut et à droite
         // 1 cas à tester : coin bas gauche
 
+        // Coin bas gauche
+        if (valVoisinBas == 8 || valVoisinBas == 12 || valVoisinBas == 10 ||
+            valVoisinBas == 14 || valVoisinGauche == 4 ||
+            valVoisinGauche == 12 || valVoisinGauche == 5 ||
+            valVoisinGauche == 13) {
+          compteurCoins += 8;
+        }
+
         switch (compteurCoins) {
         case 0: // Pas de coin
           col = 3;
+          row = 0;
+          break;
+        case 8: // Coin bas gauche
+          col = 1;
           row = 0;
           break;
         }
