@@ -1,114 +1,139 @@
 #include "fisher-yate.h"
 #include "tas.h"
+#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
 
-typedef struct {
-  int nb_arete;
-  arete *aretes;
-} graphe;
+// Convertir coordonnées (x, y) en indice unique
+int coord_to_index(int x, int y, int width) { return x * width + y; }
 
-graphe init_graphe(int nb_arete, arete aretes[nb_arete]) {
-  graphe G;
-  G.nb_arete = nb_arete;
-  G.aretes = aretes;
-  return G;
+// Vérifier si deux sommets (x1, y1) et (x2, y2) sont voisins dans la grille
+int sont_voisins(int x1, int y1, int x2, int y2) {
+  int dist = abs(x1 - x2) + abs(y1 - y2);
+  return dist == 1;
 }
 
-void afficher_tab(int tab[HEIGHT * WIDTH]) {
-  for (int i = 0; i < HEIGHT; i++) {
-    for (int j = 0; j < WIDTH; j++) {
-      printf("%d ", tab[i * WIDTH + j]);
+// Afficher le chemin en utilisant les prédécesseurs
+void afficher_chemin(int pred[], int source, int cible, int width) {
+  if (cible == source) {
+    printf("%d ", source);
+    return;
+  }
+  if (pred[cible] == -1) {
+    printf("Pas de chemin trouvé vers %d\n", cible);
+    return;
+  }
+
+  afficher_chemin(pred, source, pred[cible], width);
+  printf("%d ", cible);
+}
+
+void visualiser_chemin(char laby[2 * HEIGHT + 1][2 * WIDTH + 1], int pred[],
+                       int sortie) {
+  int curr = sortie;
+
+  while (pred[curr] != curr) { // Jusqu'à atteindre l'entrée
+    int x1 = curr / WIDTH;
+    int y1 = curr % WIDTH;
+    int x2 = pred[curr] / WIDTH;
+    int y2 = pred[curr] % WIDTH;
+
+    // Marquer le chemin dans le labyrinthe
+    laby[2 * x1 + 1][2 * y1 + 1] = 'X';
+    laby[2 * x2 + 1][2 * y2 + 1] = 'X';
+
+    // Marquer le passage entre deux cases (mur abattu)
+    laby[(2 * x1 + 1 + 2 * x2 + 1) / 2][(2 * y1 + 1 + 2 * y2 + 1) / 2] = 'X';
+
+    curr = pred[curr]; // Passer au prédécesseur
+  }
+
+  // Marquer l'entrée (point de départ)
+  int startX = curr / WIDTH;
+  int startY = curr % WIDTH;
+  laby[2 * startX + 1][2 * startY + 1] = 'X';
+}
+
+// Implémentation de l'algorithme de Dijkstra
+void dijkstra(arete aretes[], int nb_aretes, int source, int n_sommets,
+              int pred[], int dist[]) {
+  int visited[n_sommets];
+
+  // Initialisation
+  for (int i = 0; i < n_sommets; i++) {
+    dist[i] = INT_MAX;
+    pred[i] = -1;
+    visited[i] = 0;
+  }
+
+  dist[source] = 0;
+
+  for (int i = 0; i < n_sommets; i++) {
+    // Trouver le sommet non visité avec la plus petite distance
+    int u = -1;
+    for (int j = 0; j < n_sommets; j++) {
+      if (!visited[j] && (u == -1 || dist[j] < dist[u])) {
+        u = j;
+      }
     }
-    printf("\n");
-  }
-}
 
-// Fonction pour vérifier si un sommet est déjà dans le tas min
-int est_dans_tas(TasMin *tas, int sommet) {
-  for (int i = 0; i < tas->taille; i++) {
-    if (tas->tab[i] == sommet) {
-      return 1;
-    }
-  }
-  return 0;
-}
+    if (dist[u] == INT_MAX)
+      break; // Tous les sommets accessibles ont été visités
+    visited[u] = 1;
 
-void Dijkstra(graphe G, int sommets[HEIGHT * WIDTH], int som_dep) {
-  TasMin tas;
-  tas.taille = 0;
+    // Relaxation des voisins
+    for (int k = 0; k < nb_aretes; k++) {
+      int u_idx = coord_to_index(aretes[k].x1, aretes[k].y1, WIDTH);
+      int v_idx = coord_to_index(aretes[k].x2, aretes[k].y2, WIDTH);
+      int poids_uv = aretes[k].weight;
 
-  int distance[HEIGHT * WIDTH];
-  int predecesseur[HEIGHT * WIDTH];
+      if ((u == u_idx || u == v_idx)) {
+        int v = (u == u_idx) ? v_idx : u_idx;
 
-  // Initialisation des distances et prédécesseurs
-  for (int i = 0; i < HEIGHT * WIDTH; i++) {
-    distance[i] = TAS_TAILLE_MAX;
-    predecesseur[i] = -1;
-  }
-
-  // Distance au sommet de départ est 0
-  distance[som_dep] = 0;
-
-  // Ajouter le sommet de départ au tas min
-  inserer(&tas, som_dep);
-
-  while (tas.taille > 0) {
-    // Extraire le sommet avec la plus petite distance
-    int sommet_courant = extraire_min(&tas);
-
-    // Parcourir les arêtes connectées au sommet courant
-    for (int i = 0; i < G.nb_arete; i++) {
-      arete e = G.aretes[i];
-
-      // Vérifier si l'arête est incidente au sommet courant
-      if (e.x1 == sommet_courant || e.x2 == sommet_courant) {
-        int voisin = (e.x1 == sommet_courant) ? e.x2 : e.x1;
-
-        // Relaxation de l'arête
-        if (distance[sommet_courant] + e.weight < distance[voisin]) {
-          distance[voisin] = distance[sommet_courant] + e.weight;
-          predecesseur[voisin] = sommet_courant;
-
-          // Ajouter ou mettre à jour le voisin dans le tas min
-          if (!est_dans_tas(&tas, voisin)) {
-            inserer(&tas, voisin);
-          }
+        if (!visited[v] && dist[u] + poids_uv < dist[v]) {
+          dist[v] = dist[u] + poids_uv;
+          pred[v] = u;
         }
       }
     }
   }
-
-  // Affichage des résultats
-  printf("Distances depuis le sommet de départ %d :\n", som_dep);
-  afficher_tab(distance);
-
-  printf("\nPrédecesseurs :\n");
-  afficher_tab(predecesseur);
 }
 
 int main() {
   srand(time(NULL));
 
   arete aretes[HEIGHT * WIDTH * 2];
-
-  int nb_ar = 0;
-  int matrice[WIDTH][HEIGHT];
+  int nb_aretes;
   char laby[2 * HEIGHT + 1][2 * WIDTH + 1];
-  int sortie = 0;
+  int matrice[WIDTH][HEIGHT];
+  int sortie;
 
-  crea_laby(laby, aretes, &nb_ar, matrice, &sortie);
+  crea_laby(laby, aretes, &nb_aretes, matrice, &sortie, 0, 0);
 
-  int sommets[HEIGHT * WIDTH];
-  for (int i = 0; i < HEIGHT; i++) {
-    for (int j = 0; j < WIDTH; j++) {
-      sommets[i * WIDTH + j] = i * WIDTH + j;
-    }
+  int n_sommets = WIDTH * HEIGHT;
+  int pred[n_sommets];
+  int dist[n_sommets];
+
+  printlaby(laby);
+
+  dijkstra(aretes, nb_aretes, 0, n_sommets, pred, dist);
+
+  // Affichage des distances
+  printf("Distances :\n");
+  for (int i = 0; i < n_sommets; i++) {
+    printf("%d ", dist[i]);
+    if ((i + 1) % WIDTH == 0)
+      printf("\n");
   }
 
-  graphe G = init_graphe(nb_ar, aretes);
-  Dijkstra(G, sommets, sommets[0]);
+  // Affichage du chemin de l'entrée à la sortie
+  printf("Chemin de l'entrée (0) à la sortie (%d) :\n", sortie);
+  afficher_chemin(pred, 0, sortie, WIDTH);
+  printf("\n");
+
+  visualiser_chemin(laby, pred, sortie);
+  printlaby(laby);
 
   return 0;
 }
