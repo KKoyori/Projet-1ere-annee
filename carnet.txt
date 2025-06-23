@@ -317,16 +317,66 @@ nous avons donc dû fix ce problème.
 # Après-midi
 
 -- Maxime :
+- preparations finales du diapo
+- algo djikstra 
+- corrections de bugs
 
 -- Marin :
+- recherche de nouveaux sprites
+- adaptation du code
+- algo BFS avec Lucas
 
 -- Lucas :
 
 - Préparation de l'oral 
 - algo BFS avec Marin
+- commencement a*
+
+Nous avons commencé à implémenter l'algorithme de Djikstra, BFS et A* avant et après notre soutenance.
+Nous avons corrigé des bugs que nous avons découvert lors de l'implémentation de ces algorithmes.
+Nous avons aussi regardé pour modifier les sprites.
 
 --- Week-end 21/06/25 - 22/06/25 ---
 
+Ce week-end nous avons travaillé ensemble afin de finir d'implémenter les algorithmes demandés.
+Nous avons mis à jour l'implémentation graphique afin de faire afficher :
+ - le chemin donné par le BFS
+ - les distances de chaque cases par rapport à la sortie
+Nous avons aussi travaillé sur les sprites.
+
+--- Lundi 23 Juin 2025 ---
+
+# Matin
+
+-- Maxime : 
+- Dijkstra fonctionnel
+- mode textuel Dijkstra
+- difficultés : 
+. Dijkstra : certains bugs son apparus et étaient compliqués à modifier sans toucher aux autres parties du code
+
+-- Marin : 
+- modifications sprites 
+- aide A*
+- difficultés : 
+. L'affichage des nouveaux murs du labyrinthe a été compliqué à implémenter en respectant les différentes possibilités
 
 
+-- Lucas : 
+- modifications A*, résolution de bugs
+- mise en place du chemin graphique pour A*
+- difficultés : 
+. A* pour régler les problèmes liés à la structure de tas utilisée 
+. Nous avons du changer l'architecture du code pour permettre une meilleure implémentation
 
+Ce matin, nous avons finalisé les derniers travaux sur les parcours.
+Nous avons corrigé différents bugs et changé l'apparence du labyrinthe.
+Nous avons mis en place les tracés des différents chemins.
+Nous avons ensemble factorisé et réorganisé notre code pour qu'il soit plus clair avec moins de répétitions.
+
+# Après-midi 
+
+-- Maxime :
+
+-- Marin :
+
+-- Lucas :
