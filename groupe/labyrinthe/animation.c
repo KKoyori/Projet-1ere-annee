@@ -175,7 +175,7 @@ int main() {
   IMG_Init(IMG_INIT_PNG);
   TTF_Init();
 
-  TTF_Font *font = TTF_OpenFont("KRUNCH.ttf", 16);
+  TTF_Font *font = TTF_OpenFont("KRUNCH.ttf", 32);
   if (!font) {
     printf("Erreur chargement police : %s\n", TTF_GetError());
     exit(1);
