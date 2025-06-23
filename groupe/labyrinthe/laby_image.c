@@ -69,6 +69,7 @@ void afficher_labyrinthe(SDL_Renderer *renderer, SDL_Texture *tileset,
             valVoisinGauche == 13) {
           compteurCoins += 1;
         }
+
         // Coin haut droit
         if (valVoisinHaut == 2 || valVoisinHaut == 3 || valVoisinHaut == 10 ||
             valVoisinHaut == 11 || valVoisinDroite == 1 ||
@@ -369,21 +370,60 @@ void afficher_labyrinthe(SDL_Renderer *renderer, SDL_Texture *tileset,
         break;
 
       case 9: // Mur en haut et à gauche
-        col = 2;
-        row = 0;
+        // 1 cas à tester : coin bas droit
+        // Coin bas droit
+        if (valVoisinDroite == 4 || valVoisinDroite == 6 ||
+            valVoisinDroite == 5 || valVoisinDroite == 7 || valVoisinBas == 2 ||
+            valVoisinBas == 6 || valVoisinBas == 10 || valVoisinBas == 14) {
+          compteurCoins += 4;
+        }
+
+        switch (compteurCoins) {
+        case 0: // Pas de coin
+          col = 2;
+          row = 0;
+          break;
+        case 4: // Coin bas droit
+          col = 0;
+          row = 0;
+          break;
+        }
         break;
+
       case 10: // Mur à gauche et à droite
+        // pas de cas à tester
         col = 0;
         row = 2;
         break;
+
       case 11: // Mur en haut, à gauche et à droite
+        // pas de cas à tester
         col = 5;
         row = 2;
         break;
+
       case 12: // Mur en bas et à gauche
-        col = 2;
-        row = 1;
+        // 1 cas à tester : coin haut droit
+        // Coin haut droit
+        if (valVoisinHaut == 2 || valVoisinHaut == 3 || valVoisinHaut == 10 ||
+            valVoisinHaut == 11 || valVoisinDroite == 1 ||
+            valVoisinDroite == 3 || valVoisinDroite == 5 ||
+            valVoisinDroite == 7) {
+          compteurCoins += 2;
+        }
+
+        switch (compteurCoins) {
+        case 0: // Pas de coin
+          col = 2;
+          row = 1;
+          break;
+        case 2: // Coin haut droit
+          col = 0;
+          row = 1;
+          break;
+        }
         break;
+
       case 13: // Mur en haut, en bas et à gauche
         col = 3;
         row = 2;
