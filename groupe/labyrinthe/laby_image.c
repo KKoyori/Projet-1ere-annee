@@ -113,15 +113,16 @@ void afficher_chemin(SDL_Renderer *renderer, int *chemin, int taille_chemin) {
   }
 }
 
-void afficher_joueur(SDL_Renderer *renderer, int noeud_joueur) {
+void afficher_joueur(SDL_Renderer *renderer, SDL_Texture *joueur_texture,
+                     int noeud_joueur, int current_frame) {
   int x = (noeud_joueur % WIDTH) * TILE_SIZE;
-  int y = (noeud_joueur / WIDTH) * TILE_SIZE;
+  int y = (noeud_joueur / WIDTH) * TILE_SIZE - 7;
 
-  SDL_Rect joueur_rect = {x + TILE_SIZE / 4, y + TILE_SIZE / 4, TILE_SIZE / 2,
-                          TILE_SIZE / 2};
+  SDL_Rect src = {current_frame * FRAME_WIDTH, 0, FRAME_WIDTH, FRAME_HEIGHT};
 
-  SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255); // Rouge opaque
-  SDL_RenderFillRect(renderer, &joueur_rect);
+  SDL_Rect dest = {x, y, TILE_SIZE, TILE_SIZE};
+
+  SDL_RenderCopy(renderer, joueur_texture, &src, &dest);
 }
 
 void afficher_joueur_anime(SDL_Renderer *renderer, SDL_Texture *joueur_texture,
@@ -147,6 +148,13 @@ int main() {
   int affichage_distances = 0;
   int affichage_chemin = 0;
   int mode;
+
+  int current_frame = 0;
+  Uint32 last_frame_time = 0;
+
+  Uint32 last_move_time = SDL_GetTicks();
+  const Uint32 MOVE_DELAY = 250; // délais en ms entre chaque déplacement
+  int indice_pas = 0;
 
   int noeud_joueur = (HEIGHT / 2) * WIDTH + (WIDTH / 2) - 1;
   ; // Position du joueur (au milieu du labyrinthe)
@@ -273,6 +281,7 @@ int main() {
     SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
     SDL_RenderClear(renderer);
     afficher_labyrinthe(renderer, tileset, matrice);
+
     if (affichage_distances) {
       afficher_distances(renderer, font, distances, distance_max);
     }
@@ -286,7 +295,16 @@ int main() {
       }
     }
 
-    afficher_joueur(renderer, noeud_joueur);
+    Uint32 current_time = SDL_GetTicks();
+    if (current_time > last_frame_time + ANIMATION_SPEED) {
+      current_frame = (current_frame + 1) % FRAME_COUNT;
+      last_frame_time = current_time;
+    }
+
+    afficher_joueur(renderer, joueur_texture, noeud_joueur, current_frame);
+
+    // une animation pas-à-pas au rythme de ANIMATION_SPEED :
+    Uint32 now = SDL_GetTicks();
 
     SDL_RenderPresent(renderer);
   }
