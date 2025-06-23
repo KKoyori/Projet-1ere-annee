@@ -334,7 +334,7 @@ void afficher_labyrinthe(SDL_Renderer *renderer, SDL_Texture *tileset,
         row = 5;
         break;
       case 2: // Mur à droite
-        col = 0;
+        col = 1;
         row = 3;
         break;
       case 3: // Mur en haut et à droite
@@ -373,7 +373,22 @@ void afficher_labyrinthe(SDL_Renderer *renderer, SDL_Texture *tileset,
         col = 5;
         row = 2;
         break;
-
+      case 12: // Mur en bas et à gauche
+        col = 2;
+        row = 1;
+        break;
+      case 13: // Mur en haut, en bas et à gauche
+        col = 3;
+        row = 2;
+        break;
+      case 14: // Mur en bas, à gauche et à droite
+        col = 4;
+        row = 2;
+        break;
+      case 15: // Mur partout
+        col = 6;
+        row = 3;
+        break;
       default:
         col = 7;
         row = 6;
