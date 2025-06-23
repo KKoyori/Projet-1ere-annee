@@ -524,11 +524,12 @@ int main()
   int numero_case_sortie;
   int affichage_distances = 0;
   int affichage_chemin = 0;
+  int mode;
 
   int noeud_joueur = (HEIGHT / 2) * WIDTH + (WIDTH / 2) - 1;
   ; // Position du joueur (au milieu du labyrinthe)
   remplir_matrice(matrice);
-  crea_laby(laby, aretes, &nb_ar, matrice, &numero_case_sortie,0,0.2);
+  crea_laby(laby, aretes, &nb_ar, matrice, &numero_case_sortie, 1, 0.2);
 
   printf("%d\n", nb_ar);
   // afficher_matrice(matrice);
@@ -646,6 +647,7 @@ int main()
         { // Touche 'c' pour afficher le chemin
           affichage_chemin = !affichage_chemin;
           printf("Chemin du joueur vers la sortie :\n");
+          mode = 1;
           for (int i = 0; i < taille_chemin; i++)
           {
 
@@ -657,6 +659,7 @@ int main()
         {
           affichage_chemin = !affichage_chemin;
           printf("Chemin du joueur vers la sortie :\n");
+          mode = 2;
           for (int i = 0; i < index_chemin_star; i++)
           {
             printf("%d ", chemin_a_etoile[i]);
@@ -675,7 +678,14 @@ int main()
 
     if (affichage_chemin)
     {
-      afficher_chemin(renderer, chemin, taille_chemin);
+      if (mode == 1)
+      {
+        afficher_chemin(renderer, chemin, taille_chemin);
+      }
+      if (mode == 2)
+      {
+        afficher_chemin(renderer, chemin_a_etoile, index_chemin_star);
+      }
     }
 
     afficher_joueur(renderer, noeud_joueur);
