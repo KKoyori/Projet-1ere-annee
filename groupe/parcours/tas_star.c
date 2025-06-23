@@ -38,7 +38,7 @@ void descendre_tas(TasMinAstar *tas, int i)
         min = d;
     if (min != i)
     {
-        echanger_element(tas, i, parent_tas(i));
+        echanger_element(tas, i,min);
 
         descendre_tas(tas, min);
     }

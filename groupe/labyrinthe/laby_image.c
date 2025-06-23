@@ -16,6 +16,11 @@
 #define bas 4
 #define gauche 8
 
+#define FRAME_WIDTH 32
+#define FRAME_HEIGHT 32
+#define FRAME_COUNT 4
+#define ANIMATION_SPEED 100 // Millisecondes par frame
+
 void initialiser_partition(part partitions[], int size)
 {
   for (int i = 0; i < size; i++)
@@ -126,11 +131,11 @@ void crea_laby(char laby[2 * HEIGHT + 1][2 * WIDTH + 1],
     {
       if (x < WIDTH - 1)
       { // Arête horizontale
-        aretes[nb_arete++] = (arete){x, y, x + 1, y, rand() % 5};
+        aretes[nb_arete++] = (arete){x, y, x + 1, y, rand() % 50};
       }
       if (y < HEIGHT - 1)
       { // Arête verticale
-        aretes[nb_arete++] = (arete){x, y, x, y + 1, rand() % 5};
+        aretes[nb_arete++] = (arete){x, y, x, y + 1, rand() % 50};
       }
     }
   }
@@ -513,6 +518,18 @@ void afficher_joueur(SDL_Renderer *renderer, int noeud_joueur)
   SDL_RenderFillRect(renderer, &joueur_rect);
 }
 
+void afficher_joueur_anime(SDL_Renderer *renderer, SDL_Texture *joueur_texture,
+                     int noeud_joueur, int current_frame) {
+  int x = (noeud_joueur % WIDTH) * TILE_SIZE;
+  int y = (noeud_joueur / WIDTH) * TILE_SIZE - 7;
+
+  SDL_Rect src = {current_frame * FRAME_WIDTH, 0, FRAME_WIDTH, FRAME_HEIGHT};
+
+  SDL_Rect dest = {x, y, TILE_SIZE, TILE_SIZE};
+
+  SDL_RenderCopy(renderer, joueur_texture, &src, &dest);
+}
+
 int main()
 {
   srand(time(NULL));
@@ -567,6 +584,13 @@ int main()
   SDL_Texture *textures[16];
   charger_textures(renderer, textures);
 
+  SDL_Texture *joueur_texture =
+      IMG_LoadTexture(renderer, "sprite_perso/sprites/knight.png");
+  if (!joueur_texture) {
+    printf("Erreur chargement sprite joueur : %s\n", IMG_GetError());
+    exit(1);
+  }
+
   SDL_Event e;
   int quit = 0;
 
@@ -609,7 +633,7 @@ int main()
                                    &taille_chemin);
 
   int chemin_a_etoile[NMAX];
-  int index_chemin_star = a_star(aretes, nb_ar, noeud_joueur, numero_case_sortie, euclidienne, chemin_a_etoile);
+  int index_chemin_star = a_star(aretes, nb_ar, noeud_joueur, numero_case_sortie, manhattan, chemin_a_etoile);
 
   for (int i = 0; i < index_chemin_star; i++)
   {
