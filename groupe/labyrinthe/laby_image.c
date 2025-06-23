@@ -425,20 +425,25 @@ void afficher_labyrinthe(SDL_Renderer *renderer, SDL_Texture *tileset,
         break;
 
       case 13: // Mur en haut, en bas et à gauche
+        // pas de cas à tester
         col = 3;
         row = 2;
         break;
+
       case 14: // Mur en bas, à gauche et à droite
+        // pas de cas à tester
         col = 4;
         row = 2;
         break;
+
       case 15: // Mur partout
+        // pas de cas à tester
         col = 6;
         row = 3;
         break;
       default:
         col = 7;
-        row = 6;
+        row = 5;
         break;
       }
 
