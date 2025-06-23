@@ -1,4 +1,5 @@
 #include "../parcours/bfs.h"
+#include "afficher_laby.h"
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>
 #include <SDL2/SDL_ttf.h>
@@ -8,7 +9,7 @@
 
 #define WIDTH 10  // Largeur du labyrinthe
 #define HEIGHT 10 // Hauteur du labyrinthe
-#define TILE_SIZE 64
+#define TILE_SIZE 96
 
 #define haut 1
 #define droite 2
@@ -20,34 +21,15 @@
 #define FRAME_COUNT 4
 #define ANIMATION_SPEED 100 // Millisecondes par frame
 
-void charger_textures(SDL_Renderer *renderer, SDL_Texture *textures[16]) {
-  char filename[40];
-  for (int i = 0; i < 16; i++) {
-    sprintf(filename, "sprite_classique/%d.png", i);
-    SDL_Surface *surface = IMG_Load(filename);
-    if (!surface) {
-      printf("Erreur chargement %s: %s\n", filename, IMG_GetError());
-      exit(1);
-    }
-    textures[i] = SDL_CreateTextureFromSurface(renderer, surface);
-    SDL_FreeSurface(surface);
+SDL_Texture *charger_textures(SDL_Renderer *renderer, const char *filename) {
+  SDL_Surface *surface = IMG_Load(filename);
+  if (!surface) {
+    printf("Erreur chargement %s: %s\n", filename, IMG_GetError());
+    exit(1);
   }
-}
-
-void afficher_labyrinthe(SDL_Renderer *renderer, SDL_Texture *textures[16],
-                         int matrice[WIDTH][HEIGHT]) {
-  SDL_Rect dest;
-  dest.w = TILE_SIZE;
-  dest.h = TILE_SIZE;
-
-  for (int y = 0; y < HEIGHT; y++) {
-    for (int x = 0; x < WIDTH; x++) {
-      int val = matrice[y][x]; // valeur entre 0 et 15
-      dest.x = x * TILE_SIZE;
-      dest.y = y * TILE_SIZE;
-      SDL_RenderCopy(renderer, textures[val], NULL, &dest);
-    }
-  }
+  SDL_Texture *tileset = SDL_CreateTextureFromSurface(renderer, surface);
+  SDL_FreeSurface(surface);
+  return tileset;
 }
 
 SDL_Color get_gradient_color(int value, int max) {
@@ -189,17 +171,6 @@ int main() {
   printf("Labyrinthe :\n");
   printlaby(laby);
 
-  // Affichage avec les numéros de noeuds
-  /*
-  printf("Labyrinthe avec numéros de noeuds :\n");
-  for (int x = 0; x < HEIGHT; x++) {
-    for (int y = 0; y < WIDTH; y++) {
-      printf("%2d ", x * WIDTH + y);
-    }
-    printf("\n");
-  }
-  */
-
   SDL_Init(SDL_INIT_VIDEO);
   IMG_Init(IMG_INIT_PNG);
   TTF_Init();
@@ -216,8 +187,7 @@ int main() {
   SDL_Renderer *renderer =
       SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED);
 
-  SDL_Texture *textures[16];
-  charger_textures(renderer, textures);
+  SDL_Texture *tileset = charger_textures(renderer, "Tileset.png");
 
   SDL_Texture *joueur_texture =
       IMG_LoadTexture(renderer, "sprite_perso/sprites/knight.png");
@@ -300,7 +270,7 @@ int main() {
     }
     SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
     SDL_RenderClear(renderer);
-    afficher_labyrinthe(renderer, textures, matrice);
+    afficher_labyrinthe(renderer, tileset, matrice);
     if (affichage_distances) {
       afficher_distances(renderer, font, distances, distance_max);
     }
@@ -339,10 +309,6 @@ int main() {
     }
 
     SDL_RenderPresent(renderer);
-  }
-
-  for (int i = 0; i < 16; i++) {
-    SDL_DestroyTexture(textures[i]);
   }
 
   SDL_DestroyRenderer(renderer);
