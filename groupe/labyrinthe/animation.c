@@ -164,7 +164,10 @@ int main() {
   } while (destination == noeud_joueur);
 
   remplir_matrice(matrice);
-  crea_laby(laby, aretes, &nb_ar, matrice, &numero_case_sortie, 0, 0);
+  int x_laby_sortie;
+  int y_laby_sortie;
+  crea_laby(laby, aretes, &nb_ar, matrice, &numero_case_sortie, 0, 0,
+            &x_laby_sortie, &y_laby_sortie);
 
   printf("%d\n", nb_ar);
   // afficher_matrice(matrice);
