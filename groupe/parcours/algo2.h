@@ -1,6 +1,7 @@
 #ifndef ALGO2_H
 #define ALGO2_H
 
+#include "fisher-yate.h"
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -23,6 +24,7 @@ Point depiler(pileNoeud **top);
 bool isVisited(bool **visited, int x, int y);
 void markVisited(bool **visited, int x, int y);
 void algo2(int *maze, int width, int height, int startX, int startY, int destX,
-           int destY);
+           int destY, int chemin_noeud[HEIGHT * WIDTH * 2],
+           int *taille_chemin_noeud);
 
 #endif
