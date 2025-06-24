@@ -70,7 +70,6 @@ int main()
     float start_x_pixel = 0, start_y_pixel = 0;
     float target_x_pixel = 0, target_y_pixel = 0;
 
-    int aretes_int[HEIGHT * WIDTH * 2][2];
     arete aretes[HEIGHT * WIDTH * 2];
     int nb_ar = 0;
     int matrice[WIDTH][HEIGHT];
@@ -78,6 +77,9 @@ int main()
     int numero_case_sortie;
     int num_sortie_text_x, num_sortie_text_y;
     int noeud_joueur = (HEIGHT / 2) * WIDTH + (WIDTH / 2);
+
+    int buffered_dx = 0, buffered_dy = 0;
+    int buffer_actif = 0;
 
     // Génération du labyrinthe
     remplir_matrice(matrice);
@@ -87,6 +89,8 @@ int main()
     joueur_y = (float)(noeud_joueur / WIDTH);
     cible_x = joueur_x;
     cible_y = joueur_y;
+
+    int annulation_mouvement = 0;
 
     // Initialisation SDL
     if (SDL_Init(SDL_INIT_VIDEO) != 0)
@@ -176,28 +180,99 @@ int main()
     // Animation & événement
     int current_frame = 0;
     Uint32 last_frame_time = 0;
-    Uint32 last_move_time = SDL_GetTicks();
-    const Uint32 MOVE_DELAY = 0; // Optionnel : délai entre mouvements
+
     int en_mouvement = 0;
     Uint32 temps_debut_mouvement = 0;
     const Uint32 DUREE_ANIMATION = 250;
 
     int quit = 0;
     int dx = 0, dy = 0;
+    Uint32 last_move_time = SDL_GetTicks();
 
     while (!quit)
     {
+        Uint32 now = SDL_GetTicks();
         SDL_Event e;
         while (SDL_PollEvent(&e))
         {
-            if (e.type == SDL_QUIT || (e.type == SDL_KEYDOWN && e.key.keysym.sym == SDLK_ESCAPE))
+            if (e.type == SDL_QUIT)
                 quit = 1;
-        }
+            else if (e.type == SDL_KEYDOWN && e.key.keysym.sym == SDLK_ESCAPE)
+                quit = 1;
+            else if (e.type == SDL_KEYDOWN && e.key.keysym.sym == SDLK_SPACE)
+            {
+                if (en_mouvement)
+                {
+                    annulation_mouvement = 1;
 
-        Uint32 now = SDL_GetTicks();
+                    // pos sprite
+                    float prog = (float)(now - temps_debut_mouvement) / DUREE_ANIMATION;
+                    if (prog > 1.0f)
+                        prog = 1.0f;
+
+                    // calcul ou se trouve le pixel a l'instant ou on annule
+                    start_x_pixel = start_x_pixel + (target_x_pixel - start_x_pixel) * prog;
+                    start_y_pixel = start_y_pixel + (target_y_pixel - start_y_pixel) * prog;
+
+                    // cible = case de départ (où se trouve encore le joueur
+                    target_x_pixel = joueur_x * TILE_SIZE;
+                    target_y_pixel = joueur_y * TILE_SIZE;
+                    cible_x = joueur_x;
+                    cible_y = joueur_y;
+
+                    temps_debut_mouvement = now; // relance anim
+                    en_mouvement = 1;
+                    buffer_actif = 0;
+                    buffered_dx = 0;
+                    buffered_dy = 0;
+                }
+            }
+            else if (e.type == SDL_KEYDOWN)
+            {
+                switch (e.key.keysym.sym)
+                {
+                case SDLK_LEFT:
+                    if (en_mouvement)
+                    {
+                        buffered_dx = 0;
+                        buffered_dy = -1;
+                        buffer_actif = 1;
+                    }
+                    break;
+                case SDLK_RIGHT:
+                    if (en_mouvement)
+                    {
+                        buffered_dx = 0;
+                        buffered_dy = 1;
+                        buffer_actif = 1;
+                    }
+                    break;
+                case SDLK_UP:
+                    if (en_mouvement)
+                    {
+                        buffered_dx = -1;
+                        buffered_dy = 0;
+                        buffer_actif = 1;
+                    }
+                    break;
+                case SDLK_DOWN:
+                    if (en_mouvement)
+                    {
+                        buffered_dx = 1;
+                        buffered_dy = 0;
+                        buffer_actif = 1;
+                    }
+                    break;
+                }
+            }
+        }
+        printf("%d |||| %d |||| %d\n", buffer_actif, buffered_dx, buffered_dy);
+
+        now = SDL_GetTicks();
 
         if (!en_mouvement)
         {
+
             // Lire état des touches pour mouvement fluide
             const Uint8 *keys = SDL_GetKeyboardState(NULL);
             dx = dy = 0;
@@ -249,11 +324,48 @@ int main()
             float t = (float)(now - temps_debut_mouvement) / DUREE_ANIMATION;
             if (t >= 1.0f)
             {
-                joueur_x = cible_x;
-                joueur_y = cible_y;
-                noeud_joueur = (int)cible_y * WIDTH + (int)cible_x;
+                if (!annulation_mouvement)
+                {
+                    joueur_x = cible_x;
+                    joueur_y = cible_y;
+                    noeud_joueur = (int)joueur_y * WIDTH + (int)joueur_x;
+                }
+
+                annulation_mouvement = 0;
                 en_mouvement = 0;
                 last_move_time = now;
+
+                if (buffer_actif)
+                {
+                    buffer_actif = 0; /* on va consommer la touche */
+                    int x = noeud_joueur / WIDTH;
+                    int y = noeud_joueur % WIDTH;
+                    int nx = x + buffered_dx;
+                    int ny = y + buffered_dy;
+
+                    if (nx >= 0 && nx < HEIGHT && ny >= 0 && ny < WIDTH)
+                    {
+                        int voisin = nx * WIDTH + ny;
+
+                        for (int i = 0; i < nb_ar; i++)
+                        {
+                            int a = aretes[i].x1 * WIDTH + aretes[i].y1;
+                            int b = aretes[i].x2 * WIDTH + aretes[i].y2;
+                            if ((a == noeud_joueur && b == voisin) || (a == voisin && b == noeud_joueur))
+                            {
+                                en_mouvement = 1;
+                                temps_debut_mouvement = now;
+                                start_x_pixel = joueur_x * TILE_SIZE;
+                                start_y_pixel = joueur_y * TILE_SIZE;
+                                cible_x = ny;
+                                cible_y = nx;
+                                target_x_pixel = cible_x * TILE_SIZE;
+                                target_y_pixel = cible_y * TILE_SIZE;
+                                break;
+                            }
+                        }
+                    }
+                }
             }
 
             x_affiche = start_x_pixel + (target_x_pixel - start_x_pixel) * t;

@@ -382,6 +382,7 @@ Nous avons ensemble factorisé et réorganisé notre code pour qu'il soit plus c
 -- Mise en place du meilleur affichage du labyrinthe, avec les coins des sprites qui correspondent bien.
 
 -- Lucas :
+- mise en place des déplacements fluides pour le labyrinthe
 
 --- Mardi 24 Juin 2025 ---
 
@@ -400,3 +401,9 @@ Nous avons ensemble factorisé et réorganisé notre code pour qu'il soit plus c
 - implémentation textuelle commencée, il reste les ennemis à mettre en place + faut peut être changer l'affichage SDL qui affiche mal un des sprites dans un certain cas
 
 -- Lucas :
+- question à Mr. DANIEL : au sujet des déplacements
+- Je voulais savoir si on devait faire des déplacements selon la position dans la fenetre (et pouvoir aller en diagonale) ou si on pouvait faire du case par case.
+- On peut faire du case par case tant que ça reste fluide. Je change donc mon implémentation pour passer à ça.
+- implémentation des mouvements du joueur avec zqsd.
+- implémentation du buffer de mouvements
+- implémentation du fait de pouvoir "cancel" son mouvement 
