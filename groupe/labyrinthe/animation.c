@@ -171,10 +171,10 @@ int main() {
   crea_laby(laby, aretes, &nb_ar, matrice, &numero_case_sortie, 0, 0,
             &x_laby_sortie, &y_laby_sortie);
 
-  printf("%d\n", nb_ar);
-  // afficher_matrice(matrice);
-  printf("Labyrinthe :\n");
-  printlaby(laby);
+  // printf("%d\n", nb_ar);
+  //  afficher_matrice(matrice);
+  //  printf("Labyrinthe :\n");
+  //  printlaby(laby);
 
   SDL_Init(SDL_INIT_VIDEO);
   IMG_Init(IMG_INIT_PNG);
@@ -218,20 +218,6 @@ int main() {
     if (distances[i] > distance_max)
       distance_max = distances[i];
   }
-  if (affichage_distances) {
-    // Distance des cases à partir de la sortie
-    printf("Distances à partir de la sortie :\n");
-    for (int i = 0; i < WIDTH; i++) {
-      for (int j = 0; j < HEIGHT; j++) {
-        printf("%2d ", distances[i * WIDTH + j]);
-      }
-      printf("\n");
-    }
-  }
-
-  //--- Chemin du joueur vers la sortie ---
-  printf("Noeud joueur : %d\n", noeud_joueur);
-  printf("Noeud sortie : %d\n", numero_case_sortie);
 
   int aretes_int[nb_ar][2];
   for (int i = 0; i < nb_ar; i++) {
@@ -242,15 +228,6 @@ int main() {
   chemin_actuel = chemin_vers_sortie(distances, noeud_joueur, aretes_int, nb_ar,
                                      &taille_chemin);
   indice_pas = 0;
-
-  if (affichage_chemin) {
-    printf("Chemin du joueur vers la sortie :\n");
-    for (int i = 0; i < taille_chemin; i++) {
-
-      printf("%d ", chemin_actuel[i]);
-    }
-    printf("\n");
-  }
 
   while (!quit) {
     while (SDL_PollEvent(&e)) {
@@ -278,10 +255,24 @@ int main() {
     afficher_labyrinthe(renderer, tileset, matrice);
     if (affichage_distances) {
       afficher_distances(renderer, font, distances, distance_max);
+      // Distance des cases à partir de la sortie
+      printf("Distances à partir de la sortie :\n");
+      for (int i = 0; i < WIDTH; i++) {
+        for (int j = 0; j < HEIGHT; j++) {
+          printf("%2d ", distances[i * WIDTH + j]);
+        }
+        printf("\n");
+      }
     }
 
     if (affichage_chemin) {
       afficher_chemin(renderer, chemin_actuel, taille_chemin);
+      printf("Chemin du joueur vers la sortie :\n");
+      for (int i = 0; i < taille_chemin; i++) {
+
+        printf("%d ", chemin_actuel[i]);
+      }
+      printf("\n");
     }
 
     Uint32 current_time = SDL_GetTicks();
