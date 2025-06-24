@@ -126,18 +126,6 @@ void afficher_joueur(SDL_Renderer *renderer, SDL_Texture *joueur_texture,
   SDL_RenderCopy(renderer, joueur_texture, &src, &dest);
 }
 
-void afficher_joueur_anime(SDL_Renderer *renderer, SDL_Texture *joueur_texture,
-                           int noeud_joueur, int current_frame) {
-  int x = (noeud_joueur % WIDTH) * TILE_SIZE;
-  int y = (noeud_joueur / WIDTH) * TILE_SIZE - 7;
-
-  SDL_Rect src = {current_frame * FRAME_WIDTH, 0, FRAME_WIDTH, FRAME_HEIGHT};
-
-  SDL_Rect dest = {x, y, TILE_SIZE, TILE_SIZE};
-
-  SDL_RenderCopy(renderer, joueur_texture, &src, &dest);
-}
-
 int main() {
   srand(time(NULL));
 
