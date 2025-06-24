@@ -19,15 +19,10 @@
 #define FRAME_COUNT 4
 #define ANIMATION_SPEED 100 // Millisecondes par frame
 
-#define NORTH 1
-#define EAST 2
-#define SOUTH 4
-#define WEST 8
-
-#define TOP_WALL 1
-#define RIGHT_WALL 2
-#define BOTTOM_WALL 4
-#define LEFT_WALL 3
+#define NORD 1
+#define EST 2
+#define SUD 4
+#define OUEST 8
 
 void afficher_aretes(arete *arretes, int nb_ar)
 {
@@ -146,38 +141,146 @@ void afficher_joueur(SDL_Renderer *renderer, SDL_Texture *joueur_texture,
                      float joueur_x, float joueur_y, int current_frame)
 {
     SDL_Rect src = {current_frame * FRAME_WIDTH, 0, FRAME_WIDTH, FRAME_HEIGHT};
-    SDL_Rect dest = {(int)joueur_x, (int)(joueur_y - 7), TILE_SIZE, TILE_SIZE};
+    SDL_Rect dest = {(int)joueur_x, (int)joueur_y, TILE_SIZE, TILE_SIZE};
     SDL_RenderCopy(renderer, joueur_texture, &src, &dest);
 }
 
-int hasWall(int* grid, int i, int j, int numRows, int numCols, int direction) {
-    if (i < 0 || i >= numRows || j < 0 || j >= numCols) return 0;
-    return (grid[i * numCols + j] & (1 << direction)) != 0;
-}
+// Constants pour les murs (adaptés à ta matrice)
+#define MUR_HAUT 1
+#define MUR_DROITE 2
+#define MUR_BAS 4
+#define MUR_GAUCHE 8
 
-int canMove(int* grid, int i, int j, int numRows, int numCols, int direction) {
-    if (i < 0 || i >= numRows || j < 0 || j >= numCols) return 0;
-    int mask;
-    switch (direction) {
-        case NORTH: mask = TOP_WALL;    break; // haut
-        case EAST:  mask = RIGHT_WALL;  break; // droite
-        case SOUTH: mask = BOTTOM_WALL; break; // bas
-        case WEST:  mask = LEFT_WALL;   break; // gauche
-        default:    return 0;
+#define MUR_EPAISSEUR 6
+
+int collision_mur(int matrice[WIDTH][HEIGHT], float x, float y, float dx, float dy)
+{
+    // Position future
+    float futur_x = x + dx;
+    float futur_y = y + dy;
+
+    // Coordonnées case actuelle et future
+    int case_x = (int)(x / TILE_SIZE);
+    int case_y = (int)(y / TILE_SIZE);
+    int case_futur_x = (int)(futur_x / TILE_SIZE);
+    int case_futur_y = (int)(futur_y / TILE_SIZE);
+
+    // Position relative dans la case (pixels, 0..TILE_SIZE)
+    float pos_rel_x = fmod(futur_x, TILE_SIZE);
+    float pos_rel_y = fmod(futur_y, TILE_SIZE);
+
+    // On vérifie d'abord les murs dans la case actuelle
+    int mur = matrice[case_x][case_y];
+
+    // Test déplacement horizontal
+    if (dx > 0)
+    { // déplacement vers la droite
+        // Vérifie mur à droite (bit 2 == 2)
+        if ((mur & 2) == 2)
+        {
+            if (pos_rel_x + MUR_EPAISSEUR >= TILE_SIZE)
+            {
+                // Collision avec mur droit
+                return 0; // collision détectée
+            }
+        }
     }
-    return (grid[i * numCols + j] & mask) == 0;
-}
+    else if (dx < 0)
+    { // déplacement vers la gauche
+        // Mur à gauche (bit 8)
+        if ((mur & 8) == 8)
+        {
+            if (pos_rel_x <= MUR_EPAISSEUR)
+            {
+                return 0;
+            }
+        }
+    }
 
-int posToCellX(float x) {
-    return (int)(x / TILE_SIZE);
-}
-int posToCellY(float y) {
-    return (int)(y / TILE_SIZE);
-}
+    // Test déplacement vertical
+    if (dy > 0)
+    { // déplacement vers le bas
+        // Mur en bas (bit 4)
+        if ((mur & 4) == 4)
+        {
+            if (pos_rel_y + MUR_EPAISSEUR >= TILE_SIZE)
+            {
+                return 0;
+            }
+        }
+    }
+    else if (dy < 0)
+    { // déplacement vers le haut
+        // Mur en haut (bit 1)
+        if ((mur & 1) == 1)
+        {
+            if (pos_rel_y <= MUR_EPAISSEUR)
+            {
+                return 0;
+            }
+        }
+    }
 
+    // Vérification supplémentaire pour les murs de la case voisine (si on est proche d'une limite)
+    // Exemple : si on avance vers la droite, on doit aussi vérifier la case à droite
+    if (dx > 0 && case_futur_x != case_x)
+    {
+        int mur_droite = matrice[case_futur_x][case_y];
+        if ((mur_droite & 8) == 8)
+        { // Mur à gauche de la case de droite
+            if (pos_rel_x + MUR_EPAISSEUR >= TILE_SIZE)
+            {
+                return 0;
+            }
+        }
+    }
+    if (dx < 0 && case_futur_x != case_x)
+    {
+        int mur_gauche = matrice[case_futur_x][case_y];
+        if ((mur_gauche & 2) == 2)
+        { // Mur à droite de la case de gauche
+            if (pos_rel_x <= MUR_EPAISSEUR)
+            {
+                return 0;
+            }
+        }
+    }
+
+    if (dy > 0 && case_futur_y != case_y)
+    {
+        int mur_bas = matrice[case_x][case_futur_y];
+        if ((mur_bas & 1) == 1)
+        { // Mur en haut de la case du bas
+            if (pos_rel_y + MUR_EPAISSEUR >= TILE_SIZE)
+            {
+                return 0;
+            }
+        }
+    }
+    if (dy < 0 && case_futur_y != case_y)
+    {
+        int mur_haut = matrice[case_x][case_futur_y];
+        if ((mur_haut & 4) == 4)
+        { // Mur en bas de la case du haut
+            if (pos_rel_y <= MUR_EPAISSEUR)
+            {
+                return 0;
+            }
+        }
+    }
+
+    // Si aucune collision détectée
+    return 1;
+}
 
 int main()
 {
+    float joueur_x = (WIDTH / 2 - 1) * TILE_SIZE;
+    float joueur_y = (HEIGHT / 2) * TILE_SIZE;
+    float vitesse = 150.0f;
+
+    int dir_x = 0;
+    int dir_y = 0;
     srand(time(NULL));
 
     arete aretes[HEIGHT * WIDTH * 2];
@@ -187,22 +290,20 @@ int main()
     int numero_case_sortie;
     int affichage_distances = 0;
     int affichage_chemin = 0;
-    int mode;
-
-    float joueur_x = (WIDTH / 2 - 1) * TILE_SIZE;
-    float joueur_y = (HEIGHT / 2) * TILE_SIZE;
-    float cible_x = joueur_x;
-    float cible_y = joueur_y;
-    int en_mouvement = 0;
-
-    const float VITESSE = 200.0f;
-    int noeud_joueur = (HEIGHT / 2) * WIDTH + (WIDTH / 2) - 1;
+    int mode = 1; // chemin par défaut : BFS
 
     int current_frame = 0;
-    Uint32 last_frame_time = SDL_GetTicks();
+    Uint32 last_frame_time = 0;
+    Uint32 last_move_time = SDL_GetTicks();
+    const Uint32 MOVE_DELAY = 250;
+    int indice_pas = 0;
+
+    int noeud_joueur = (HEIGHT / 2) * WIDTH + (WIDTH / 2) - 1;
 
     remplir_matrice(matrice);
     crea_laby(laby, aretes, &nb_ar, matrice, &numero_case_sortie, 1, 0.4);
+
+    printf("%d arêtes générées\n", nb_ar);
     printlaby(laby);
 
     SDL_Init(SDL_INIT_VIDEO);
@@ -216,11 +317,9 @@ int main()
         exit(1);
     }
 
-    SDL_Window *window = SDL_CreateWindow(
-        "Labyrinthe", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
-        WIDTH * TILE_SIZE, HEIGHT * TILE_SIZE, 0);
-    SDL_Renderer *renderer =
-        SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED);
+    SDL_Window *window = SDL_CreateWindow("Labyrinthe", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
+                                          WIDTH * TILE_SIZE, HEIGHT * TILE_SIZE, 0);
+    SDL_Renderer *renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED);
 
     SDL_Texture *tileset = charger_textures(renderer, "Tileset.png");
     SDL_Texture *joueur_texture = IMG_LoadTexture(renderer, "sprite_perso/sprites/knight.png");
@@ -230,16 +329,14 @@ int main()
         exit(1);
     }
 
-    SDL_Event e;
-    int quit = 0;
-
-    // Calcul distances et chemins
+    // --- Distances depuis la sortie ---
     int *distances = bfs_from_laby(aretes, nb_ar, numero_case_sortie);
     int distance_max = 0;
     for (int i = 0; i < WIDTH * HEIGHT; i++)
         if (distances[i] > distance_max)
             distance_max = distances[i];
 
+    // --- Chemins ---
     int taille_chemin = 0;
     int aretes_int[nb_ar][2];
     for (int i = 0; i < nb_ar; i++)
@@ -257,96 +354,129 @@ int main()
     dijkstra(aretes, nb_ar, noeud_joueur, NMAX, prec, dist);
     int index_fin_djikstra = reconstruire_chemin(prec, noeud_joueur, numero_case_sortie, chemin_djikstra, NMAX);
 
+    SDL_Event e;
+    int quit = 0;
+    static Uint32 previous_time = 0;
+
     while (!quit)
     {
         while (SDL_PollEvent(&e))
         {
             if (e.type == SDL_QUIT || (e.type == SDL_KEYDOWN && e.key.keysym.sym == SDLK_ESCAPE))
                 quit = 1;
+
             if (e.type == SDL_KEYDOWN)
             {
-                if (e.key.keysym.sym == SDLK_d)
-                    affichage_distances = !affichage_distances;
-                if (e.key.keysym.sym == SDLK_c)
+                switch (e.key.keysym.sym)
                 {
+                case SDLK_z:
+                    dir_y = -1;
+                    break;
+                case SDLK_s:
+                    dir_y = 1;
+                    break;
+                case SDLK_q:
+                    dir_x = -1;
+                    break;
+                case SDLK_d:
+                    dir_x = 1;
+                    break;
+
+                case SDLK_c:
                     affichage_chemin = !affichage_chemin;
                     mode = 1;
-                }
-                if (e.key.keysym.sym == SDLK_a)
-                {
+                    break;
+
+                case SDLK_a:
                     affichage_chemin = !affichage_chemin;
                     mode = 2;
-                }
-                if (e.key.keysym.sym == SDLK_j)
-                {
+                    break;
+
+                case SDLK_j:
                     affichage_chemin = !affichage_chemin;
                     mode = 3;
+                    break;
+
+                case SDLK_v:
+                    affichage_distances = !affichage_distances;
+                    break;
                 }
             }
-        }
 
-        // ---- Mouvement clavier ----
-        if (!en_mouvement)
-        {
-            const Uint8 *keystates = SDL_GetKeyboardState(NULL);
-            int dir_x = 0, dir_y = 0;
-            if (keystates[SDL_SCANCODE_UP]) dir_y = -1;
-            else if (keystates[SDL_SCANCODE_DOWN]) dir_y = 1;
-            else if (keystates[SDL_SCANCODE_LEFT]) dir_x = -1;
-            else if (keystates[SDL_SCANCODE_RIGHT]) dir_x = 1;
-
-            if (dir_x != 0 || dir_y != 0)
+            if (e.type == SDL_KEYUP)
             {
-                int x = noeud_joueur % WIDTH;
-                int y = noeud_joueur / WIDTH;
-                int new_x = x + dir_x;
-                int new_y = y + dir_y;
-
-                if (new_x >= 0 && new_x < WIDTH && new_y >= 0 && new_y < HEIGHT)
+                switch (e.key.keysym.sym)
                 {
-                    int new_node = new_y * WIDTH + new_x;
-                    for (int i = 0; i < nb_ar; i++)
-                    {
-                        int n1 = aretes[i].y1 * WIDTH + aretes[i].x1;
-                        int n2 = aretes[i].y2 * WIDTH + aretes[i].x2;
-                        if ((n1 == noeud_joueur && n2 == new_node) || (n2 == noeud_joueur && n1 == new_node))
-                        {
-                            noeud_joueur = new_node;
-                            cible_x = new_x * TILE_SIZE;
-                            cible_y = new_y * TILE_SIZE;
-                            en_mouvement = 1;
-                            break;
-                        }
-                    }
+                case SDLK_z:
+                    if (dir_y == -1)
+                        dir_y = 0;
+                    break;
+                case SDLK_s:
+                    if (dir_y == 1)
+                        dir_y = 0;
+                    break;
+                case SDLK_q:
+                    if (dir_x == -1)
+                        dir_x = 0;
+                    break;
+                case SDLK_d:
+                    if (dir_x == 1)
+                        dir_x = 0;
+                    break;
                 }
             }
         }
 
-        Uint32 now = SDL_GetTicks();
-        float delta_time = (now - last_frame_time) / 1000.0f;
-        last_frame_time = now;
+        Uint32 current_time = SDL_GetTicks();
+        float delta_time = (current_time - previous_time) / 1000.0f;
+        previous_time = current_time;
 
-        if (en_mouvement)
+        // Animation joueur
+        if (current_time > last_frame_time + ANIMATION_SPEED)
         {
-            float dx = cible_x - joueur_x;
-            float dy = cible_y - joueur_y;
-            float dist = sqrtf(dx * dx + dy * dy);
-
-            if (dist < VITESSE * delta_time)
-            {
-                joueur_x = cible_x;
-                joueur_y = cible_y;
-                en_mouvement = 0;
-            }
-            else
-            {
-                joueur_x += VITESSE * delta_time * dx / dist;
-                joueur_y += VITESSE * delta_time * dy / dist;
-            }
+            current_frame = (current_frame + 1) % FRAME_COUNT;
+            last_frame_time = current_time;
         }
 
+        // Déplacement
+        float dx = dir_x * vitesse * delta_time;
+        float dy = dir_y * vitesse * delta_time;
+
+        float new_x = joueur_x;
+        float new_y = joueur_y;
+
+        // Position actuelle en cases
+        int case_x = (int)(joueur_x / TILE_SIZE);
+        int case_y = (int)(joueur_y / TILE_SIZE);
+
+        case_x = (case_x < 0) ? 0 : (case_x >= WIDTH) ? WIDTH - 1
+                                                      : case_x;
+        case_y = (case_y < 0) ? 0 : (case_y >= HEIGHT) ? HEIGHT - 1
+                                                       : case_y;
+
+        // Test déplacement sur X seul
+        float futur_x = joueur_x + dx;
+        if (collision_mur(matrice, joueur_x, joueur_y, dx, 0))
+            new_x = joueur_x + dx;
+
+        // Mise à jour case_x
+        case_x = (int)(new_x / TILE_SIZE);
+        case_x = (case_x < 0) ? 0 : (case_x >= WIDTH) ? WIDTH - 1
+                                                      : case_x;
+
+        // Test déplacement sur Y seul
+        if (collision_mur(matrice, new_x, joueur_y, 0, dy))
+            new_y = joueur_y + dy;
+
+        joueur_x = new_x;
+        joueur_y = new_y;
+
+        joueur_x = new_x;
+        joueur_y = new_y;
+        // Affichage
         SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
         SDL_RenderClear(renderer);
+
         afficher_labyrinthe(renderer, tileset, matrice);
 
         if (affichage_distances)
@@ -354,31 +484,32 @@ int main()
 
         if (affichage_chemin)
         {
-            if (mode == 1)
+            switch (mode)
+            {
+            case 1:
                 afficher_chemin(renderer, chemin, taille_chemin);
-            else if (mode == 2)
+                break;
+            case 2:
                 afficher_chemin(renderer, chemin_a_etoile, index_chemin_star);
-            else if (mode == 3)
+                break;
+            case 3:
                 afficher_chemin(renderer, chemin_djikstra, index_fin_djikstra);
-        }
-
-        if (SDL_GetTicks() > last_frame_time + ANIMATION_SPEED)
-        {
-            current_frame = (current_frame + 1) % FRAME_COUNT;
+                break;
+            }
         }
 
         afficher_joueur(renderer, joueur_texture, joueur_x, joueur_y, current_frame);
-
         SDL_RenderPresent(renderer);
     }
 
+    SDL_DestroyTexture(joueur_texture);
     SDL_DestroyTexture(tileset);
     SDL_DestroyRenderer(renderer);
     SDL_DestroyWindow(window);
+    TTF_CloseFont(font);
+    TTF_Quit();
     IMG_Quit();
     SDL_Quit();
-    TTF_Quit();
 
     return 0;
 }
-
