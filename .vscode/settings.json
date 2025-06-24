@@ -15,6 +15,7 @@
         "time.h": "c",
         "bfs.h": "c",
         "afficher_laby.h": "c",
-        "a_star.h": "c"
+        "a_star.h": "c",
+        "dijkstra.h": "c"
     }
 }

@@ -1,4 +1,6 @@
+#include "../parcours/a_star.h"
 #include "../parcours/bfs.h"
+#include "../parcours/dijkstra.h"
 #include "afficher_laby.h"
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>
@@ -90,11 +92,12 @@ void dessiner_ligne_large(SDL_Renderer *renderer, int x1, int y1, int x2,
   }
 }
 
-void afficher_chemin(SDL_Renderer *renderer, int *chemin, int taille_chemin) {
-  SDL_SetRenderDrawColor(renderer, 255, 0, 0,
+void afficher_chemin(SDL_Renderer *renderer, int *chemin, int taille_chemin_bfs,
+                     int r, int g, int b) {
+  SDL_SetRenderDrawColor(renderer, r, g, b,
                          255); // Rouge (on peut changer si jms)
 
-  for (int i = 0; i < taille_chemin - 1; i++) {
+  for (int i = 0; i < taille_chemin_bfs - 1; i++) {
     int node1 = chemin[i];
     int node2 = chemin[i + 1];
 
@@ -153,9 +156,11 @@ int main() {
   int noeud_joueur = (HEIGHT / 2) * WIDTH + (WIDTH / 2) -
                      1; // Position du joueur (au milieu du labyrinthe)
 
-  int destination; // Noeud cible actuelle
-  int *chemin_actuel = NULL;
-  int taille_chemin = 0;
+  int destination;        // Noeud cible actuelle
+  int *chemin_bfs = NULL; // Chemin BFS
+  int *chemin_a_star = malloc(WIDTH * HEIGHT * sizeof(int)); // Chemin A*
+  int taille_chemin_bfs = 0;
+  int taille_chemin_a_star = 0;
   int indice_pas = 0; // Position du joueur dans le chemin
 
   Uint32 last_move_time = SDL_GetTicks();
@@ -168,7 +173,7 @@ int main() {
   remplir_matrice(matrice);
   int x_laby_sortie;
   int y_laby_sortie;
-  crea_laby(laby, aretes, &nb_ar, matrice, &numero_case_sortie, 0, 0,
+  crea_laby(laby, aretes, &nb_ar, matrice, &numero_case_sortie, 1, 0.5,
             &x_laby_sortie, &y_laby_sortie);
 
   // printf("%d\n", nb_ar);
@@ -225,8 +230,12 @@ int main() {
     aretes_int[i][1] = aretes[i].x2 * WIDTH + aretes[i].y2;
   }
 
-  chemin_actuel = chemin_vers_sortie(distances, noeud_joueur, aretes_int, nb_ar,
-                                     &taille_chemin);
+  chemin_bfs = chemin_vers_sortie(distances, noeud_joueur, aretes_int, nb_ar,
+                                  &taille_chemin_bfs); // BFS
+
+  taille_chemin_a_star = a_star(aretes, nb_ar, noeud_joueur, destination,
+                                manhattan, chemin_a_star);
+
   indice_pas = 0;
 
   while (!quit) {
@@ -242,9 +251,9 @@ int main() {
         if (e.key.keysym.sym == SDLK_c) { // Touche 'c' pour afficher le chemin
           affichage_chemin = !affichage_chemin;
           printf("Chemin du joueur vers la sortie :\n");
-          for (int i = 0; i < taille_chemin; i++) {
+          for (int i = 0; i < taille_chemin_bfs; i++) {
 
-            printf("%d ", chemin_actuel[i]);
+            printf("%d ", chemin_bfs[i]);
           }
           printf("\n");
         }
@@ -266,11 +275,20 @@ int main() {
     }
 
     if (affichage_chemin) {
-      afficher_chemin(renderer, chemin_actuel, taille_chemin);
-      printf("Chemin du joueur vers la sortie :\n");
-      for (int i = 0; i < taille_chemin; i++) {
+      afficher_chemin(renderer, chemin_bfs, taille_chemin_bfs, 255, 0,
+                      0); // BFS en rouge
+      afficher_chemin(renderer, chemin_a_star, taille_chemin_a_star, 0, 255,
+                      0); // A* en vert
+      printf("Chemin (BFS) :\n");
+      for (int i = 0; i < taille_chemin_bfs; i++) {
 
-        printf("%d ", chemin_actuel[i]);
+        printf("%d ", chemin_bfs[i]);
+      }
+      printf("\n");
+      printf("Chemin (A*) :\n");
+      printf("Taille du chemin A* : %d\n", taille_chemin_a_star);
+      for (int i = 0; i < taille_chemin_a_star; i++) {
+        printf("%d ", chemin_a_star[i]);
       }
       printf("\n");
     }
@@ -287,19 +305,21 @@ int main() {
     Uint32 now = SDL_GetTicks();
     if (now - last_move_time >= MOVE_DELAY) {
       last_move_time = now;
-      if (indice_pas < taille_chemin - 1) {
-        noeud_joueur = chemin_actuel[++indice_pas];
+      if (indice_pas < taille_chemin_bfs - 1) {
+        noeud_joueur = chemin_bfs[++indice_pas];
       } else {
         // arrivée, recalcule nouvelle destination + nouveau chemin
         free(distances);
-        free(chemin_actuel);
+        free(chemin_bfs);
         do {
           destination = rand() % (WIDTH * HEIGHT);
         } while (destination == noeud_joueur);
         distances = bfs_from_laby(aretes, nb_ar, destination);
-        taille_chemin = 0;
-        chemin_actuel = chemin_vers_sortie(distances, noeud_joueur, aretes_int,
-                                           nb_ar, &taille_chemin);
+        taille_chemin_bfs = 0;
+        chemin_bfs = chemin_vers_sortie(distances, noeud_joueur, aretes_int,
+                                        nb_ar, &taille_chemin_bfs);
+        taille_chemin_a_star = a_star(aretes, nb_ar, noeud_joueur, destination,
+                                      manhattan, chemin_a_star);
         indice_pas = 0;
       }
     }
