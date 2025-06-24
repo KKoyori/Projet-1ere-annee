@@ -1,19 +1,9 @@
+#include "algo2.h"
 #include "fisher-yate.h"
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
-
-// Structure pour un point dans le labyrinthe
-typedef struct Point {
-  int x, y;
-} Point;
-
-// Structure pour un nœud dans la pile
-typedef struct pileNoeud {
-  Point point;
-  struct pileNoeud *next;
-} pileNoeud;
 
 // Fonction pour créer un nouveau nœud de pile
 pileNoeud *creerPileNoeud(int x, int y) {
@@ -146,11 +136,16 @@ int main() {
   remplir_matrice(mat);
   char laby[2 * HEIGHT + 1][2 * WIDTH + 1];
   int sortie;
+
   arete aretes[HEIGHT * WIDTH * 2];
   int nb_aretes;
+  int x_sortie_laby; // inutile mais pour mode textuel
+  int y_sortie_laby; // inutile mais besoin pour mode textuel
+
   int destX, destY;
 
-  crea_laby(laby, aretes, &nb_aretes, mat, &sortie, 0, 0);
+  crea_laby(laby, aretes, &nb_aretes, mat, &sortie, 0, 0, &x_sortie_laby,
+            &y_sortie_laby);
 
   for (int i = 0; i < WIDTH; i++) {
     for (int j = 0; j < HEIGHT; j++) {
