@@ -16,6 +16,8 @@
         "bfs.h": "c",
         "afficher_laby.h": "c",
         "a_star.h": "c",
-        "dijkstra.h": "c"
+        "dijkstra.h": "c",
+        "fisher-yate.h": "c",
+        "tas_star.h": "c"
     }
 }

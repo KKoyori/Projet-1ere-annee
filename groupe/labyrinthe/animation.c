@@ -159,8 +159,14 @@ int main() {
   int destination;        // Noeud cible actuelle
   int *chemin_bfs = NULL; // Chemin BFS
   int *chemin_a_star = malloc(WIDTH * HEIGHT * sizeof(int)); // Chemin A*
+  int *chemin_dijkstra =
+      malloc(WIDTH * HEIGHT * sizeof(int)); // Chemin Dijkstra
+  int chemin_vide[WIDTH * HEIGHT];          // Chemin vide pour Dijkstra
+
   int taille_chemin_bfs = 0;
   int taille_chemin_a_star = 0;
+  int taille_chemin_dijkstra = 0;
+
   int indice_pas = 0; // Position du joueur dans le chemin
 
   Uint32 last_move_time = SDL_GetTicks();
@@ -173,7 +179,7 @@ int main() {
   remplir_matrice(matrice);
   int x_laby_sortie;
   int y_laby_sortie;
-  crea_laby(laby, aretes, &nb_ar, matrice, &numero_case_sortie, 1, 0.5,
+  crea_laby(laby, aretes, &nb_ar, matrice, &numero_case_sortie, 1, 1,
             &x_laby_sortie, &y_laby_sortie);
 
   // printf("%d\n", nb_ar);
@@ -234,7 +240,13 @@ int main() {
                                   &taille_chemin_bfs); // BFS
 
   taille_chemin_a_star = a_star(aretes, nb_ar, noeud_joueur, destination,
-                                manhattan, chemin_a_star);
+                                manhattan, chemin_a_star); // A*
+
+  dijkstra(aretes, nb_ar, noeud_joueur, WIDTH * HEIGHT, chemin_dijkstra,
+           distances); // Dijkstra
+
+  taille_chemin_dijkstra = reconstruire_chemin(
+      chemin_dijkstra, noeud_joueur, destination, chemin_vide, WIDTH * HEIGHT);
 
   indice_pas = 0;
 
@@ -279,18 +291,9 @@ int main() {
                       0); // BFS en rouge
       afficher_chemin(renderer, chemin_a_star, taille_chemin_a_star, 0, 255,
                       0); // A* en vert
-      printf("Chemin (BFS) :\n");
-      for (int i = 0; i < taille_chemin_bfs; i++) {
 
-        printf("%d ", chemin_bfs[i]);
-      }
-      printf("\n");
-      printf("Chemin (A*) :\n");
-      printf("Taille du chemin A* : %d\n", taille_chemin_a_star);
-      for (int i = 0; i < taille_chemin_a_star; i++) {
-        printf("%d ", chemin_a_star[i]);
-      }
-      printf("\n");
+      afficher_chemin(renderer, chemin_vide, taille_chemin_dijkstra, 0, 0,
+                      255); // Dijkstra en bleu
     }
 
     Uint32 current_time = SDL_GetTicks();
@@ -320,6 +323,14 @@ int main() {
                                         nb_ar, &taille_chemin_bfs);
         taille_chemin_a_star = a_star(aretes, nb_ar, noeud_joueur, destination,
                                       manhattan, chemin_a_star);
+
+        dijkstra(aretes, nb_ar, noeud_joueur, WIDTH * HEIGHT, chemin_dijkstra,
+                 distances);
+
+        taille_chemin_dijkstra =
+            reconstruire_chemin(chemin_dijkstra, noeud_joueur, destination,
+                                chemin_vide, WIDTH * HEIGHT);
+
         indice_pas = 0;
       }
     }
