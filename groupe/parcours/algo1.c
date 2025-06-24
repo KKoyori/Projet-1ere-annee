@@ -77,7 +77,8 @@ Point trouverProchainNoeud(Point noeudCourant, int laby[MAX_SIZE][MAX_SIZE],
 
 void algo1(int laby[MAX_SIZE][MAX_SIZE], int distance[MAX_SIZE][MAX_SIZE],
            bool visited[MAX_SIZE][MAX_SIZE], Point start, Point destination,
-           const int dx[4], const int dy[4], const int directionValues[4]) {
+           const int dx[4], const int dy[4], const int directionValues[4],
+           int chemin_noeud[HEIGHT * WIDTH * 2], int *taille_chemin_noeud) {
   initDist(destination, distance, visited);
   calculDistInit(dx, dy, directionValues, distance, laby);
 
@@ -91,6 +92,8 @@ void algo1(int laby[MAX_SIZE][MAX_SIZE], int distance[MAX_SIZE][MAX_SIZE],
   Point noeudCourant = start;
   printf("Commencement aux coordonnées: (%d, %d)\n", noeudCourant.x,
          noeudCourant.y);
+  int taille = 1;
+  chemin_noeud[taille - 1] = noeudCourant.x * WIDTH + noeudCourant.y;
 
   while (noeudCourant.x != destination.x || noeudCourant.y != destination.y) {
     Point prochainNoeud = trouverProchainNoeud(noeudCourant, laby, dx, dy,
@@ -102,9 +105,11 @@ void algo1(int laby[MAX_SIZE][MAX_SIZE], int distance[MAX_SIZE][MAX_SIZE],
     noeudCourant = prochainNoeud;
     printf("Déplacement aux coordonnées: (%d, %d)\n", noeudCourant.x,
            noeudCourant.y);
+    chemin_noeud[taille++] = noeudCourant.x * WIDTH + noeudCourant.y;
   }
   printf("Destination atteinte aux coordonnées: (%d, %d)\n", noeudCourant.x,
          noeudCourant.y);
+  *taille_chemin_noeud = taille;
 }
 
 int main() {
@@ -152,7 +157,18 @@ int main() {
   Point start = {startX, startY};
   Point destination = {destX, destY};
 
-  algo1(laby, distance, visited, start, destination, dx, dy, directionValues);
+  int chemin_noeud[HEIGHT * WIDTH * 2];
+  int taille_chemin_noeud;
+
+  algo1(laby, distance, visited, start, destination, dx, dy, directionValues,
+        chemin_noeud, &taille_chemin_noeud);
+
+  /*printf("Nombre de noeuds dans le chemin : %d\n", taille_chemin_noeud);
+  for (int i = 0; i < taille_chemin_noeud; i++) {
+    printf("%2d -> ", chemin_noeud[i]);
+  }
+  printf("\n");
+  */
 
   return 0;
 }
