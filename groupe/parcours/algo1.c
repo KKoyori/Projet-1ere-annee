@@ -1,15 +1,10 @@
+#include "algo1.h"
 #include "fisher-yate.h"
 #include <limits.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
-
-#define MAX_SIZE 100
-
-typedef struct {
-  int x, y;
-} Point;
 
 bool isValid(int x, int y) {
   return x >= 0 && x < HEIGHT && y >= 0 && y < WIDTH;
