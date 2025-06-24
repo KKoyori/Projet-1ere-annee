@@ -70,7 +70,7 @@ int main() {
   char laby[2 * HEIGHT + 1][2 * WIDTH + 1];
   int numero_case_sortie;
 
-  int quit = 0;
+  int program_on = 1;
   int estSorti = 0; // Dit si le joueur est sorti du labyrinthe
 
   printf("Position du joueur : (%d, %d)\n", coord_joueur_x, coord_joueur_y);
@@ -96,16 +96,20 @@ int main() {
   }
     */
 
-  while (!quit || !estSorti) {
+  while (program_on) {
     char entree = getchar();
     switch (entree) {
     case 'p': // Quitter le programme
-      quit = 1;
+      program_on = 0;
       break;
 
     case 'z': // Déplacer le joueur vers le haut
-      if (coord_joueur_x > 0 &&
-          laby[coord_joueur_x - 1][coord_joueur_y] != '#') {
+      if (coord_joueur_x - 1 == x_laby_sortie &&
+          coord_joueur_y == y_laby_sortie) {
+        estSorti = 1;   // Le joueur a atteint la sortie
+        program_on = 0; // On quitte le programme
+      } else if (coord_joueur_x > 0 &&
+                 laby[coord_joueur_x - 1][coord_joueur_y] != '#') {
         coord_joueur_x -= 2;
       } else {
         printf("Déplacement impossible vers le haut.\n");
@@ -113,8 +117,12 @@ int main() {
       break;
 
     case 's': // Déplacer le joueur vers le bas
-      if (coord_joueur_x < 2 * HEIGHT - 1 &&
-          laby[coord_joueur_x + 1][coord_joueur_y] != '#') {
+      if (coord_joueur_x + 1 == x_laby_sortie &&
+          coord_joueur_y == y_laby_sortie) {
+        estSorti = 1;   // Le joueur a atteint la sortie
+        program_on = 0; // On quitte le programme
+      } else if (coord_joueur_x < 2 * HEIGHT - 1 &&
+                 laby[coord_joueur_x + 1][coord_joueur_y] != '#') {
         coord_joueur_x += 2;
       } else {
         printf("Déplacement impossible vers le bas.\n");
@@ -122,8 +130,12 @@ int main() {
       break;
 
     case 'q': // Déplacer le joueur vers la gauche
-      if (coord_joueur_y > 0 &&
-          laby[coord_joueur_x][coord_joueur_y - 1] != '#') {
+      if (coord_joueur_x == x_laby_sortie &&
+          coord_joueur_y - 1 == y_laby_sortie) {
+        estSorti = 1;   // Le joueur a atteint la sortie
+        program_on = 0; // On quitte le programme
+      } else if (coord_joueur_y > 0 &&
+                 laby[coord_joueur_x][coord_joueur_y - 1] != '#') {
         coord_joueur_y -= 2;
       } else {
         printf("Déplacement impossible vers la gauche.\n");
@@ -131,15 +143,20 @@ int main() {
       break;
 
     case 'd': // Déplacer le joueur vers la droite
-      if (coord_joueur_y < 2 * WIDTH - 1 &&
-          laby[coord_joueur_x][coord_joueur_y + 1] != '#') {
+      if (coord_joueur_x == x_laby_sortie &&
+          coord_joueur_y + 1 == y_laby_sortie) {
+        estSorti = 1;   // Le joueur a atteint la sortie
+        program_on = 0; // On quitte le programme
+      } else if (coord_joueur_y < 2 * WIDTH - 1 &&
+                 laby[coord_joueur_x][coord_joueur_y + 1] != '#') {
         coord_joueur_y += 2;
       } else {
         printf("Déplacement impossible vers la droite.\n");
       }
       break;
 
-    case 'e': // Attaquer (coûte 5 pièces mais en redonne 2 si on tue un ennemi
+    case 'e': // Attaquer (coûte 5 pièces mais en redonne 2 si on tue un
+              // ennemi
       if (nbPieces >= 5) {
         nbPieces -= 5;
         printf("Vous avez attaqué ! \n");
@@ -156,7 +173,7 @@ int main() {
   }
 
   if (estSorti) {
-    printf("Vous avez quitté le labyrinthe !\n");
+    printf("Vous avez trouvé la sortie !\n");
   } else {
     printf("Vous avez quitté le jeu.\n");
   }
