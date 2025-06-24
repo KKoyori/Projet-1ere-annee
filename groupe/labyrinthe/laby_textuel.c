@@ -83,25 +83,27 @@ int main() {
   int program_on = 1;
   int estSorti = 0; // Dit si le joueur est sorti du labyrinthe
 
-  coord_ennemi_x = spawn_ennemi_x;
-  coord_ennemi_y = spawn_ennemi_y;
-
   printf("Position du joueur : (%d, %d)\n", coord_joueur_x, coord_joueur_y);
   remplir_matrice(matrice);
   crea_laby(laby, aretes, &nb_ar, matrice, &numero_case_sortie, 1, 0.4,
             &x_laby_sortie, &y_laby_sortie);
 
-  for (int i = 1; i < 2 * HEIGHT; i++) {
-    for (int j = 1; j < 2 * WIDTH; j++) {
+  int found = 0;
+  for (int i = 1; i < 2 * HEIGHT && !found; i++) {
+    for (int j = 1; j < 2 * WIDTH && !found; j++) {
       if (laby[i][j] != '#') {
         spawn_ennemi_x = i;
         spawn_ennemi_y = j;
-        break;
+        found = 1;
       }
     }
   }
 
-  printf("Position de l'ennemi : (%d, %d)\n", spawn_ennemi_x, spawn_ennemi_y);
+  coord_ennemi_x = spawn_ennemi_x;
+  coord_ennemi_y = spawn_ennemi_y;
+
+  printf("Position de l'ennemi : (%d, %d) Spawn : (%d, %d) \n", coord_ennemi_x,
+         coord_ennemi_y, spawn_ennemi_x, spawn_ennemi_y);
 
   printf("Coordonnées de la sortie : (%d, %d)\n", x_laby_sortie, y_laby_sortie);
 
@@ -219,7 +221,8 @@ int main() {
     }
 
     //--- Mise à jour de l'ennemi ---
-    Point startE = {coord_ennemi_x / 2, coord_ennemi_y / 2};
+    Point startE = {coord_ennemi_x / 2,
+                    coord_ennemi_y / 2}; // peut être ici le pb
     Point destJoueur = {coord_joueur_x / 2, coord_joueur_y / 2};
 
     printf("Appel de algo1 avec (%d,%d) vers (%d,%d)\n", startE.x, startE.y,
