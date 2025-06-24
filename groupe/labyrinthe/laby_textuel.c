@@ -1,4 +1,5 @@
 #include "../parcours/a_star.h"
+#include "../parcours/algo1.h"
 #include "../parcours/bfs.h"
 #include "../parcours/dijkstra.h"
 #include "../parcours/fisher-yate.h"
@@ -20,8 +21,8 @@ int coord_joueur_y = (HEIGHT * 2 - 1) / 2;
 int nbPieces = 10;
 
 //--- Ennemi ---
-int spawn_ennemi_x = 1;
-int spawn_ennemi_y = 1; // Position de l'ennemi au spawn
+int spawn_ennemi_x = 0;
+int spawn_ennemi_y = 0; // Position de l'ennemi au spawn
 int coord_ennemi_x;     // Position de l'ennemi actuelle
 int coord_ennemi_y;
 
@@ -42,7 +43,6 @@ void printlabytextuel(char laby[2 * HEIGHT + 1][2 * WIDTH + 1]) {
         printf("J"); // Position du joueur
       } else if (x == coord_ennemi_x && y == coord_ennemi_y) {
         printf("E"); // Position de l'ennemi
-
       } else {
         printf(" "); // Passage
       }
@@ -52,7 +52,7 @@ void printlabytextuel(char laby[2 * HEIGHT + 1][2 * WIDTH + 1]) {
 }
 
 void affichage_jeu(char laby[2 * HEIGHT + 1][2 * WIDTH + 1]) {
-  system("clear"); // On nettoie le terminal
+  // system("clear"); // On nettoie le terminal
 
   printlabytextuel(laby);
 
@@ -83,6 +83,16 @@ int main() {
   int program_on = 1;
   int estSorti = 0; // Dit si le joueur est sorti du labyrinthe
 
+  for (int i = 1; i < 2 * HEIGHT; i++) {
+    for (int j = 1; j < 2 * WIDTH; j++) {
+      if (laby[i][j] != '#') {
+        spawn_ennemi_x = i;
+        spawn_ennemi_y = j;
+        break;
+      }
+    }
+  }
+
   coord_ennemi_x = spawn_ennemi_x;
   coord_ennemi_y = spawn_ennemi_y;
 
@@ -108,6 +118,30 @@ int main() {
     printf("\n");
   }
     */
+
+  int labyInt[MAX_SIZE][MAX_SIZE]; // Le labyrinthe version entiers pour algo1
+  int distance[MAX_SIZE][MAX_SIZE];
+  bool visited[MAX_SIZE][MAX_SIZE];
+  int chemin_noeud[HEIGHT * WIDTH * 2];
+  int taille_chemin_noeud = 0;
+
+  for (int i = 0; i < HEIGHT; i++) { // On convertit matrice en labyInt
+    for (int j = 0; j < WIDTH; j++) {
+      labyInt[i][j] = matrice[i][j];
+    }
+  }
+
+  printf("LabyInt :\n");
+  for (int i = 0; i < HEIGHT; i++) {
+    for (int j = 0; j < WIDTH; j++) {
+      printf("%d ", labyInt[i][j]);
+    }
+    printf("\n");
+  }
+
+  const int dx[] = {1, 0, -1, 0};
+  const int dy[] = {0, 1, 0, -1};
+  const int directionValues[] = {4, 2, 1, 8};
 
   while (program_on) {
     char entree = getchar();
@@ -182,6 +216,37 @@ int main() {
       continue;
     }
 
+    //--- Mise à jour de l'ennemi ---
+    Point startE = {coord_ennemi_x / 2, coord_ennemi_y / 2};
+    Point destJoueur = {coord_joueur_x / 2, coord_joueur_y / 2};
+
+    printf("Appel de algo1 avec (%d,%d) vers (%d,%d)\n", startE.x, startE.y,
+           destJoueur.x, destJoueur.y);
+
+    algo1(labyInt, distance, visited, startE, destJoueur, dx, dy,
+          directionValues, chemin_noeud, &taille_chemin_noeud);
+
+    printf("Taille chemin noeud : %d\n", taille_chemin_noeud);
+    for (int i = 0; i < taille_chemin_noeud; i++) {
+      printf("Noeud[%d] = %d\n", i, chemin_noeud[i]);
+    }
+
+    // Déplacement vers le prochain point du chemin
+    if (taille_chemin_noeud >= 2) {
+      int prochain =
+          chemin_noeud[1]; // [0] = position actuelle, [1] = prochaine
+      int px = (prochain / WIDTH) * 2;
+      int py = (prochain % WIDTH) * 2;
+      coord_ennemi_x = px;
+      coord_ennemi_y = py;
+    }
+
+    if (coord_ennemi_x == coord_joueur_x && coord_ennemi_y == coord_joueur_y) {
+      printf("L'ennemi vous a attrapé !\n");
+      program_on = 0;
+    }
+    printf("Position du joueur : (%d, %d)\n", coord_joueur_x, coord_joueur_y);
+    printf("Position de l'ennemi : (%d, %d)\n", coord_ennemi_x, coord_ennemi_y);
     affichage_jeu(laby);
   }
 
