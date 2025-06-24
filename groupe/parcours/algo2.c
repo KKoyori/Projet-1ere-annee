@@ -69,22 +69,22 @@ void algo2(int *maze, int width, int height, int startX, int startY, int destX,
       {1, 0}, {0, 1}, {-1, 0}, {0, -1}}; // Bas, Droite, Haut, Gauche
 
   while (stack != NULL) {
-    Point pointCourrant = depiler(&stack);
-    printf("Position actuelle : (%d, %d)\n", pointCourrant.x, pointCourrant.y);
+    Point pointCourant = depiler(&stack);
+    printf("Position actuelle : (%d, %d)\n", pointCourant.x, pointCourant.y);
 
-    if (pointCourrant.x == destX && pointCourrant.y == destY) {
+    if (pointCourant.x == destX && pointCourant.y == destY) {
       printf("Destination atteinte : (%d, %d)\n", destX, destY);
       break;
     }
 
     bool moved = false;
     for (int i = 0; i < 4; i++) {
-      int nx = pointCourrant.x + directions[i][0];
-      int ny = pointCourrant.y + directions[i][1];
+      int nx = pointCourant.x + directions[i][0];
+      int ny = pointCourant.y + directions[i][1];
 
       if (nx >= 0 && nx < height && ny >= 0 && ny < width &&
           !isVisited(visited, nx, ny)) {
-        int walls = maze[pointCourrant.x * width + pointCourrant.y];
+        int walls = maze[pointCourant.x * width + pointCourant.y];
         int neighborWalls = maze[nx * width + ny];
         bool canPass = false;
 
@@ -104,9 +104,9 @@ void algo2(int *maze, int width, int height, int startX, int startY, int destX,
         }
 
         if (canPass) {
-          empiler(&stack, pointCourrant.x,
-                  pointCourrant.y); // Empiler la position actuelle
-          empiler(&stack, nx, ny);  // Empiler la nouvelle position
+          empiler(&stack, pointCourant.x,
+                  pointCourant.y); // Empiler la position actuelle
+          empiler(&stack, nx, ny); // Empiler la nouvelle position
           markVisited(visited, nx, ny);
           moved = true;
           break; // Sortir de la boucle pour explorer la nouvelle position
