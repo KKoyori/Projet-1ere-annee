@@ -151,126 +151,55 @@ void afficher_joueur(SDL_Renderer *renderer, SDL_Texture *joueur_texture,
 #define MUR_BAS 4
 #define MUR_GAUCHE 8
 
-#define MUR_EPAISSEUR 6
+#define MUR_EPAISSEUR 4
+#define EPSILON 0.1f
 
-int collision_mur(int matrice[WIDTH][HEIGHT], float x, float y, float dx, float dy)
+int collision_noeud(int matrice[HEIGHT][WIDTH], int noeud_actuel, int dx, int dy)
 {
-    // Position future
-    float futur_x = x + dx;
-    float futur_y = y + dy;
+    int x = noeud_actuel % WIDTH;
+    int y = noeud_actuel / WIDTH;
 
-    // Coordonnées case actuelle et future
-    int case_x = (int)(x / TILE_SIZE);
-    int case_y = (int)(y / TILE_SIZE);
-    int case_futur_x = (int)(futur_x / TILE_SIZE);
-    int case_futur_y = (int)(futur_y / TILE_SIZE);
+    int nx = x + dx;
+    int ny = y + dy;
 
-    // Position relative dans la case (pixels, 0..TILE_SIZE)
-    float pos_rel_x = fmod(futur_x, TILE_SIZE);
-    float pos_rel_y = fmod(futur_y, TILE_SIZE);
+    // Sortie de grille ?
+    if (nx < 0 || nx >= WIDTH || ny < 0 || ny >= HEIGHT)
+        return 0;
 
-    // On vérifie d'abord les murs dans la case actuelle
-    int mur = matrice[case_x][case_y];
+    int murs = matrice[y][x];
 
-    // Test déplacement horizontal
-    if (dx > 0)
-    { // déplacement vers la droite
-        // Vérifie mur à droite (bit 2 == 2)
-        if ((mur & 2) == 2)
-        {
-            if (pos_rel_x + MUR_EPAISSEUR >= TILE_SIZE)
-            {
-                // Collision avec mur droit
-                return 0; // collision détectée
-            }
-        }
-    }
-    else if (dx < 0)
-    { // déplacement vers la gauche
-        // Mur à gauche (bit 8)
-        if ((mur & 8) == 8)
-        {
-            if (pos_rel_x <= MUR_EPAISSEUR)
-            {
-                return 0;
-            }
-        }
-    }
+    // Haut
+    if (dy == -1 && (murs & 1))
+        return 0;
+    // Droite
+    if (dx == 1 && (murs & 2))
+        return 0;
+    // Bas
+    if (dy == 1 && (murs & 4))
+        return 0;
+    // Gauche
+    if (dx == -1 && (murs & 8))
+        return 0;
 
-    // Test déplacement vertical
-    if (dy > 0)
-    { // déplacement vers le bas
-        // Mur en bas (bit 4)
-        if ((mur & 4) == 4)
-        {
-            if (pos_rel_y + MUR_EPAISSEUR >= TILE_SIZE)
-            {
-                return 0;
-            }
-        }
-    }
-    else if (dy < 0)
-    { // déplacement vers le haut
-        // Mur en haut (bit 1)
-        if ((mur & 1) == 1)
-        {
-            if (pos_rel_y <= MUR_EPAISSEUR)
-            {
-                return 0;
-            }
-        }
-    }
+    return 1; // pas de mur, déplacement autorisé
+}
 
-    // Vérification supplémentaire pour les murs de la case voisine (si on est proche d'une limite)
-    // Exemple : si on avance vers la droite, on doit aussi vérifier la case à droite
-    if (dx > 0 && case_futur_x != case_x)
-    {
-        int mur_droite = matrice[case_futur_x][case_y];
-        if ((mur_droite & 8) == 8)
-        { // Mur à gauche de la case de droite
-            if (pos_rel_x + MUR_EPAISSEUR >= TILE_SIZE)
-            {
-                return 0;
-            }
-        }
-    }
-    if (dx < 0 && case_futur_x != case_x)
-    {
-        int mur_gauche = matrice[case_futur_x][case_y];
-        if ((mur_gauche & 2) == 2)
-        { // Mur à droite de la case de gauche
-            if (pos_rel_x <= MUR_EPAISSEUR)
-            {
-                return 0;
-            }
-        }
-    }
+int get_noeud_joueur(float joueur_x, float joueur_y)
+{
+    int case_x = (int)(joueur_x / TILE_SIZE);
+    int case_y = (int)(joueur_y / TILE_SIZE);
 
-    if (dy > 0 && case_futur_y != case_y)
-    {
-        int mur_bas = matrice[case_x][case_futur_y];
-        if ((mur_bas & 1) == 1)
-        { // Mur en haut de la case du bas
-            if (pos_rel_y + MUR_EPAISSEUR >= TILE_SIZE)
-            {
-                return 0;
-            }
-        }
-    }
-    if (dy < 0 && case_futur_y != case_y)
-    {
-        int mur_haut = matrice[case_x][case_futur_y];
-        if ((mur_haut & 4) == 4)
-        { // Mur en bas de la case du haut
-            if (pos_rel_y <= MUR_EPAISSEUR)
-            {
-                return 0;
-            }
-        }
-    }
+    // S'assure que la case est dans la grille
+    if (case_x < 0)
+        case_x = 0;
+    if (case_x >= WIDTH)
+        case_x = WIDTH - 1;
+    if (case_y < 0)
+        case_y = 0;
+    if (case_y >= HEIGHT)
+        case_y = HEIGHT - 1;
 
-    // Si aucune collision détectée
-    return 1;
+    return case_y * WIDTH + case_x;
 }
 
 int main()
@@ -285,7 +214,7 @@ int main()
 
     arete aretes[HEIGHT * WIDTH * 2];
     int nb_ar = 0;
-    int matrice[WIDTH][HEIGHT];
+    int matrice[HEIGHT][WIDTH];
     char laby[2 * HEIGHT + 1][2 * WIDTH + 1];
     int numero_case_sortie;
     int affichage_distances = 0;
@@ -344,6 +273,8 @@ int main()
         aretes_int[i][0] = aretes[i].x1 * WIDTH + aretes[i].y1;
         aretes_int[i][1] = aretes[i].x2 * WIDTH + aretes[i].y2;
     }
+
+    afficher_matrice(matrice);
 
     int *chemin = chemin_vers_sortie(distances, noeud_joueur, aretes_int, nb_ar, &taille_chemin);
 
@@ -442,37 +373,17 @@ int main()
         float dx = dir_x * vitesse * delta_time;
         float dy = dir_y * vitesse * delta_time;
 
-        float new_x = joueur_x;
-        float new_y = joueur_y;
+        int noeud_depart = get_noeud_joueur(joueur_x, joueur_y);
 
-        // Position actuelle en cases
-        int case_x = (int)(joueur_x / TILE_SIZE);
-        int case_y = (int)(joueur_y / TILE_SIZE);
+        if (dir_x != 0 && collision_noeud(matrice, noeud_depart, dir_x, 0))
+            joueur_x += dx;
+        if (dir_y != 0 && collision_noeud(matrice, noeud_depart, 0, dir_y))
+            joueur_y += dy;
 
-        case_x = (case_x < 0) ? 0 : (case_x >= WIDTH) ? WIDTH - 1
-                                                      : case_x;
-        case_y = (case_y < 0) ? 0 : (case_y >= HEIGHT) ? HEIGHT - 1
-                                                       : case_y;
+        // Ne PAS écraser joueur_x / joueur_y ici
 
-        // Test déplacement sur X seul
-        float futur_x = joueur_x + dx;
-        if (collision_mur(matrice, joueur_x, joueur_y, dx, 0))
-            new_x = joueur_x + dx;
-
-        // Mise à jour case_x
-        case_x = (int)(new_x / TILE_SIZE);
-        case_x = (case_x < 0) ? 0 : (case_x >= WIDTH) ? WIDTH - 1
-                                                      : case_x;
-
-        // Test déplacement sur Y seul
-        if (collision_mur(matrice, new_x, joueur_y, 0, dy))
-            new_y = joueur_y + dy;
-
-        joueur_x = new_x;
-        joueur_y = new_y;
-
-        joueur_x = new_x;
-        joueur_y = new_y;
+        // Mise à jour du noeud courant après déplacement
+        noeud_joueur = get_noeud_joueur(joueur_x, joueur_y);
         // Affichage
         SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
         SDL_RenderClear(renderer);
