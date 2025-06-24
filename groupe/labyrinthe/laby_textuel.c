@@ -10,14 +10,16 @@
 #define WIDTH 10  // Largeur du labyrinthe
 #define HEIGHT 10 // Hauteur du labyrinthe
 
-int coord_joueur_x = (WIDTH * 2 - 1) / 2; // Au centre
-int coord_joueur_y = (HEIGHT * 2 - 1) / 2;
-
 int x_laby_sortie;
 int y_laby_sortie;
 
+//--- Joueur ---
+int coord_joueur_x = (WIDTH * 2 - 1) / 2; // Au centre
+int coord_joueur_y = (HEIGHT * 2 - 1) / 2;
+
 int nbPieces = 10;
 
+//--- Ennemi ---
 int spawn_ennemi_x = 1;
 int spawn_ennemi_y = 1; // Position de l'ennemi au spawn
 int coord_ennemi_x;     // Position de l'ennemi actuelle
@@ -50,7 +52,7 @@ void printlabytextuel(char laby[2 * HEIGHT + 1][2 * WIDTH + 1]) {
 }
 
 void affichage_jeu(char laby[2 * HEIGHT + 1][2 * WIDTH + 1]) {
-  // system("clear"); // On nettoie le terminal
+  system("clear"); // On nettoie le terminal
 
   printlabytextuel(laby);
 
