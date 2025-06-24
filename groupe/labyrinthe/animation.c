@@ -151,7 +151,9 @@ int main() {
   int y_sortie_laby; // inutile mais besoin pour mode textuel
   int numero_case_sortie;
   int affichage_distances = 0;
-  int affichage_chemin = 0;
+  int affichage_bfs = 0;
+  int affichage_a_star = 0;
+  int affichage_dijkstra = 0;
 
   int noeud_joueur = (HEIGHT / 2) * WIDTH + (WIDTH / 2) -
                      1; // Position du joueur (au milieu du labyrinthe)
@@ -179,7 +181,7 @@ int main() {
   remplir_matrice(matrice);
   int x_laby_sortie;
   int y_laby_sortie;
-  crea_laby(laby, aretes, &nb_ar, matrice, &numero_case_sortie, 1, 1,
+  crea_laby(laby, aretes, &nb_ar, matrice, &numero_case_sortie, 1, 0.5,
             &x_laby_sortie, &y_laby_sortie);
 
   // printf("%d\n", nb_ar);
@@ -260,14 +262,15 @@ int main() {
             SDLK_d) { // Touche 'd' pour afficher les distances
           affichage_distances = !affichage_distances;
         }
-        if (e.key.keysym.sym == SDLK_c) { // Touche 'c' pour afficher le chemin
-          affichage_chemin = !affichage_chemin;
-          printf("Chemin du joueur vers la sortie :\n");
-          for (int i = 0; i < taille_chemin_bfs; i++) {
-
-            printf("%d ", chemin_bfs[i]);
-          }
-          printf("\n");
+        if (e.key.keysym.sym == SDLK_b) { // Touche 'b' pour afficher le chemin
+          affichage_bfs = !affichage_bfs;
+        }
+        if (e.key.keysym.sym ==
+            SDLK_a) { // Touche 'a' pour afficher le chemin A*
+          affichage_a_star = !affichage_a_star;
+        }
+        if (e.key.keysym.sym == SDLK_i) { // Touche 'i' pour afficher Dijkstra
+          affichage_dijkstra = !affichage_dijkstra;
         }
       }
     }
@@ -275,6 +278,11 @@ int main() {
     SDL_RenderClear(renderer);
     afficher_labyrinthe(renderer, tileset, matrice);
     if (affichage_distances) {
+      distances = bfs_from_laby(aretes, nb_ar, destination);
+      for (int i = 0; i < WIDTH * HEIGHT; i++) {
+        if (distances[i] > distance_max)
+          distance_max = distances[i];
+      }
       afficher_distances(renderer, font, distances, distance_max);
       // Distance des cases à partir de la sortie
       printf("Distances à partir de la sortie :\n");
@@ -286,16 +294,18 @@ int main() {
       }
     }
 
-    if (affichage_chemin) {
+    if (affichage_bfs) {
       afficher_chemin(renderer, chemin_bfs, taille_chemin_bfs, 255, 0,
                       0); // BFS en rouge
+    }
+    if (affichage_a_star) {
       afficher_chemin(renderer, chemin_a_star, taille_chemin_a_star, 0, 255,
                       0); // A* en vert
-
+    }
+    if (affichage_dijkstra) {
       afficher_chemin(renderer, chemin_vide, taille_chemin_dijkstra, 0, 0,
                       255); // Dijkstra en bleu
     }
-
     Uint32 current_time = SDL_GetTicks();
     if (current_time > last_frame_time + ANIMATION_SPEED) {
       current_frame = (current_frame + 1) % FRAME_COUNT;
