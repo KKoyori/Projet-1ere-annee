@@ -225,6 +225,11 @@ int main() {
       a_star(aretes, nb_ar, noeud_joueur, numero_case_sortie, manhattan,
              chemin_a_etoile);
 
+
+
+ dijkstra(aretes,nb_ar, noeud_joueur, int n_sommets,
+              int pred[], int dist[]);
+
   for (int i = 0; i < index_chemin_star; i++) {
     printf("%d\n", chemin_a_etoile[i]);
   }
@@ -264,6 +269,15 @@ int main() {
           affichage_chemin = !affichage_chemin;
           printf("Chemin du joueur vers la sortie :\n");
           mode = 2;
+          for (int i = 0; i < index_chemin_star; i++) {
+            printf("%d ", chemin_a_etoile[i]);
+          }
+          printf("\n");
+        }
+        if (e.key.keysym.sym == SDLK_i) {
+          affichage_chemin = !affichage_chemin;
+          printf("Chemin du joueur vers la sortie :\n");
+          mode = 3;
           for (int i = 0; i < index_chemin_star; i++) {
             printf("%d ", chemin_a_etoile[i]);
           }
