@@ -10,8 +10,8 @@
 #define WIDTH 10  // Largeur du labyrinthe
 #define HEIGHT 10 // Hauteur du labyrinthe
 
-int coord_joueur_x = 1;
-int coord_joueur_y = 1;
+int coord_joueur_x = (WIDTH * 2 - 1) / 2; // Au centre
+int coord_joueur_y = (HEIGHT * 2 - 1) / 2;
 
 int x_laby_sortie;
 int y_laby_sortie;
