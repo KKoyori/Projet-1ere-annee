@@ -67,7 +67,8 @@ int comp_ar(arete a) {
 void crea_laby(char laby[2 * HEIGHT + 1][2 * WIDTH + 1],
                arete aretes[HEIGHT * WIDTH * 2], int *nb_ar,
                int matrice[WIDTH][HEIGHT], int *numero_case_sortie,
-               int avec_alpha, float p) {
+               int avec_alpha, float p, int *x_laby_sortie,
+               int *y_laby_sortie) {
 
   int nb_arete = 0;
 
@@ -228,6 +229,9 @@ void crea_laby(char laby[2 * HEIGHT + 1][2 * WIDTH + 1],
     break;
   }
   // printf("Coordonnées sortie laby : (%d %d)\n", x_sortie, y_sortie);
+  *x_laby_sortie = x_sortie;
+  *y_laby_sortie = y_sortie;
+
   if (x_sortie == 0) {
     y_sortie = (y_sortie / 2);
     matrice[x_sortie][y_sortie] = matrice[x_sortie][y_sortie] - 1;

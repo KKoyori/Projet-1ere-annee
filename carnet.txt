@@ -376,8 +376,27 @@ Nous avons ensemble factorisé et réorganisé notre code pour qu'il soit plus c
 # Après-midi 
 
 -- Maxime :
+- implémentation algo1 mais retards à cause d'un bug informatique (les home étaient pleins donc impossible de faire quoi que ce soit sur l'ordinateur)
 
 -- Marin :
 -- Mise en place du meilleur affichage du labyrinthe, avec les coins des sprites qui correspondent bien.
+
+-- Lucas :
+
+--- Mardi 24 Juin 2025 ---
+
+# Matin
+
+-- Maxime :
+- modifs algo1 :
+1) suppression des variables globales pour réutilisation du code
+2) debugs car fonctions qu'on appelle qui proviennent des autres codes ont été changées
+3) création des .h correspondants pour une meilleure réutilisation du code
+- modifs algo2 :
+1) debug car les fonctions qu'on appelle qui proviennent d'autres codes ont été changées
+2) création des .h correspondants
+
+-- Marin :
+- implémentation textuelle commencée, il reste les ennemis à mettre en place + faut peut être changer l'affichage SDL qui affiche mal un des sprites dans un certain cas
 
 -- Lucas :

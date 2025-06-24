@@ -1,19 +1,9 @@
+#include "algo2.h"
 #include "fisher-yate.h"
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
-
-// Structure pour un point dans le labyrinthe
-typedef struct Point {
-  int x, y;
-} Point;
-
-// Structure pour un nœud dans la pile
-typedef struct pileNoeud {
-  Point point;
-  struct pileNoeud *next;
-} pileNoeud;
 
 // Fonction pour créer un nouveau nœud de pile
 pileNoeud *creerPileNoeud(int x, int y) {
@@ -52,8 +42,10 @@ void markVisited(bool **visited, int x, int y) { visited[x][y] = true; }
 
 // Fonction principale de l'algorithme
 void algo2(int *maze, int width, int height, int startX, int startY, int destX,
-           int destY) {
+           int destY, int chemin_noeud[HEIGHT * WIDTH * 2],
+           int *taille_chemin_noeud) {
   bool **visited = (bool **)malloc(height * sizeof(bool *));
+  int taille = 0;
   for (int i = 0; i < height; i++) {
     visited[i] = (bool *)malloc(width * sizeof(bool));
     for (int j = 0; j < width; j++) {
@@ -71,6 +63,8 @@ void algo2(int *maze, int width, int height, int startX, int startY, int destX,
   while (stack != NULL) {
     Point pointCourant = depiler(&stack);
     printf("Position actuelle : (%d, %d)\n", pointCourant.x, pointCourant.y);
+    chemin_noeud[taille] = pointCourant.x * WIDTH + pointCourant.y;
+    taille++;
 
     if (pointCourant.x == destX && pointCourant.y == destY) {
       printf("Destination atteinte : (%d, %d)\n", destX, destY);
@@ -122,6 +116,9 @@ void algo2(int *maze, int width, int height, int startX, int startY, int destX,
       empiler(&stack, previousPoint.x,
               previousPoint.y); // Réempiler pour continuer l'exploration
     }
+    chemin_noeud[taille] = destX * WIDTH + destY;
+    taille++;
+    *taille_chemin_noeud = taille;
   }
 
   if (stack == NULL) {
@@ -146,11 +143,16 @@ int main() {
   remplir_matrice(mat);
   char laby[2 * HEIGHT + 1][2 * WIDTH + 1];
   int sortie;
+
   arete aretes[HEIGHT * WIDTH * 2];
   int nb_aretes;
+  int x_sortie_laby; // inutile mais pour mode textuel
+  int y_sortie_laby; // inutile mais besoin pour mode textuel
+
   int destX, destY;
 
-  crea_laby(laby, aretes, &nb_aretes, mat, &sortie, 0, 0);
+  crea_laby(laby, aretes, &nb_aretes, mat, &sortie, 0, 0, &x_sortie_laby,
+            &y_sortie_laby);
 
   for (int i = 0; i < WIDTH; i++) {
     for (int j = 0; j < HEIGHT; j++) {
@@ -174,7 +176,18 @@ int main() {
   /*printf("noeud : %d \n", sortie);
   printf("coordonnées : (%d %d)\n", destX, destY);*/
 
-  algo2(matrice, WIDTH, HEIGHT, startX, startY, destX, destY);
+  int chemin_noeud[HEIGHT * WIDTH * 2];
+  int taille_chemin_noeud;
+
+  algo2(matrice, WIDTH, HEIGHT, startX, startY, destX, destY, chemin_noeud,
+        &taille_chemin_noeud);
+
+  /*printf("Nombre de noeuds dans le chemin : %d\n", taille_chemin_noeud);
+  for (int i = 0; i < taille_chemin_noeud; i++) {
+    printf("%2d -> ", chemin_noeud[i]);
+  }
+  printf("\n");
+  */
 
   return 0;
 }
