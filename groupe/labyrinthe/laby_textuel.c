@@ -18,8 +18,8 @@ int y_laby_sortie;
 
 int nbPieces = 10;
 
-int spawn_ennemi_x = 0;
-int spawn_ennemi_y = 0; // Position de l'ennemi au spawn
+int spawn_ennemi_x = 1;
+int spawn_ennemi_y = 1; // Position de l'ennemi au spawn
 int coord_ennemi_x;     // Position de l'ennemi actuelle
 int coord_ennemi_y;
 
@@ -38,6 +38,9 @@ void printlabytextuel(char laby[2 * HEIGHT + 1][2 * WIDTH + 1]) {
         printf("█"); // Mur
       } else if (x == coord_joueur_x && y == coord_joueur_y) {
         printf("J"); // Position du joueur
+      } else if (x == coord_ennemi_x && y == coord_ennemi_y) {
+        printf("E"); // Position de l'ennemi
+
       } else {
         printf(" "); // Passage
       }
@@ -77,6 +80,9 @@ int main() {
 
   int program_on = 1;
   int estSorti = 0; // Dit si le joueur est sorti du labyrinthe
+
+  coord_ennemi_x = spawn_ennemi_x;
+  coord_ennemi_y = spawn_ennemi_y;
 
   printf("Position du joueur : (%d, %d)\n", coord_joueur_x, coord_joueur_y);
   remplir_matrice(matrice);

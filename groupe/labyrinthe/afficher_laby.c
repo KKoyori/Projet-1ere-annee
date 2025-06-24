@@ -65,7 +65,7 @@ void afficher_labyrinthe(SDL_Renderer *renderer, SDL_Texture *tileset,
           col = 2;
           row = 3;
           break;
-        case 1: // Coin haut gaucheCoin haut gauche, droit, bas droit et bas
+        case 1: // Coin haut gauche, droit, bas droit et bas
                 // gauche
           col = 5;
           row = 1;
@@ -100,7 +100,7 @@ void afficher_labyrinthe(SDL_Renderer *renderer, SDL_Texture *tileset,
           break;
         case 9: // Coin haut gauche et bas gauche
           col = 5;
-          row = 4;
+          row = 3;
           break;
         case 10: // Coin haut droit et bas gauche
           col = 3;
