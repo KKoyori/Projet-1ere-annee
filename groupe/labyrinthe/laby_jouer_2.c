@@ -133,21 +133,22 @@ void afficher_chemin(SDL_Renderer *renderer, int *chemin, int taille_chemin)
 }
 
 void afficher_joueur(SDL_Renderer *renderer, SDL_Texture *joueur_texture,
-                     int noeud_joueur, int current_frame)
+                     float x_pixel, float y_pixel, int current_frame)
 {
-    int x = (noeud_joueur % WIDTH) * TILE_SIZE;
-    int y = (noeud_joueur / WIDTH) * TILE_SIZE - 7;
-
     SDL_Rect src = {current_frame * FRAME_WIDTH, 0, FRAME_WIDTH, FRAME_HEIGHT};
-
-    SDL_Rect dest = {x, y, TILE_SIZE, TILE_SIZE};
-
+    SDL_Rect dest = {(int)x_pixel, (int)y_pixel - 7, TILE_SIZE, TILE_SIZE};
     SDL_RenderCopy(renderer, joueur_texture, &src, &dest);
 }
 
 int main()
 {
     srand(time(NULL));
+    float x_affiche = 0;
+    float y_affiche = 0;
+    float start_x_pixel = 0;
+    float start_y_pixel = 0;
+    float target_x_pixel = 0;
+    float target_y_pixel = 0;
 
     arete aretes[HEIGHT * WIDTH * 2];
     int nb_ar = 0;
@@ -169,7 +170,10 @@ int main()
     ; // Position du joueur (au milieu du labyrinthe)
     remplir_matrice(matrice);
     crea_laby(laby, aretes, &nb_ar, matrice, &numero_case_sortie, 1, 0.4);
-
+    float joueur_x = (float)(noeud_joueur % WIDTH);
+    float joueur_y = (float)(noeud_joueur / WIDTH);
+    float cible_x = joueur_x;
+    float cible_y = joueur_y;
     printf("%d\n", nb_ar);
     afficher_matrice(matrice);
     printf("Labyrinthe :\n");
@@ -185,6 +189,10 @@ int main()
         printf("Erreur chargement police : %s\n", TTF_GetError());
         exit(1);
     }
+
+    int en_mouvement = 0;
+    Uint32 temps_debut_mouvement = 0;
+    const Uint32 DUREE_ANIMATION = 150;
 
     SDL_Window *window = SDL_CreateWindow(
         "Labyrinthe", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
@@ -284,64 +292,61 @@ int main()
                 quit = 1;
             if (e.type == SDL_KEYDOWN)
             {
-                if (e.key.keysym.sym ==
-                    SDLK_d)
-                { // Touche 'd' pour afficher les distances
+                if (!en_mouvement) // ← Bloquer les actions si le joueur est en mouvement
+                {
+                    if (e.key.keysym.sym == SDLK_UP)
+                    {
+                        dx = -1;
+                        dy = 0;
+                    }
+                    else if (e.key.keysym.sym == SDLK_DOWN)
+                    {
+                        dx = 1;
+                        dy = 0;
+                    }
+                    else if (e.key.keysym.sym == SDLK_LEFT)
+                    {
+                        dx = 0;
+                        dy = -1;
+                    }
+                    else if (e.key.keysym.sym == SDLK_RIGHT)
+                    {
+                        dx = 0;
+                        dy = 1;
+                    }
+                }
+
+                // Ces commandes peuvent rester accessibles même pendant le mouvement
+                if (e.key.keysym.sym == SDLK_d)
+                {
                     affichage_distances = !affichage_distances;
                 }
-                if (e.key.keysym.sym == SDLK_c)
-                { // Touche 'c' pour afficher le chemin
+                else if (e.key.keysym.sym == SDLK_c)
+                {
                     affichage_chemin = !affichage_chemin;
-                    printf("Chemin du joueur vers la sortie :\n");
                     mode = 1;
+                    printf("Chemin BFS :\n");
                     for (int i = 0; i < taille_chemin; i++)
-                    {
-
                         printf("%d ", chemin[i]);
-                    }
                     printf("\n");
                 }
-                if (e.key.keysym.sym == SDLK_a)
+                else if (e.key.keysym.sym == SDLK_a)
                 {
                     affichage_chemin = !affichage_chemin;
-                    printf("Chemin du joueur vers la sortie :\n");
                     mode = 2;
+                    printf("Chemin A* :\n");
                     for (int i = 0; i < index_chemin_star; i++)
-                    {
                         printf("%d ", chemin_a_etoile[i]);
-                    }
                     printf("\n");
                 }
-                if (e.key.keysym.sym == SDLK_j)
+                else if (e.key.keysym.sym == SDLK_j)
                 {
                     affichage_chemin = !affichage_chemin;
-                    printf("Chemin du joueur vers la sortie :\n");
                     mode = 3;
+                    printf("Chemin Dijkstra :\n");
                     for (int i = 0; i < index_fin_djikstra; i++)
-                    {
                         printf("%d ", chemin_djikstra[i]);
-                    }
                     printf("\n");
-                }
-                if (e.key.keysym.sym == SDLK_UP)
-                {
-                    dx = -1;
-                    dy = 0;
-                }
-                if (e.key.keysym.sym == SDLK_DOWN)
-                {
-                    dx = 1;
-                    dy = 0;
-                }
-                if (e.key.keysym.sym == SDLK_LEFT)
-                {
-                    dx = 0;
-                    dy = -1;
-                }
-                if (e.key.keysym.sym == SDLK_RIGHT)
-                {
-                    dx = 0;
-                    dy = 1;
                 }
             }
         }
@@ -365,11 +370,20 @@ int main()
                     {
                         int a = aretes[i].x1 * WIDTH + aretes[i].y1;
                         int b = aretes[i].x2 * WIDTH + aretes[i].y2;
-                        if ((a == noeud_joueur && b == voisin) ||
-                            (a == voisin && b == noeud_joueur))
+                        if ((a == noeud_joueur && b == voisin) || (a == voisin && b == noeud_joueur))
                         {
-                            noeud_joueur = voisin;
-                            last_move_time = now;
+                            en_mouvement = 1;
+                            temps_debut_mouvement = now;
+
+                            // Position actuelle en pixels
+                            start_x_pixel = joueur_x * TILE_SIZE;
+                            start_y_pixel = joueur_y * TILE_SIZE;
+
+                            // Nouvelle position en pixels
+                            cible_x = ny; // colonne
+                            cible_y = nx; // ligne
+                            target_x_pixel = cible_x * TILE_SIZE;
+                            target_y_pixel = cible_y * TILE_SIZE;
                             break;
                         }
                     }
@@ -403,6 +417,34 @@ int main()
             }
         }
 
+        if (en_mouvement)
+        {
+            Uint32 temps_ecoule = now - temps_debut_mouvement;
+            float t = (float)temps_ecoule / DUREE_ANIMATION;
+
+            if (t >= 1.0f)
+            {
+                joueur_x = cible_x;
+                joueur_y = cible_y;
+                noeud_joueur = (int)cible_y * WIDTH + (int)cible_x;
+                en_mouvement = 0;
+                last_move_time = now;
+
+                x_affiche = joueur_x * TILE_SIZE;
+                y_affiche = joueur_y * TILE_SIZE;
+            }
+            else
+            {
+                x_affiche = start_x_pixel + (target_x_pixel - start_x_pixel) * t;
+                y_affiche = start_y_pixel + (target_y_pixel - start_y_pixel) * t;
+            }
+        }
+        else
+        {
+            x_affiche = joueur_x * TILE_SIZE;
+            y_affiche = joueur_y * TILE_SIZE;
+        }
+
         Uint32 current_time = SDL_GetTicks();
         if (current_time > last_frame_time + ANIMATION_SPEED)
         {
@@ -410,8 +452,7 @@ int main()
             last_frame_time = current_time;
         }
 
-        afficher_joueur(renderer, joueur_texture, noeud_joueur, current_frame);
-
+        afficher_joueur(renderer, joueur_texture, x_affiche, y_affiche, current_frame);
         SDL_RenderPresent(renderer);
     }
 
