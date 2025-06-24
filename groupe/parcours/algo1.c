@@ -111,7 +111,7 @@ void algo1(int laby[MAX_SIZE][MAX_SIZE], int distance[MAX_SIZE][MAX_SIZE],
          noeudCourant.y);
   *taille_chemin_noeud = taille;
 }
-
+/*
 int main() {
 
   srand(time(NULL));
@@ -163,12 +163,12 @@ int main() {
   algo1(laby, distance, visited, start, destination, dx, dy, directionValues,
         chemin_noeud, &taille_chemin_noeud);
 
-  /*printf("Nombre de noeuds dans le chemin : %d\n", taille_chemin_noeud);
+  printf("Nombre de noeuds dans le chemin : %d\n", taille_chemin_noeud);
   for (int i = 0; i < taille_chemin_noeud; i++) {
     printf("%2d -> ", chemin_noeud[i]);
   }
   printf("\n");
-  */
 
-  return 0;
+return 0;
 }
+*/
