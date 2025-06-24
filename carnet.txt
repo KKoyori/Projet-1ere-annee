@@ -381,3 +381,14 @@ Nous avons ensemble factorisé et réorganisé notre code pour qu'il soit plus c
 -- Mise en place du meilleur affichage du labyrinthe, avec les coins des sprites qui correspondent bien.
 
 -- Lucas :
+
+--- Mardi 24 Juin 2025 ---
+
+# Matin
+
+-- Maxime : 
+
+-- Marin :
+- implémentation textuelle commencée, il reste les ennemis à mettre en place + faut peut être changer l'affichage SDL qui affiche mal un des sprites dans un certain cas
+
+-- Lucas :
