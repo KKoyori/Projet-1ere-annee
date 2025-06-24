@@ -181,7 +181,7 @@ int main() {
   remplir_matrice(matrice);
   int x_laby_sortie;
   int y_laby_sortie;
-  crea_laby(laby, aretes, &nb_ar, matrice, &numero_case_sortie, 1, 1,
+  crea_laby(laby, aretes, &nb_ar, matrice, &numero_case_sortie, 1, 0.5,
             &x_laby_sortie, &y_laby_sortie);
 
   // printf("%d\n", nb_ar);
@@ -278,6 +278,11 @@ int main() {
     SDL_RenderClear(renderer);
     afficher_labyrinthe(renderer, tileset, matrice);
     if (affichage_distances) {
+      distances = bfs_from_laby(aretes, nb_ar, destination);
+      for (int i = 0; i < WIDTH * HEIGHT; i++) {
+        if (distances[i] > distance_max)
+          distance_max = distances[i];
+      }
       afficher_distances(renderer, font, distances, distance_max);
       // Distance des cases à partir de la sortie
       printf("Distances à partir de la sortie :\n");
