@@ -107,7 +107,7 @@ void algo1(int laby[MAX_SIZE][MAX_SIZE], int distance[MAX_SIZE][MAX_SIZE],
          noeudCourant.y);
 }
 
-int main() {
+/*int main() {
 
   srand(time(NULL));
 
@@ -156,3 +156,4 @@ int main() {
 
   return 0;
 }
+*/
