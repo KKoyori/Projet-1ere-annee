@@ -1,7 +1,7 @@
 #include "../parcours/a_star.h"
 #include "../parcours/bfs.h"
-#include "../parcours/fisher-yate.h"
 #include "../parcours/dijkstra.h"
+#include "../parcours/fisher-yate.h"
 #include "afficher_laby.h"
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>
@@ -18,21 +18,6 @@
 #define FRAME_HEIGHT 32
 #define FRAME_COUNT 4
 #define ANIMATION_SPEED 100 // Millisecondes par frame
-
-#define NORD 1
-#define EST 2
-#define SUD 4
-#define OUEST 8
-
-void afficher_aretes(arete *arretes, int nb_ar)
-{
-    printf("Liste des arêtes (%d) :\n", nb_ar);
-    for (int i = 0; i < nb_ar; i++)
-    {
-        printf("Arête %d : (%d, %d) <-> (%d, %d), poids = %d\n", i, arretes[i].x1,
-               arretes[i].y1, arretes[i].x2, arretes[i].y2, arretes[i].weight);
-    }
-}
 
 SDL_Texture *charger_textures(SDL_Renderer *renderer, const char *filename)
 {
@@ -67,352 +52,235 @@ SDL_Color get_gradient_color(int value, int max)
     return color;
 }
 
-void afficher_distances(SDL_Renderer *renderer, TTF_Font *font, int *distances,
-                        int distance_max)
-{
-    SDL_Rect dest;
-    char buffer[8];
-
-    for (int y = 0; y < HEIGHT; y++)
-    {
-        for (int x = 0; x < WIDTH; x++)
-        {
-            int d = distances[y * WIDTH + x];
-            snprintf(buffer, sizeof(buffer), "%d", d);
-
-            SDL_Color color = get_gradient_color(d, distance_max);
-            SDL_Surface *textSurface = TTF_RenderText_Blended(font, buffer, color);
-            if (!textSurface)
-                continue;
-
-            SDL_Texture *textTexture =
-                SDL_CreateTextureFromSurface(renderer, textSurface);
-            dest.w = textSurface->w;
-            dest.h = textSurface->h;
-            dest.x = x * TILE_SIZE + (TILE_SIZE - dest.w) / 2;
-            dest.y = y * TILE_SIZE + (TILE_SIZE - dest.h) / 2;
-
-            SDL_RenderCopy(renderer, textTexture, NULL, &dest);
-            SDL_FreeSurface(textSurface);
-            SDL_DestroyTexture(textTexture);
-        }
-    }
-}
-
-void dessiner_ligne_large(SDL_Renderer *renderer, int x1, int y1, int x2,
-                          int y2,
-                          int largeur)
-{ // Pour faire des lignes larges
-    for (int i = -largeur / 2; i <= largeur / 2; i++)
-    {
-        if (abs(y2 - y1) > abs(x2 - x1))
-        {
-            // Ligne verticale
-            SDL_RenderDrawLine(renderer, x1 + i, y1, x2 + i, y2);
-        }
-        else
-        {
-            // Ligne horizontale
-            SDL_RenderDrawLine(renderer, x1, y1 + i, x2, y2 + i);
-        }
-    }
-}
-
-void afficher_chemin(SDL_Renderer *renderer, int *chemin, int taille_chemin)
-{
-    SDL_SetRenderDrawColor(renderer, 255, 0, 0,
-                           255); // Rouge (on peut changer si jms)
-
-    for (int i = 0; i < taille_chemin - 1; i++)
-    {
-        int node1 = chemin[i];
-        int node2 = chemin[i + 1];
-
-        int x1 = (node1 % WIDTH) * TILE_SIZE + TILE_SIZE / 2;
-        int y1 = (node1 / WIDTH) * TILE_SIZE + TILE_SIZE / 2;
-        int x2 = (node2 % WIDTH) * TILE_SIZE + TILE_SIZE / 2;
-        int y2 = (node2 / WIDTH) * TILE_SIZE + TILE_SIZE / 2;
-
-        dessiner_ligne_large(renderer, x1, y1, x2, y2, 6);
-    }
-}
-
 void afficher_joueur(SDL_Renderer *renderer, SDL_Texture *joueur_texture,
-                     float joueur_x, float joueur_y, int current_frame)
+                     float x_pixel, float y_pixel, int current_frame)
 {
     SDL_Rect src = {current_frame * FRAME_WIDTH, 0, FRAME_WIDTH, FRAME_HEIGHT};
-    SDL_Rect dest = {(int)joueur_x, (int)joueur_y, TILE_SIZE, TILE_SIZE};
+    SDL_Rect dest = {(int)x_pixel, (int)y_pixel - 7, TILE_SIZE, TILE_SIZE};
     SDL_RenderCopy(renderer, joueur_texture, &src, &dest);
-}
-
-// Constants pour les murs (adaptés à ta matrice)
-#define MUR_HAUT 1
-#define MUR_DROITE 2
-#define MUR_BAS 4
-#define MUR_GAUCHE 8
-
-#define MUR_EPAISSEUR 4
-#define EPSILON 0.1f
-
-int collision_noeud(int matrice[HEIGHT][WIDTH], int noeud_actuel, int dx, int dy)
-{
-    int x = noeud_actuel % WIDTH;
-    int y = noeud_actuel / WIDTH;
-
-    int nx = x + dx;
-    int ny = y + dy;
-
-    // Sortie de grille ?
-    if (nx < 0 || nx >= WIDTH || ny < 0 || ny >= HEIGHT)
-        return 0;
-
-    int murs = matrice[y][x];
-
-    // Haut
-    if (dy == -1 && (murs & 1))
-        return 0;
-    // Droite
-    if (dx == 1 && (murs & 2))
-        return 0;
-    // Bas
-    if (dy == 1 && (murs & 4))
-        return 0;
-    // Gauche
-    if (dx == -1 && (murs & 8))
-        return 0;
-
-    return 1; // pas de mur, déplacement autorisé
-}
-
-int get_noeud_joueur(float joueur_x, float joueur_y)
-{
-    int case_x = (int)(joueur_x / TILE_SIZE);
-    int case_y = (int)(joueur_y / TILE_SIZE);
-
-    // S'assure que la case est dans la grille
-    if (case_x < 0)
-        case_x = 0;
-    if (case_x >= WIDTH)
-        case_x = WIDTH - 1;
-    if (case_y < 0)
-        case_y = 0;
-    if (case_y >= HEIGHT)
-        case_y = HEIGHT - 1;
-
-    return case_y * WIDTH + case_x;
 }
 
 int main()
 {
-    float joueur_x = (WIDTH / 2 - 1) * TILE_SIZE;
-    float joueur_y = (HEIGHT / 2) * TILE_SIZE;
-    float vitesse = 150.0f;
-
-    int dir_x = 0;
-    int dir_y = 0;
     srand(time(NULL));
 
+    // Position du joueur
+    float joueur_x, joueur_y, cible_x, cible_y;
+    float x_affiche = 0, y_affiche = 0;
+    float start_x_pixel = 0, start_y_pixel = 0;
+    float target_x_pixel = 0, target_y_pixel = 0;
+
+    int aretes_int[HEIGHT * WIDTH * 2][2];
     arete aretes[HEIGHT * WIDTH * 2];
     int nb_ar = 0;
-    int matrice[HEIGHT][WIDTH];
+    int matrice[WIDTH][HEIGHT];
     char laby[2 * HEIGHT + 1][2 * WIDTH + 1];
     int numero_case_sortie;
-    int affichage_distances = 0;
-    int affichage_chemin = 0;
-    int mode = 1; // chemin par défaut : BFS
+    int num_sortie_text_x, num_sortie_text_y;
+    int noeud_joueur = (HEIGHT / 2) * WIDTH + (WIDTH / 2);
 
-    int current_frame = 0;
-    Uint32 last_frame_time = 0;
-    Uint32 last_move_time = SDL_GetTicks();
-    const Uint32 MOVE_DELAY = 250;
-    int indice_pas = 0;
-
-    int noeud_joueur = (HEIGHT / 2) * WIDTH + (WIDTH / 2) - 1;
-
+    // Génération du labyrinthe
     remplir_matrice(matrice);
-    crea_laby(laby, aretes, &nb_ar, matrice, &numero_case_sortie, 1, 0.4);
+    crea_laby(laby, aretes, &nb_ar, matrice, &numero_case_sortie, 1, 0.4, &num_sortie_text_x, &num_sortie_text_y);
 
-    printf("%d arêtes générées\n", nb_ar);
-    printlaby(laby);
+    joueur_x = (float)(noeud_joueur % WIDTH);
+    joueur_y = (float)(noeud_joueur / WIDTH);
+    cible_x = joueur_x;
+    cible_y = joueur_y;
 
-    SDL_Init(SDL_INIT_VIDEO);
-    IMG_Init(IMG_INIT_PNG);
-    TTF_Init();
+    // Initialisation SDL
+    if (SDL_Init(SDL_INIT_VIDEO) != 0)
+    {
+        printf("Erreur SDL_Init : %s\n", SDL_GetError());
+        return 1;
+    }
+
+    if (IMG_Init(IMG_INIT_PNG) == 0)
+    {
+        printf("Erreur IMG_Init : %s\n", IMG_GetError());
+        SDL_Quit();
+        return 1;
+    }
+
+    if (TTF_Init() == -1)
+    {
+        printf("Erreur TTF_Init : %s\n", TTF_GetError());
+        IMG_Quit();
+        SDL_Quit();
+        return 1;
+    }
 
     TTF_Font *font = TTF_OpenFont("KRUNCH.ttf", 32);
     if (!font)
     {
-        printf("Erreur chargement police : %s\n", TTF_GetError());
-        exit(1);
+        printf("Erreur police : %s\n", TTF_GetError());
+        TTF_Quit();
+        IMG_Quit();
+        SDL_Quit();
+        return 1;
     }
 
-    SDL_Window *window = SDL_CreateWindow("Labyrinthe", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
-                                          WIDTH * TILE_SIZE, HEIGHT * TILE_SIZE, 0);
+    SDL_Window *window = SDL_CreateWindow("Labyrinthe",
+                                          SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
+                                          WIDTH * TILE_SIZE, HEIGHT * TILE_SIZE,
+                                          0);
+    if (!window)
+    {
+        printf("Erreur SDL_CreateWindow : %s\n", SDL_GetError());
+        TTF_CloseFont(font);
+        TTF_Quit();
+        IMG_Quit();
+        SDL_Quit();
+        return 1;
+    }
+
     SDL_Renderer *renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED);
+    if (!renderer)
+    {
+        printf("Erreur SDL_CreateRenderer : %s\n", SDL_GetError());
+        SDL_DestroyWindow(window);
+        TTF_CloseFont(font);
+        TTF_Quit();
+        IMG_Quit();
+        SDL_Quit();
+        return 1;
+    }
 
     SDL_Texture *tileset = charger_textures(renderer, "Tileset.png");
+    if (!tileset)
+    {
+        printf("Erreur chargement tileset\n");
+        SDL_DestroyRenderer(renderer);
+        SDL_DestroyWindow(window);
+        TTF_CloseFont(font);
+        TTF_Quit();
+        IMG_Quit();
+        SDL_Quit();
+        return 1;
+    }
+
     SDL_Texture *joueur_texture = IMG_LoadTexture(renderer, "sprite_perso/sprites/knight.png");
     if (!joueur_texture)
     {
-        printf("Erreur chargement sprite joueur : %s\n", IMG_GetError());
-        exit(1);
+        printf("Erreur sprite : %s\n", IMG_GetError());
+        SDL_DestroyTexture(tileset);
+        SDL_DestroyRenderer(renderer);
+        SDL_DestroyWindow(window);
+        TTF_CloseFont(font);
+        TTF_Quit();
+        IMG_Quit();
+        SDL_Quit();
+        return 1;
     }
 
-    // --- Distances depuis la sortie ---
-    int *distances = bfs_from_laby(aretes, nb_ar, numero_case_sortie);
-    int distance_max = 0;
-    for (int i = 0; i < WIDTH * HEIGHT; i++)
-        if (distances[i] > distance_max)
-            distance_max = distances[i];
+    // Animation & événement
+    int current_frame = 0;
+    Uint32 last_frame_time = 0;
+    Uint32 last_move_time = SDL_GetTicks();
+    const Uint32 MOVE_DELAY = 0; // Optionnel : délai entre mouvements
+    int en_mouvement = 0;
+    Uint32 temps_debut_mouvement = 0;
+    const Uint32 DUREE_ANIMATION = 250;
 
-    // --- Chemins ---
-    int taille_chemin = 0;
-    int aretes_int[nb_ar][2];
-    for (int i = 0; i < nb_ar; i++)
-    {
-        aretes_int[i][0] = aretes[i].x1 * WIDTH + aretes[i].y1;
-        aretes_int[i][1] = aretes[i].x2 * WIDTH + aretes[i].y2;
-    }
-
-    afficher_matrice(matrice);
-
-    int *chemin = chemin_vers_sortie(distances, noeud_joueur, aretes_int, nb_ar, &taille_chemin);
-
-    int chemin_a_etoile[NMAX];
-    int index_chemin_star = a_star(aretes, nb_ar, noeud_joueur, numero_case_sortie, manhattan, chemin_a_etoile);
-
-    int prec[NMAX], dist[NMAX], chemin_djikstra[NMAX];
-    dijkstra(aretes, nb_ar, noeud_joueur, NMAX, prec, dist);
-    int index_fin_djikstra = reconstruire_chemin(prec, noeud_joueur, numero_case_sortie, chemin_djikstra, NMAX);
-
-    SDL_Event e;
     int quit = 0;
-    static Uint32 previous_time = 0;
+    int dx = 0, dy = 0;
 
     while (!quit)
     {
+        SDL_Event e;
         while (SDL_PollEvent(&e))
         {
             if (e.type == SDL_QUIT || (e.type == SDL_KEYDOWN && e.key.keysym.sym == SDLK_ESCAPE))
                 quit = 1;
+        }
 
-            if (e.type == SDL_KEYDOWN)
+        Uint32 now = SDL_GetTicks();
+
+        if (!en_mouvement)
+        {
+            // Lire état des touches pour mouvement fluide
+            const Uint8 *keys = SDL_GetKeyboardState(NULL);
+            dx = dy = 0;
+
+            if (keys[SDL_SCANCODE_LEFT])
+                dy = -1;
+            else if (keys[SDL_SCANCODE_RIGHT])
+                dy = 1;
+            else if (keys[SDL_SCANCODE_UP])
+                dx = -1;
+            else if (keys[SDL_SCANCODE_DOWN])
+                dx = 1;
+
+            if (dx != 0 || dy != 0)
             {
-                switch (e.key.keysym.sym)
+                int x = noeud_joueur / WIDTH;
+                int y = noeud_joueur % WIDTH;
+                int nx = x + dx;
+                int ny = y + dy;
+
+                if (nx >= 0 && nx < HEIGHT && ny >= 0 && ny < WIDTH)
                 {
-                case SDLK_z:
-                    dir_y = -1;
-                    break;
-                case SDLK_s:
-                    dir_y = 1;
-                    break;
-                case SDLK_q:
-                    dir_x = -1;
-                    break;
-                case SDLK_d:
-                    dir_x = 1;
-                    break;
+                    int voisin = nx * WIDTH + ny;
 
-                case SDLK_c:
-                    affichage_chemin = !affichage_chemin;
-                    mode = 1;
-                    break;
-
-                case SDLK_a:
-                    affichage_chemin = !affichage_chemin;
-                    mode = 2;
-                    break;
-
-                case SDLK_j:
-                    affichage_chemin = !affichage_chemin;
-                    mode = 3;
-                    break;
-
-                case SDLK_v:
-                    affichage_distances = !affichage_distances;
-                    break;
-                }
-            }
-
-            if (e.type == SDL_KEYUP)
-            {
-                switch (e.key.keysym.sym)
-                {
-                case SDLK_z:
-                    if (dir_y == -1)
-                        dir_y = 0;
-                    break;
-                case SDLK_s:
-                    if (dir_y == 1)
-                        dir_y = 0;
-                    break;
-                case SDLK_q:
-                    if (dir_x == -1)
-                        dir_x = 0;
-                    break;
-                case SDLK_d:
-                    if (dir_x == 1)
-                        dir_x = 0;
-                    break;
+                    for (int i = 0; i < nb_ar; i++)
+                    {
+                        int a = aretes[i].x1 * WIDTH + aretes[i].y1;
+                        int b = aretes[i].x2 * WIDTH + aretes[i].y2;
+                        if ((a == noeud_joueur && b == voisin) || (a == voisin && b == noeud_joueur))
+                        {
+                            en_mouvement = 1;
+                            temps_debut_mouvement = now;
+                            start_x_pixel = joueur_x * TILE_SIZE;
+                            start_y_pixel = joueur_y * TILE_SIZE;
+                            cible_x = ny;
+                            cible_y = nx;
+                            target_x_pixel = cible_x * TILE_SIZE;
+                            target_y_pixel = cible_y * TILE_SIZE;
+                            break;
+                        }
+                    }
                 }
             }
         }
 
-        Uint32 current_time = SDL_GetTicks();
-        float delta_time = (current_time - previous_time) / 1000.0f;
-        previous_time = current_time;
+        // Animation déplacement
+        if (en_mouvement)
+        {
+            float t = (float)(now - temps_debut_mouvement) / DUREE_ANIMATION;
+            if (t >= 1.0f)
+            {
+                joueur_x = cible_x;
+                joueur_y = cible_y;
+                noeud_joueur = (int)cible_y * WIDTH + (int)cible_x;
+                en_mouvement = 0;
+                last_move_time = now;
+            }
 
-        // Animation joueur
-        if (current_time > last_frame_time + ANIMATION_SPEED)
+            x_affiche = start_x_pixel + (target_x_pixel - start_x_pixel) * t;
+            y_affiche = start_y_pixel + (target_y_pixel - start_y_pixel) * t;
+        }
+        else
+        {
+            x_affiche = joueur_x * TILE_SIZE;
+            y_affiche = joueur_y * TILE_SIZE;
+        }
+
+        // Animation sprite
+        if (now > last_frame_time + ANIMATION_SPEED)
         {
             current_frame = (current_frame + 1) % FRAME_COUNT;
-            last_frame_time = current_time;
+            last_frame_time = now;
         }
 
-        // Déplacement
-        float dx = dir_x * vitesse * delta_time;
-        float dy = dir_y * vitesse * delta_time;
-
-        int noeud_depart = get_noeud_joueur(joueur_x, joueur_y);
-
-        if (dir_x != 0 && collision_noeud(matrice, noeud_depart, dir_x, 0))
-            joueur_x += dx;
-        if (dir_y != 0 && collision_noeud(matrice, noeud_depart, 0, dir_y))
-            joueur_y += dy;
-
-        // Ne PAS écraser joueur_x / joueur_y ici
-
-        // Mise à jour du noeud courant après déplacement
-        noeud_joueur = get_noeud_joueur(joueur_x, joueur_y);
-        // Affichage
+        // Rendu
         SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
         SDL_RenderClear(renderer);
-
         afficher_labyrinthe(renderer, tileset, matrice);
-
-        if (affichage_distances)
-            afficher_distances(renderer, font, distances, distance_max);
-
-        if (affichage_chemin)
-        {
-            switch (mode)
-            {
-            case 1:
-                afficher_chemin(renderer, chemin, taille_chemin);
-                break;
-            case 2:
-                afficher_chemin(renderer, chemin_a_etoile, index_chemin_star);
-                break;
-            case 3:
-                afficher_chemin(renderer, chemin_djikstra, index_fin_djikstra);
-                break;
-            }
-        }
-
-        afficher_joueur(renderer, joueur_texture, joueur_x, joueur_y, current_frame);
+        afficher_joueur(renderer, joueur_texture, x_affiche, y_affiche, current_frame);
         SDL_RenderPresent(renderer);
     }
 
+    // Nettoyage
     SDL_DestroyTexture(joueur_texture);
     SDL_DestroyTexture(tileset);
     SDL_DestroyRenderer(renderer);
