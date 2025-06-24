@@ -1,129 +1,180 @@
+#include "fisher-yate.h"
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <stdbool.h>
+#include <time.h>
 
 // Structure pour un point dans le labyrinthe
 typedef struct Point {
-    int x, y;
+  int x, y;
 } Point;
 
-// Structure pour un nœud dans la liste des points à explorer
-typedef struct Node {
-    Point point;
-    struct Node *next;
-} Node;
+// Structure pour un nœud dans la pile
+typedef struct pileNoeud {
+  Point point;
+  struct pileNoeud *next;
+} pileNoeud;
 
-// Fonction pour créer un nouveau nœud
-Node* createNode(int x, int y) {
-    Node* newNode = (Node*)malloc(sizeof(Node));
-    newNode->point.x = x;
-    newNode->point.y = y;
-    newNode->next = NULL;
-    return newNode;
+// Fonction pour créer un nouveau nœud de pile
+pileNoeud *creerPileNoeud(int x, int y) {
+  pileNoeud *nvNoeud = (pileNoeud *)malloc(sizeof(pileNoeud));
+  nvNoeud->point.x = x;
+  nvNoeud->point.y = y;
+  nvNoeud->next = NULL;
+  return nvNoeud;
 }
 
-// Fonction pour ajouter un nœud à la liste
-void addNode(Node **head, int x, int y) {
-    Node* newNode = createNode(x, y);
-    newNode->next = *head;
-    *head = newNode;
+// Fonction pour empiler un nœud
+void empiler(pileNoeud **top, int x, int y) {
+  pileNoeud *nvNoeud = creerPileNoeud(x, y);
+  nvNoeud->next = *top;
+  *top = nvNoeud;
+}
+
+// Fonction pour dépiler un nœud
+Point depiler(pileNoeud **top) {
+  if (*top == NULL) {
+    Point emptyPoint = {-1, -1};
+    return emptyPoint;
+  }
+  pileNoeud *temp = *top;
+  Point pointDepile = temp->point;
+  *top = (*top)->next;
+  free(temp);
+  return pointDepile;
 }
 
 // Fonction pour vérifier si un point a déjà été visité
-bool isVisited(bool **visited, int x, int y) {
-    return visited[x][y];
-}
+bool isVisited(bool **visited, int x, int y) { return visited[x][y]; }
 
 // Fonction pour marquer un point comme visité
-void markVisited(bool **visited, int x, int y) {
-    visited[x][y] = true;
-}
+void markVisited(bool **visited, int x, int y) { visited[x][y] = true; }
 
-// Fonction principale de l'algorithme flood fill
-void floodFill(int *maze, int width, int height, int startX, int startY, int destX, int destY) {
-    bool **visited = (bool **)malloc(height * sizeof(bool *));
-    for (int i = 0; i < height; i++) {
-        visited[i] = (bool *)malloc(width * sizeof(bool));
-        for (int j = 0; j < width; j++) {
-            visited[i][j] = false;
+// Fonction principale de l'algorithme
+void algo2(int *maze, int width, int height, int startX, int startY, int destX,
+           int destY) {
+  bool **visited = (bool **)malloc(height * sizeof(bool *));
+  for (int i = 0; i < height; i++) {
+    visited[i] = (bool *)malloc(width * sizeof(bool));
+    for (int j = 0; j < width; j++) {
+      visited[i][j] = false;
+    }
+  }
+
+  pileNoeud *stack = NULL;
+  empiler(&stack, startX, startY);
+  markVisited(visited, startX, startY);
+
+  int directions[4][2] = {
+      {1, 0}, {0, 1}, {-1, 0}, {0, -1}}; // Bas, Droite, Haut, Gauche
+
+  while (stack != NULL) {
+    Point pointCourrant = depiler(&stack);
+    printf("Position actuelle : (%d, %d)\n", pointCourrant.x, pointCourrant.y);
+
+    if (pointCourrant.x == destX && pointCourrant.y == destY) {
+      printf("Destination atteinte : (%d, %d)\n", destX, destY);
+      break;
+    }
+
+    bool moved = false;
+    for (int i = 0; i < 4; i++) {
+      int nx = pointCourrant.x + directions[i][0];
+      int ny = pointCourrant.y + directions[i][1];
+
+      if (nx >= 0 && nx < height && ny >= 0 && ny < width &&
+          !isVisited(visited, nx, ny)) {
+        int walls = maze[pointCourrant.x * width + pointCourrant.y];
+        int neighborWalls = maze[nx * width + ny];
+        bool canPass = false;
+
+        switch (i) {
+        case 0: // Bas
+          canPass = !(walls & 4) && !(neighborWalls & 1);
+          break;
+        case 1: // Droite
+          canPass = !(walls & 2) && !(neighborWalls & 8);
+          break;
+        case 2: // Haut
+          canPass = !(walls & 1) && !(neighborWalls & 4);
+          break;
+        case 3: // Gauche
+          canPass = !(walls & 8) && !(neighborWalls & 2);
+          break;
         }
-    }
 
-    Node *open = NULL;
-    addNode(&open, startX, startY);
-    markVisited(visited, startX, startY);
-
-    int directions[4][2] = {{-1, 0}, {0, 1}, {1, 0}, {0, -1}}; // Haut, Droite, Bas, Gauche
-
-    while (open != NULL) {
-        Node *currentNode = open;
-        open = open->next;
-        Point currentPoint = currentNode->point;
-        free(currentNode);
-
-        if (currentPoint.x == destX && currentPoint.y == destY) {
-            printf("Destination reached: (%d, %d)\n", destX, destY);
-            break;
+        if (canPass) {
+          empiler(&stack, pointCourrant.x,
+                  pointCourrant.y); // Empiler la position actuelle
+          empiler(&stack, nx, ny);  // Empiler la nouvelle position
+          markVisited(visited, nx, ny);
+          moved = true;
+          break; // Sortir de la boucle pour explorer la nouvelle position
         }
-
-        for (int i = 0; i < 4; i++) {
-            int nx = currentPoint.x + directions[i][0];
-            int ny = currentPoint.y + directions[i][1];
-
-            if (nx >= 0 && nx < height && ny >= 0 && ny < width && !isVisited(visited, nx, ny)) {
-                int walls = maze[currentPoint.x * width + currentPoint.y];
-                int neighborWalls = maze[nx * width + ny];
-                bool canPass = false;
-
-                switch (i) {
-                    case 0: // Haut
-                        canPass = !(walls & 1) && !(neighborWalls & 4);
-                        break;
-                    case 1: // Droite
-                        canPass = !(walls & 2) && !(neighborWalls & 8);
-                        break;
-                    case 2: // Bas
-                        canPass = !(walls & 4) && !(neighborWalls & 1);
-                        break;
-                    case 3: // Gauche
-                        canPass = !(walls & 8) && !(neighborWalls & 2);
-                        break;
-                }
-
-                if (canPass) {
-                    addNode(&open, nx, ny);
-                    markVisited(visited, nx, ny);
-                    printf("Moving to: (%d, %d)\n", nx, ny);
-                }
-            }
-        }
+      }
     }
 
-    if (open == NULL) {
-        printf("Destination not reachable.\n");
+    if (!moved && stack != NULL) {
+      // Si aucun mouvement n'est possible, revenir en arrière
+      Point previousPoint = depiler(&stack);
+      printf("Backtracking à la position: (%d, %d)\n", previousPoint.x,
+             previousPoint.y);
+      empiler(&stack, previousPoint.x,
+              previousPoint.y); // Réempiler pour continuer l'exploration
     }
+  }
 
-    // Libérer la mémoire
-    for (int i = 0; i < height; i++) {
-        free(visited[i]);
-    }
-    free(visited);
+  if (stack == NULL) {
+    printf("Destination pas atteignable.\n");
+  }
+
+  // Libérer la mémoire
+  for (int i = 0; i < height; i++) {
+    free(visited[i]);
+  }
+  free(visited);
 }
 
 int main() {
-    int width = 5, height = 5;
-    int maze[] = {
-        9, 7, 11, 13, 1, 
-        10, 11, 8, 7, 10, 
-        12, 0, 4, 7, 10,
-        11, 8, 5, 5, 6, 
-        4, 4, 5, 5, 7  
-    };
+  srand(time(NULL));
 
-    int startX = 0, startY = 0; // Coordonnées de départ
-    int destX = 4, destY = 4; // Coordonnées de destination
+  // printf("%d\n", WIDTH);
+  // printf("%d\n", HEIGHT);
 
-    floodFill(maze, width, height, startX, startY, destX, destY);
+  int matrice[HEIGHT * WIDTH];
+  int mat[HEIGHT][WIDTH];
+  remplir_matrice(mat);
+  char laby[2 * HEIGHT + 1][2 * WIDTH + 1];
+  int sortie;
+  arete aretes[HEIGHT * WIDTH * 2];
+  int nb_aretes;
+  int destX, destY;
 
-    return 0;
+  crea_laby(laby, aretes, &nb_aretes, mat, &sortie, 0, 0);
+
+  for (int i = 0; i < WIDTH; i++) {
+    for (int j = 0; j < HEIGHT; j++) {
+      matrice[i * WIDTH + j] = mat[i][j];
+    }
+  }
+
+  /*for (int i = 0; i < WIDTH; i++) {
+    for (int j = 0; j < HEIGHT; j++) {
+      printf("%2d ", matrice[i * WIDTH + j]);
+    }
+    printf("\n");
+  }*/
+
+  int startX = 0, startY = 0; // Coordonnées de départ
+  destX = sortie / WIDTH;
+  destY = sortie % WIDTH; // Coordonnées de destination
+
+  printlaby(laby);
+
+  /*printf("noeud : %d \n", sortie);
+  printf("coordonnées : (%d %d)\n", destX, destY);*/
+
+  algo2(matrice, WIDTH, HEIGHT, startX, startY, destX, destY);
+
+  return 0;
 }
