@@ -378,5 +378,6 @@ Nous avons ensemble factorisé et réorganisé notre code pour qu'il soit plus c
 -- Maxime :
 
 -- Marin :
+-- Mise en place du meilleur affichage du labyrinthe, avec les coins des sprites qui correspondent bien.
 
 -- Lucas :
