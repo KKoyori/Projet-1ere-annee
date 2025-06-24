@@ -12,6 +12,9 @@
         "queue.h": "c",
         "stdio.h": "c",
         "limits.h": "c",
-        "time.h": "c"
+        "time.h": "c",
+        "bfs.h": "c",
+        "afficher_laby.h": "c",
+        "a_star.h": "c"
     }
 }

@@ -6,7 +6,7 @@
 #include <time.h>
 
 // Convertir coordonnées (x, y) en indice unique
-int coord_to_index(int x, int y, int width) { return x * width + y; }
+int coord_to_index2(int x, int y, int width) { return x * width + y; }
 
 // Vérifier si deux sommets (x1, y1) et (x2, y2) sont voisins dans la grille
 int sont_voisins(int x1, int y1, int x2, int y2) {
@@ -15,7 +15,7 @@ int sont_voisins(int x1, int y1, int x2, int y2) {
 }
 
 // Afficher le chemin en utilisant les prédécesseurs
-void afficher_chemin(int pred[], int source, int cible, int width) {
+void afficher_chemin2(int pred[], int source, int cible, int width) {
   if (cible == source) {
     printf("%d ", source);
     return;
@@ -25,8 +25,33 @@ void afficher_chemin(int pred[], int source, int cible, int width) {
     return;
   }
 
-  afficher_chemin(pred, source, pred[cible], width);
+  afficher_chemin2(pred, source, pred[cible], width);
   printf("%d ", cible);
+}
+
+int reconstruire_chemin(int pred[], int source, int cible, int chemin[], int n_max) {
+    if (pred[cible] == -1 && cible != source)
+        return 0;  // Pas de chemin
+
+    int temp[n_max];  
+    int index = 0;
+    int curr = cible;
+
+    while (curr != -1 && index < n_max) {
+        temp[index++] = curr;
+        if (curr == source) break;
+        curr = pred[curr];
+    }
+
+    if (curr != source)
+        return 0;  // pas de chemin complet
+
+    // Inverser le chemin dans chemin[]
+    for (int i = 0; i < index; i++) {
+        chemin[i] = temp[index - 1 - i];
+    }
+
+    return index;
 }
 
 void visualiser_chemin(char laby[2 * HEIGHT + 1][2 * WIDTH + 1], int pred[],
@@ -93,8 +118,8 @@ void dijkstra(arete aretes[], int nb_aretes, int source, int n_sommets,
 
     // Relaxation des voisins
     for (int k = 0; k < nb_aretes; k++) {
-      int u_idx = coord_to_index(aretes[k].x1, aretes[k].y1, WIDTH);
-      int v_idx = coord_to_index(aretes[k].x2, aretes[k].y2, WIDTH);
+      int u_idx = coord_to_index2(aretes[k].x1, aretes[k].y1, WIDTH);
+      int v_idx = coord_to_index2(aretes[k].x2, aretes[k].y2, WIDTH);
       int poids_uv = aretes[k].weight;
 
       if ((u == u_idx || u == v_idx)) {
@@ -107,8 +132,10 @@ void dijkstra(arete aretes[], int nb_aretes, int source, int n_sommets,
       }
     }
   }
+  
 }
 
+/*
 int main() {
   srand(time(NULL));
 
@@ -146,3 +173,4 @@ int main() {
 
   return 0;
 }
+*/
