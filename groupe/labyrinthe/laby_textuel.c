@@ -18,6 +18,11 @@ int y_laby_sortie;
 
 int nbPieces = 10;
 
+int spawn_ennemi_x = 0;
+int spawn_ennemi_y = 0; // Position de l'ennemi au spawn
+int coord_ennemi_x;     // Position de l'ennemi actuelle
+int coord_ennemi_y;
+
 void afficher_aretes(arete *arretes, int nb_ar) {
   printf("Liste des arêtes (%d) :\n", nb_ar);
   for (int i = 0; i < nb_ar; i++) {
