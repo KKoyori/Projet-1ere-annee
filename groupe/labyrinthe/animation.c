@@ -144,6 +144,8 @@ int main() {
   int nb_ar = 0;
   int matrice[WIDTH][HEIGHT];
   char laby[2 * HEIGHT + 1][2 * WIDTH + 1];
+  int x_sortie_laby; // inutile mais pour mode textuel
+  int y_sortie_laby; // inutile mais besoin pour mode textuel
   int numero_case_sortie;
   int affichage_distances = 0;
   int affichage_chemin = 0;
@@ -164,7 +166,8 @@ int main() {
   } while (destination == noeud_joueur);
 
   remplir_matrice(matrice);
-  crea_laby(laby, aretes, &nb_ar, matrice, &numero_case_sortie, 0, 0);
+  crea_laby(laby, aretes, &nb_ar, matrice, &numero_case_sortie, 0, 0,
+            &x_sortie_laby, &y_sortie_laby);
 
   printf("%d\n", nb_ar);
   // afficher_matrice(matrice);
