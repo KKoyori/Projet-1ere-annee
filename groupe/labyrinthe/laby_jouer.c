@@ -1,0 +1,294 @@
+#include "../parcours/a_star.h"
+#include "../parcours/bfs.h"
+#include "../parcours/dijkstra.h"
+#include "../parcours/fisher-yate.h"
+#include "afficher_laby.h"
+#include <SDL2/SDL.h>
+#include <SDL2/SDL_image.h>
+#include <SDL2/SDL_ttf.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+
+#define WIDTH 10  // Largeur du labyrinthe
+#define HEIGHT 10 // Hauteur du labyrinthe
+#define TILE_SIZE 96
+
+#define FRAME_WIDTH 32
+#define FRAME_HEIGHT 32
+#define FRAME_COUNT 4
+#define ANIMATION_SPEED 100 // Millisecondes par frame
+
+SDL_Texture *charger_textures(SDL_Renderer *renderer, const char *filename)
+{
+    SDL_Surface *surface = IMG_Load(filename);
+    if (!surface)
+    {
+        printf("Erreur chargement %s: %s\n", filename, IMG_GetError());
+        exit(1);
+    }
+    SDL_Texture *tileset = SDL_CreateTextureFromSurface(renderer, surface);
+    SDL_FreeSurface(surface);
+    return tileset;
+}
+
+SDL_Color get_gradient_color(int value, int max)
+{
+    SDL_Color color;
+    if (max == 0)
+    {
+        color.r = 0;
+        color.g = 255;
+        color.b = 0; // Full green
+    }
+    else
+    {
+        float ratio = (float)value / max;
+        color.r = (Uint8)(255 * ratio);       // Va de 0 à 255
+        color.g = (Uint8)(255 * (1 - ratio)); // Va de 255 à 0
+        color.b = 0;
+    }
+    color.a = 255;
+    return color;
+}
+
+void afficher_joueur(SDL_Renderer *renderer, SDL_Texture *joueur_texture,
+                     float x_pixel, float y_pixel, int current_frame)
+{
+    SDL_Rect src = {current_frame * FRAME_WIDTH, 0, FRAME_WIDTH, FRAME_HEIGHT};
+    SDL_Rect dest = {(int)x_pixel, (int)y_pixel - 7, TILE_SIZE, TILE_SIZE};
+    SDL_RenderCopy(renderer, joueur_texture, &src, &dest);
+}
+
+int main()
+{
+    srand(time(NULL));
+
+    // Position du joueur
+    float joueur_x, joueur_y, cible_x, cible_y;
+    float x_affiche = 0, y_affiche = 0;
+    float start_x_pixel = 0, start_y_pixel = 0;
+    float target_x_pixel = 0, target_y_pixel = 0;
+
+    int aretes_int[HEIGHT * WIDTH * 2][2];
+    arete aretes[HEIGHT * WIDTH * 2];
+    int nb_ar = 0;
+    int matrice[WIDTH][HEIGHT];
+    char laby[2 * HEIGHT + 1][2 * WIDTH + 1];
+    int numero_case_sortie;
+    int num_sortie_text_x, num_sortie_text_y;
+    int noeud_joueur = (HEIGHT / 2) * WIDTH + (WIDTH / 2);
+
+    // Génération du labyrinthe
+    remplir_matrice(matrice);
+    crea_laby(laby, aretes, &nb_ar, matrice, &numero_case_sortie, 1, 0.4, &num_sortie_text_x, &num_sortie_text_y);
+
+    joueur_x = (float)(noeud_joueur % WIDTH);
+    joueur_y = (float)(noeud_joueur / WIDTH);
+    cible_x = joueur_x;
+    cible_y = joueur_y;
+
+    // Initialisation SDL
+    if (SDL_Init(SDL_INIT_VIDEO) != 0)
+    {
+        printf("Erreur SDL_Init : %s\n", SDL_GetError());
+        return 1;
+    }
+
+    if (IMG_Init(IMG_INIT_PNG) == 0)
+    {
+        printf("Erreur IMG_Init : %s\n", IMG_GetError());
+        SDL_Quit();
+        return 1;
+    }
+
+    if (TTF_Init() == -1)
+    {
+        printf("Erreur TTF_Init : %s\n", TTF_GetError());
+        IMG_Quit();
+        SDL_Quit();
+        return 1;
+    }
+
+    TTF_Font *font = TTF_OpenFont("KRUNCH.ttf", 32);
+    if (!font)
+    {
+        printf("Erreur police : %s\n", TTF_GetError());
+        TTF_Quit();
+        IMG_Quit();
+        SDL_Quit();
+        return 1;
+    }
+
+    SDL_Window *window = SDL_CreateWindow("Labyrinthe",
+                                          SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
+                                          WIDTH * TILE_SIZE, HEIGHT * TILE_SIZE,
+                                          0);
+    if (!window)
+    {
+        printf("Erreur SDL_CreateWindow : %s\n", SDL_GetError());
+        TTF_CloseFont(font);
+        TTF_Quit();
+        IMG_Quit();
+        SDL_Quit();
+        return 1;
+    }
+
+    SDL_Renderer *renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED);
+    if (!renderer)
+    {
+        printf("Erreur SDL_CreateRenderer : %s\n", SDL_GetError());
+        SDL_DestroyWindow(window);
+        TTF_CloseFont(font);
+        TTF_Quit();
+        IMG_Quit();
+        SDL_Quit();
+        return 1;
+    }
+
+    SDL_Texture *tileset = charger_textures(renderer, "Tileset.png");
+    if (!tileset)
+    {
+        printf("Erreur chargement tileset\n");
+        SDL_DestroyRenderer(renderer);
+        SDL_DestroyWindow(window);
+        TTF_CloseFont(font);
+        TTF_Quit();
+        IMG_Quit();
+        SDL_Quit();
+        return 1;
+    }
+
+    SDL_Texture *joueur_texture = IMG_LoadTexture(renderer, "sprite_perso/sprites/knight.png");
+    if (!joueur_texture)
+    {
+        printf("Erreur sprite : %s\n", IMG_GetError());
+        SDL_DestroyTexture(tileset);
+        SDL_DestroyRenderer(renderer);
+        SDL_DestroyWindow(window);
+        TTF_CloseFont(font);
+        TTF_Quit();
+        IMG_Quit();
+        SDL_Quit();
+        return 1;
+    }
+
+    // Animation & événement
+    int current_frame = 0;
+    Uint32 last_frame_time = 0;
+    Uint32 last_move_time = SDL_GetTicks();
+    const Uint32 MOVE_DELAY = 0; // Optionnel : délai entre mouvements
+    int en_mouvement = 0;
+    Uint32 temps_debut_mouvement = 0;
+    const Uint32 DUREE_ANIMATION = 250;
+
+    int quit = 0;
+    int dx = 0, dy = 0;
+
+    while (!quit)
+    {
+        SDL_Event e;
+        while (SDL_PollEvent(&e))
+        {
+            if (e.type == SDL_QUIT || (e.type == SDL_KEYDOWN && e.key.keysym.sym == SDLK_ESCAPE))
+                quit = 1;
+        }
+
+        Uint32 now = SDL_GetTicks();
+
+        if (!en_mouvement)
+        {
+            // Lire état des touches pour mouvement fluide
+            const Uint8 *keys = SDL_GetKeyboardState(NULL);
+            dx = dy = 0;
+
+            if (keys[SDL_SCANCODE_LEFT])
+                dy = -1;
+            else if (keys[SDL_SCANCODE_RIGHT])
+                dy = 1;
+            else if (keys[SDL_SCANCODE_UP])
+                dx = -1;
+            else if (keys[SDL_SCANCODE_DOWN])
+                dx = 1;
+
+            if (dx != 0 || dy != 0)
+            {
+                int x = noeud_joueur / WIDTH;
+                int y = noeud_joueur % WIDTH;
+                int nx = x + dx;
+                int ny = y + dy;
+
+                if (nx >= 0 && nx < HEIGHT && ny >= 0 && ny < WIDTH)
+                {
+                    int voisin = nx * WIDTH + ny;
+
+                    for (int i = 0; i < nb_ar; i++)
+                    {
+                        int a = aretes[i].x1 * WIDTH + aretes[i].y1;
+                        int b = aretes[i].x2 * WIDTH + aretes[i].y2;
+                        if ((a == noeud_joueur && b == voisin) || (a == voisin && b == noeud_joueur))
+                        {
+                            en_mouvement = 1;
+                            temps_debut_mouvement = now;
+                            start_x_pixel = joueur_x * TILE_SIZE;
+                            start_y_pixel = joueur_y * TILE_SIZE;
+                            cible_x = ny;
+                            cible_y = nx;
+                            target_x_pixel = cible_x * TILE_SIZE;
+                            target_y_pixel = cible_y * TILE_SIZE;
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+
+        // Animation déplacement
+        if (en_mouvement)
+        {
+            float t = (float)(now - temps_debut_mouvement) / DUREE_ANIMATION;
+            if (t >= 1.0f)
+            {
+                joueur_x = cible_x;
+                joueur_y = cible_y;
+                noeud_joueur = (int)cible_y * WIDTH + (int)cible_x;
+                en_mouvement = 0;
+                last_move_time = now;
+            }
+
+            x_affiche = start_x_pixel + (target_x_pixel - start_x_pixel) * t;
+            y_affiche = start_y_pixel + (target_y_pixel - start_y_pixel) * t;
+        }
+        else
+        {
+            x_affiche = joueur_x * TILE_SIZE;
+            y_affiche = joueur_y * TILE_SIZE;
+        }
+
+        // Animation sprite
+        if (now > last_frame_time + ANIMATION_SPEED)
+        {
+            current_frame = (current_frame + 1) % FRAME_COUNT;
+            last_frame_time = now;
+        }
+
+        // Rendu
+        SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
+        SDL_RenderClear(renderer);
+        afficher_labyrinthe(renderer, tileset, matrice);
+        afficher_joueur(renderer, joueur_texture, x_affiche, y_affiche, current_frame);
+        SDL_RenderPresent(renderer);
+    }
+
+    // Nettoyage
+    SDL_DestroyTexture(joueur_texture);
+    SDL_DestroyTexture(tileset);
+    SDL_DestroyRenderer(renderer);
+    SDL_DestroyWindow(window);
+    TTF_CloseFont(font);
+    TTF_Quit();
+    IMG_Quit();
+    SDL_Quit();
+
+    return 0;
+}
