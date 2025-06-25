@@ -2,7 +2,9 @@
 #ifndef GRAPHE_COUPLE_H
 #define GRAPHE_COUPLE_H
 
-#define TAILLE_MAX 10
+#include "fisher-yate.h"
+
+#define TAILLE_MAX WIDTH
 #define NB_MAX_ARETES (TAILLE_MAX * (TAILLE_MAX - 1) / 2)
 
 typedef struct {

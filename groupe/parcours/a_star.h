@@ -9,7 +9,7 @@
 
 #define NMAX (WIDTH * HEIGHT)
 
-#define TAILLE_MAX 10
+#define TAILLE_MAX WIDTH
 #define NB_MAX_ARETES (TAILLE_MAX * (TAILLE_MAX - 1) / 2)
 
 int manhattan(int x1, int y1, int x2, int y2);

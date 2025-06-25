@@ -18,6 +18,7 @@
         "a_star.h": "c",
         "dijkstra.h": "c",
         "fisher-yate.h": "c",
-        "tas_star.h": "c"
+        "tas_star.h": "c",
+        "math.h": "c"
     }
 }

@@ -6,9 +6,6 @@
 #include <stdlib.h>
 #include <time.h>
 
-#define TAILLE_MAX 10
-#define NB_MAX_ARETES (TAILLE_MAX * (TAILLE_MAX - 1) / 2)
-
 int coord_to_index(int x, int y) { return x * WIDTH + y; }
 
 void ecrire_graphvizint_couple(const char *filename, arete aretes[],

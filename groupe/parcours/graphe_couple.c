@@ -3,9 +3,6 @@
 #include <stdlib.h>
 #include <time.h>
 
-#define TAILLE_MAX 10
-#define NB_MAX_ARETES (TAILLE_MAX * (TAILLE_MAX - 1) / 2)
-
 // Couleurs pour Graphviz
 char *couleurs[] = {"red",    "blue", "green",   "yellow", "orange",
                     "purple", "cyan", "magenta", "brown",  "pink"};
