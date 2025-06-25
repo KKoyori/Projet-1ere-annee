@@ -1,8 +1,5 @@
 #include "../labyrinthe/afficher_laby.h"
-#include "a_star.h"
 #include "algo1.h"
-#include "bfs.h"
-#include "dijkstra.h"
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>
 #include <SDL2/SDL_ttf.h>
@@ -11,11 +8,9 @@
 #include <stdlib.h>
 #include <time.h>
 
-#define WIDTH 10  // Largeur du labyrinthe
-#define HEIGHT 10 // Hauteur du labyrinthe
 #define TILE_SIZE 96
 
-#define MAX_SIZE 100
+#define MAX_SIZE HEIGHT *WIDTH
 
 #define haut 1
 #define droite 2
