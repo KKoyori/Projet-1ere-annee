@@ -18,6 +18,7 @@ int y_laby_sortie;
 int coord_joueur_x = (WIDTH * 2 - 1) / 2; // Au centre
 int coord_joueur_y = (HEIGHT * 2 - 1) / 2;
 int nbPieces = 10;
+int estMort = 0;
 
 //--- Ennemi ---
 int spawn_ennemi_x = 0;
@@ -96,7 +97,7 @@ int main() {
   int found = 0;
   for (int i = 1; i < 2 * HEIGHT && !found; i++) {
     for (int j = 1; j < 2 * WIDTH && !found; j++) {
-      if (laby[i][j] != '#') {
+      if (laby[i][j] != '#' && i % 2 == 1 && j % 2 == 1) {
         spawn_ennemi_x = i;
         spawn_ennemi_y = j;
         found = 1;
@@ -230,39 +231,44 @@ int main() {
                     coord_ennemi_y / 2}; // peut être ici le pb
     Point destJoueur = {coord_joueur_x / 2, coord_joueur_y / 2};
 
-    printf("Appel de algo1 avec (%d,%d) vers (%d,%d)\n", startE.x, startE.y,
-           destJoueur.x, destJoueur.y);
+    // printf("Appel de algo1 avec (%d,%d) vers (%d,%d)\n", startE.x, startE.y,
+    // destJoueur.x, destJoueur.y);
 
     algo1(labyInt, distance, visited, startE, destJoueur, dx, dy,
           directionValues, chemin_noeud, &taille_chemin_noeud);
-
+    /*
     printf("Taille chemin noeud : %d\n", taille_chemin_noeud);
     for (int i = 0; i < taille_chemin_noeud; i++) {
       printf("Noeud[%d] = %d\n", i, chemin_noeud[i]);
-    }
+    }*/
 
     // Déplacement vers le prochain point du chemin
     if (taille_chemin_noeud >= 2) {
       int prochain =
           chemin_noeud[1]; // [0] = position actuelle, [1] = prochaine
-      int px = (prochain / WIDTH) * 2;
-      int py = (prochain % WIDTH) * 2;
+      int px = (prochain / WIDTH) * 2 + 1;
+      int py = (prochain % WIDTH) * 2 + 1;
+
       coord_ennemi_x = px;
       coord_ennemi_y = py;
     }
 
     if (coord_ennemi_x == coord_joueur_x && coord_ennemi_y == coord_joueur_y) {
       printf("L'ennemi vous a attrapé !\n");
+      estMort = 1;
       program_on = 0;
     }
 
-    printf("Position du joueur : (%d, %d)\n", coord_joueur_x, coord_joueur_y);
-    printf("Position de l'ennemi : (%d, %d)\n", coord_ennemi_x, coord_ennemi_y);
+    // printf("Position du joueur : (%d, %d)\n", coord_joueur_x,
+    // coord_joueur_y); printf("Position de l'ennemi : (%d, %d)\n",
+    // coord_ennemi_x, coord_ennemi_y);
     affichage_jeu(laby);
   }
 
   if (estSorti) {
     printf("Vous avez trouvé la sortie !\n");
+  } else if (estMort) {
+    printf("Vous êtes mort..\n");
   } else {
     printf("Vous avez quitté le jeu.\n");
   }
