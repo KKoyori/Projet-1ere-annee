@@ -6,6 +6,7 @@
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>
 #include <SDL2/SDL_ttf.h>
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
@@ -140,8 +141,44 @@ void afficher_fruit(SDL_Renderer *renderer, SDL_Texture *fruit_texture,
   SDL_RenderCopy(renderer, fruit_texture, &src, &dest);
 }
 
+void afficher_connaissance(SDL_Renderer *renderer,
+                           bool connaissance[HEIGHT][WIDTH]) {
+  SDL_SetRenderDrawColor(renderer, 0, 0, 0,
+                         150); // Couche sombre semi-transparente
+  SDL_Rect rect;
+  rect.w = TILE_SIZE;
+  rect.h = TILE_SIZE;
+
+  for (int y = 0; y < HEIGHT; y++) {
+    for (int x = 0; x < WIDTH; x++) {
+      if (!connaissance[y][x]) {
+        rect.x = x * TILE_SIZE;
+        rect.y = y * TILE_SIZE;
+        SDL_RenderFillRect(renderer, &rect);
+      }
+    }
+  }
+}
+
+void mettre_a_jour_connaissance(int x, int y,
+                                bool connaissance[HEIGHT][WIDTH]) {
+  connaissance[y][x] = true;
+  const int dx[] = {1, 0, -1, 0};
+  const int dy[] = {0, 1, 0, -1};
+
+  for (int i = 0; i < 4; i++) {
+    int nx = x + dx[i];
+    int ny = y + dy[i];
+    if (nx >= 0 && nx < WIDTH && ny >= 0 && ny < HEIGHT) {
+      connaissance[ny][nx] = true;
+    }
+  }
+}
+
 int main() {
   srand(time(NULL));
+
+  bool connaissance[HEIGHT][WIDTH] = {false};
 
   int current_frame = 0;
   Uint32 last_frame_time = 0;
@@ -252,6 +289,10 @@ int main() {
 
   indice_pas = 0;
 
+  memset(connaissance, 0, sizeof(connaissance));
+  mettre_a_jour_connaissance(noeud_joueur % WIDTH, noeud_joueur / WIDTH,
+                             connaissance);
+
   while (!quit) {
     while (SDL_PollEvent(&e)) {
       if (e.type == SDL_QUIT ||
@@ -305,7 +346,11 @@ int main() {
       last_move_time = now;
       if (indice_pas < taille_chemin_noeud - 1) {
         noeud_joueur = chemin_noeud[++indice_pas];
+        mettre_a_jour_connaissance(noeud_joueur % WIDTH, noeud_joueur / WIDTH,
+                                   connaissance);
+
       } else {
+        memset(connaissance, 0, sizeof(connaissance));
         // arrivée, recalcule nouvelle destination + nouveau chemin
         do {
           destination = rand() % (WIDTH * HEIGHT);
@@ -320,6 +365,11 @@ int main() {
         indice_pas = 0;
       }
     }
+    afficher_fruit(renderer, fruit_texture, destination);
+    afficher_joueur(renderer, joueur_texture, noeud_joueur, current_frame);
+
+    // Affiche la couche noire pour les zones non découvertes
+    afficher_connaissance(renderer, connaissance);
 
     SDL_RenderPresent(renderer);
   }
