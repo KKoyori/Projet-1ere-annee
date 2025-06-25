@@ -311,6 +311,10 @@ int main() {
   }
   */
 
+  const int dx[] = {1, 0, -1, 0};
+  const int dy[] = {0, 1, 0, -1};
+  const int directionValues[] = {4, 2, 1, 8};
+
   while (program_on) {
     char entree = getchar();
     switch (entree) {
@@ -364,8 +368,9 @@ int main() {
       // printf("Appel de algo1 avec (%d,%d) vers (%d,%d)\n", startE.x,
       // startE.y, destJoueur.x, destJoueur.y);
 
-      algo1(labyInt, distance, visited, startE, destJoueur, dx, dy,
+      algo1(labyInt1D, (int *)matrice, startE, destJoueur, dx, dy,
             directionValues, chemin_noeud_ennemi, &taille_chemin_ennemi);
+
       /*
       printf("Taille chemin noeud : %d\n", taille_chemin_ennemi);
       for (int i = 0; i < taille_chemin_ennemi; i++) {
@@ -382,13 +387,13 @@ int main() {
         coord_ennemi_x = px;
         coord_ennemi_y = py;
       }
-      /*
-            if (coord_ennemi_x == coord_joueur_x &&
-                coord_ennemi_y == coord_joueur_y) {
-              printf("L'ennemi vous a attrapé !\n");
-              joueurEstMort = 1;
-              program_on = 0;
-            }*/
+
+      if (coord_ennemi_x == coord_joueur_x &&
+          coord_ennemi_y == coord_joueur_y) {
+        printf("L'ennemi vous a attrapé !\n");
+        joueurEstMort = 1;
+        program_on = 0;
+      }
     }
 
     // --- Mise à jour du fantôme ---
