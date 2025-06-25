@@ -2,6 +2,7 @@
 #include "../parcours/bfs.h"
 #include "../parcours/dijkstra.h"
 #include "../parcours/fisher-yate.h"
+#include "../parcours/algo2.h"
 #include "afficher_laby.h"
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>
@@ -35,6 +36,7 @@
 
 #define FANTOME_WIDTH 32
 #define FANTOME_HEIGHT 32
+#define FANTOME_SCALE 2
 #define NB_FRAMES 8
 
 typedef struct
@@ -252,6 +254,28 @@ void afficher_bird(SDL_Renderer *renderer, SDL_Texture *texture)
     SDL_RenderCopyEx(renderer, texture, &src, &dest, 0, NULL, flip);
 }
 
+void afficher_fantome(SDL_Renderer *renderer, SDL_Texture *texture,
+                      int frame, int tile_x, int tile_y)
+{
+    SDL_Rect src = {frame * FANTOME_WIDTH, 3 * FANTOME_HEIGHT, FANTOME_WIDTH, FANTOME_HEIGHT};
+
+    // Calcul des dimensions agrandies
+    int width = FANTOME_WIDTH * FANTOME_SCALE;
+    int height = FANTOME_HEIGHT * FANTOME_SCALE;
+
+    // Centrer le fantôme dans la tuile
+    int offset_x = (TILE_SIZE - width) / 2;
+    int offset_y = (TILE_SIZE - height) / 2;
+
+    SDL_Rect dst = {
+        tile_x * TILE_SIZE + offset_x,
+        tile_y * TILE_SIZE + offset_y,
+        width,
+        height};
+
+    SDL_RenderCopy(renderer, texture, &src, &dst);
+}
+
 int main()
 {
 
@@ -439,8 +463,8 @@ int main()
     dest_fantome.x = fantome_x * TILE_SIZE + (TILE_SIZE - FANTOME_WIDTH) / 2;
     dest_fantome.y = fantome_y * TILE_SIZE + (TILE_SIZE - FANTOME_HEIGHT) / 2;
 
-    dest_fantome.w = FANTOME_WIDTH;
-    dest_fantome.h = FANTOME_HEIGHT;
+    dest_fantome.w = FANTOME_WIDTH * FANTOME_SCALE;
+    dest_fantome.h = FANTOME_HEIGHT * FANTOME_SCALE;
 
     int frameWidth = 8;
     int frameHeight = 8;
@@ -495,6 +519,23 @@ int main()
         pickupSrc[i].w = frameWidth;
         pickupSrc[i].h = frameHeight;
     }
+
+    int chemin_fantome[HEIGHT * WIDTH * 2];
+    int taille_chemin_fantome = 0;
+    int index_chemin_fantome = 1; // commence à 1 car 0 = position actuelle
+    int labyInt1D[MAX_SIZE * MAX_SIZE];
+    for (int i = 0; i < HEIGHT; i++)
+    {
+        for (int j = 0; j < WIDTH; j++)
+        {
+            labyInt1D[i * WIDTH + j] = matrice[i][j];
+        }
+    }
+    algo2(labyInt1D, WIDTH, HEIGHT, joueur_x, joueur_y, num_sortie_text_x, num_sortie_text_y,
+          chemin_fantome, &taille_chemin_fantome);
+
+    Uint32 last_move_fantome = 0;
+    Uint32 delay_fantome = 500; // tps entre chaque deplacement
 
     while (!quit)
     {
@@ -619,6 +660,22 @@ int main()
             }
         }
         now = SDL_GetTicks();
+        int nb_points = taille_chemin_fantome;
+
+        if (nb_points > 0 && now - last_move_fantome >= delay_fantome)
+        {
+            if (index_chemin_fantome < nb_points)
+            {
+                int next_y = chemin_fantome[index_chemin_fantome] / WIDTH; // y
+                int next_x = chemin_fantome[index_chemin_fantome] % WIDTH; // x
+
+                fantome_x = next_x;
+                fantome_y = next_y;
+
+                index_chemin_fantome++;
+                last_move_fantome = now;
+            }
+        }
 
         if (bird_flying)
         {
@@ -838,7 +895,6 @@ int main()
             x_affiche = joueur_x * TILE_SIZE;
             y_affiche = joueur_y * TILE_SIZE;
         }
-        printf("%d ||| %d\n", bird_node, noeud_joueur);
 
         if (bird_node == noeud_joueur && bird_landed == 1)
         {
@@ -874,7 +930,7 @@ int main()
         afficher_labyrinthe(renderer, tileset, matrice);
         afficher_joueur(renderer, joueur_texture, x_affiche, y_affiche, current_frame, orientation);
         afficher_bird(renderer, bird_texture);
-        SDL_RenderCopy(renderer, fantome_texture, &fantome_frames[frame_fantome], &dest_fantome);
+        afficher_fantome(renderer, fantome_texture, frame_fantome, fantome_x, fantome_y);
 
         if (attaque_en_cours)
         {
