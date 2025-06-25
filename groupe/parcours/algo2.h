@@ -1,16 +1,12 @@
 #ifndef ALGO2_H
 #define ALGO2_H
 
+#include "algo1.h"
 #include "fisher-yate.h"
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
-
-// Structure pour un point dans le labyrinthe
-typedef struct Point {
-  int x, y;
-} Point;
 
 // Structure pour un nœud dans la pile
 typedef struct pileNoeud {
