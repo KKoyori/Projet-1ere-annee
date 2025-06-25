@@ -1,8 +1,6 @@
 #ifndef AFFICHER_LABY_H
 #define AFFICHER_LABY_H
 
-#define TILE_SIZE 96
-
 #include "../parcours/fisher-yate.h"
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>
