@@ -1,5 +1,6 @@
 #include "../parcours/a_star.h"
 #include "../parcours/algo1.h"
+#include "../parcours/algo2.h"
 #include "../parcours/bfs.h"
 #include "../parcours/dijkstra.h"
 #include "../parcours/fisher-yate.h"
@@ -16,11 +17,14 @@
 int x_laby_sortie;
 int y_laby_sortie;
 
+int program_on = 1;
+
 //--- Joueur ---
 int coord_joueur_x = (WIDTH * 2 - 1) / 2; // Au centre
 int coord_joueur_y = (HEIGHT * 2 - 1) / 2;
 int nbPieces = 0;
 int joueurEstMort = 0;
+int estSorti = 0; // Dit si le joueur est sorti du labyrinthe
 
 //--- Ennemi ---
 int spawn_ennemi_x = 0;
@@ -34,7 +38,7 @@ int pieces_x[MAX_PIECES];
 int pieces_y[MAX_PIECES];
 int pieces_ramassees[MAX_PIECES]; // 0 = pas ramassée, 1 = ramassée
 
-//--- Fanttôme ---
+//--- Fantôme ---
 int spawn_fantome_x = 0;
 int fantome_y = 0;   // Position du fantôme au spawn
 int coord_fantome_x; // Position du fantôme actuelle
@@ -133,6 +137,22 @@ void verifier_ramassage_piece() {
   }
 }
 
+void deplacer_joueur(int dx, int dy, char laby[2 * HEIGHT + 1][2 * WIDTH + 1]) {
+  int new_x = coord_joueur_x + dx;
+  int new_y = coord_joueur_y + dy;
+
+  if (new_x == x_laby_sortie && new_y == y_laby_sortie) {
+    estSorti = 1;
+    program_on = 0;
+  } else if (laby[new_x][new_y] != '#') {
+    coord_joueur_x += 2 * (dx / abs(dx + !dx)); // dx = -1 or 1 → ±2
+    coord_joueur_y += 2 * (dy / abs(dy + !dy));
+  } else {
+    printf("Déplacement impossible.\n");
+  }
+  verifier_ramassage_piece();
+}
+
 int main() {
   srand(time(NULL));
 
@@ -142,18 +162,14 @@ int main() {
   char laby[2 * HEIGHT + 1][2 * WIDTH + 1];
   int numero_case_sortie;
 
-  int program_on = 1;
-  int estSorti = 0; // Dit si le joueur est sorti du labyrinthe
-
-  printf("Position du joueur : (%d, %d)\n", coord_joueur_x, coord_joueur_y);
+  // printf("Position du joueur : (%d, %d)\n", coord_joueur_x, coord_joueur_y);
   remplir_matrice(matrice);
-  crea_laby(laby, aretes, &nb_ar, matrice, &numero_case_sortie, 1, 0.4,
+  crea_laby(laby, aretes, &nb_ar, matrice, &numero_case_sortie, 1, 0.5,
             &x_laby_sortie, &y_laby_sortie);
 
   generer_pieces(laby);
 
-  int bords_possibles[4] = {0, 1, 2,
-                            3}; // 0 = haut, 1 = bas, 2 = gauche, 3 = droite
+  // On fait spawn l'ennemi aléatoirement sur un bord du labyrinthe
   int max_attempts = 100;
   int tentative = 0;
   int spawn_trouve = 0;
@@ -219,8 +235,8 @@ int main() {
   int labyInt[MAX_SIZE][MAX_SIZE]; // Le labyrinthe version entiers pour algo1
   int distance[MAX_SIZE][MAX_SIZE];
   bool visited[MAX_SIZE][MAX_SIZE];
-  int chemin_noeud[HEIGHT * WIDTH * 2];
-  int taille_chemin_noeud = 0;
+  int chemin_noeud_ennemi[HEIGHT * WIDTH * 2];
+  int taille_chemin_noeud_ennemi = 0;
 
   for (int i = 0; i < HEIGHT; i++) { // On convertit matrice en labyInt
     for (int j = 0; j < WIDTH; j++) {
@@ -247,60 +263,17 @@ int main() {
       program_on = 0;
       break;
 
-    case 'z': // Déplacer le joueur vers le haut
-      if (coord_joueur_x - 1 == x_laby_sortie &&
-          coord_joueur_y == y_laby_sortie) {
-        estSorti = 1;   // Le joueur a atteint la sortie
-        program_on = 0; // On quitte le programme
-      } else if (coord_joueur_x > 0 &&
-                 laby[coord_joueur_x - 1][coord_joueur_y] != '#') {
-        coord_joueur_x -= 2;
-      } else {
-        printf("Déplacement impossible vers le haut.\n");
-      }
-      verifier_ramassage_piece(); // Vérifie si une pièce a été ramassée
+    case 'z':
+      deplacer_joueur(-1, 0, laby);
       break;
-
-    case 's': // Déplacer le joueur vers le bas
-      if (coord_joueur_x + 1 == x_laby_sortie &&
-          coord_joueur_y == y_laby_sortie) {
-        estSorti = 1;   // Le joueur a atteint la sortie
-        program_on = 0; // On quitte le programme
-      } else if (coord_joueur_x < 2 * HEIGHT - 1 &&
-                 laby[coord_joueur_x + 1][coord_joueur_y] != '#') {
-        coord_joueur_x += 2;
-      } else {
-        printf("Déplacement impossible vers le bas.\n");
-      }
-      verifier_ramassage_piece();
+    case 's':
+      deplacer_joueur(1, 0, laby);
       break;
-
-    case 'q': // Déplacer le joueur vers la gauche
-      if (coord_joueur_x == x_laby_sortie &&
-          coord_joueur_y - 1 == y_laby_sortie) {
-        estSorti = 1;   // Le joueur a atteint la sortie
-        program_on = 0; // On quitte le programme
-      } else if (coord_joueur_y > 0 &&
-                 laby[coord_joueur_x][coord_joueur_y - 1] != '#') {
-        coord_joueur_y -= 2;
-      } else {
-        printf("Déplacement impossible vers la gauche.\n");
-      }
-      verifier_ramassage_piece();
+    case 'q':
+      deplacer_joueur(0, -1, laby);
       break;
-
-    case 'd': // Déplacer le joueur vers la droite
-      if (coord_joueur_x == x_laby_sortie &&
-          coord_joueur_y + 1 == y_laby_sortie) {
-        estSorti = 1;   // Le joueur a atteint la sortie
-        program_on = 0; // On quitte le programme
-      } else if (coord_joueur_y < 2 * WIDTH - 1 &&
-                 laby[coord_joueur_x][coord_joueur_y + 1] != '#') {
-        coord_joueur_y += 2;
-      } else {
-        printf("Déplacement impossible vers la droite.\n");
-      }
-      verifier_ramassage_piece();
+    case 'd':
+      deplacer_joueur(0, 1, laby);
       break;
 
     case 'e': // Attaquer (coûte 5 pièces mais en redonne 2 si on tue un
@@ -337,17 +310,17 @@ int main() {
       // startE.y, destJoueur.x, destJoueur.y);
 
       algo1(labyInt, distance, visited, startE, destJoueur, dx, dy,
-            directionValues, chemin_noeud, &taille_chemin_noeud);
+            directionValues, chemin_noeud_ennemi, &taille_chemin_noeud_ennemi);
       /*
-      printf("Taille chemin noeud : %d\n", taille_chemin_noeud);
-      for (int i = 0; i < taille_chemin_noeud; i++) {
-        printf("Noeud[%d] = %d\n", i, chemin_noeud[i]);
+      printf("Taille chemin noeud : %d\n", taille_chemin_noeud_ennemi);
+      for (int i = 0; i < taille_chemin_noeud_ennemi; i++) {
+        printf("Noeud[%d] = %d\n", i, chemin_noeud_ennemi[i]);
       }*/
 
       // Déplacement vers le prochain point du chemin
-      if (taille_chemin_noeud >= 2) {
+      if (taille_chemin_noeud_ennemi >= 2) {
         int prochain =
-            chemin_noeud[1]; // [0] = position actuelle, [1] = prochaine
+            chemin_noeud_ennemi[1]; // [0] = position actuelle, [1] = prochaine
         int px = (prochain / WIDTH) * 2 + 1;
         int py = (prochain % WIDTH) * 2 + 1;
 
