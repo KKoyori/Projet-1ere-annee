@@ -22,7 +22,7 @@
 #define FRAME_WIDTH 32
 #define FRAME_HEIGHT 32
 #define FRAME_COUNT 4
-#define ANIMATION_SPEED 100 // Millisecondes par frame
+#define ANIMATION_SPEED 200 // Millisecondes par frame
 
 SDL_Texture *charger_textures(SDL_Renderer *renderer, const char *filename) {
   SDL_Surface *surface = IMG_Load(filename);
@@ -160,7 +160,7 @@ void afficher_connaissance(SDL_Renderer *renderer,
 void mettre_a_jour_connaissance(int x, int y,
                                 bool connaissance[HEIGHT][WIDTH]) {
   connaissance[y][x] = true;
-  const int dx[] = {1, 0, -1, 0};
+  /*const int dx[] = {1, 0, -1, 0};
   const int dy[] = {0, 1, 0, -1};
 
   for (int i = 0; i < 4; i++) {
@@ -169,7 +169,7 @@ void mettre_a_jour_connaissance(int x, int y,
     if (nx >= 0 && nx < WIDTH && ny >= 0 && ny < HEIGHT) {
       connaissance[ny][nx] = true;
     }
-  }
+  }*/
 }
 
 int main() {
@@ -203,8 +203,8 @@ int main() {
             &y_sortie_laby);
 
   int destX, destY;
-  int startX = HEIGHT / 2;
-  int startY = WIDTH / 2;
+  int startX = noeud_joueur / WIDTH;
+  int startY = noeud_joueur % WIDTH;
   int matrice[MAX_SIZE][MAX_SIZE] = {0};
 
   destX = destination / WIDTH;
@@ -314,7 +314,8 @@ int main() {
     if (now - last_move_time >= MOVE_DELAY) {
       last_move_time = now;
       if (indice_pas < taille_chemin_noeud - 1) {
-        noeud_joueur = chemin_noeud[++indice_pas];
+        noeud_joueur = chemin_noeud[indice_pas];
+        indice_pas++;
         nb_noeuds[noeud_joueur]++;
         mettre_a_jour_connaissance(noeud_joueur % WIDTH, noeud_joueur / WIDTH,
                                    connaissance);
@@ -328,7 +329,9 @@ int main() {
 
         destX = destination / WIDTH;
         destY = destination % WIDTH;
-
+        for (int i = 0; i < HEIGHT * WIDTH; i++) {
+          nb_noeuds[i] = 0;
+        }
         // startX = noeud_joueur / WIDTH;
         // startY = noeud_joueur % WIDTH;
         algo2(laby, WIDTH, HEIGHT, startX, startY, destX, destY, chemin_noeud,
