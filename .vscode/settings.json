@@ -1,25 +1,25 @@
 {
-    "files.associations": {
-        "sdl_ttf.h": "c",
-        "transformations_images.h": "c",
-        "random": "c",
-        "graphe_couple": "c",
-        "graphe.h": "c",
-        "sdl.h": "c",
-        "stdlib.h": "c",
-        "sdl_image.h": "c",
-        "graphe_couple.h": "c",
-        "queue.h": "c",
-        "stdio.h": "c",
-        "limits.h": "c",
-        "time.h": "c",
-        "bfs.h": "c",
-        "afficher_laby.h": "c",
-        "a_star.h": "c",
-        "dijkstra.h": "c",
-        "fisher-yate.h": "c",
-        "tas_star.h": "c",
-        "algo2.h": "c",
-        "laby_jouer.h": "c"
-    }
+        "files.associations": {
+                "sdl_ttf.h": "c",
+                "transformations_images.h": "c",
+                "random": "c",
+                "graphe_couple": "c",
+                "graphe.h": "c",
+                "sdl.h": "c",
+                "stdlib.h": "c",
+                "sdl_image.h": "c",
+                "graphe_couple.h": "c",
+                "queue.h": "c",
+                "stdio.h": "c",
+                "limits.h": "c",
+                "time.h": "c",
+                "bfs.h": "c",
+                "afficher_laby.h": "c",
+                "a_star.h": "c",
+                "dijkstra.h": "c",
+                "fisher-yate.h": "c",
+                "tas_star.h": "c",
+                "algo2.h": "c",
+                "laby_jouer.h": "c""math.h": "c"
+        }
 }

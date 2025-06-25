@@ -8,9 +8,6 @@
 #include <stdlib.h>
 #include <time.h>
 
-#define TAILLE_MAX 10
-#define NB_MAX_ARETES (TAILLE_MAX * (TAILLE_MAX - 1) / 2)
-
 int manhattan(int x1, int y1, int x2, int y2) {
   return abs(x1 - x2) + abs(y1 - y2);
 }

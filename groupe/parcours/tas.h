@@ -1,7 +1,9 @@
 #ifndef TAS_H
 #define TAS_H
 
-#define TAS_TAILLE_MAX 100
+#include "fisher-yate.h"
+
+#define TAS_TAILLE_MAX WIDTH *HEIGHT
 
 typedef struct {
   int sommet;
