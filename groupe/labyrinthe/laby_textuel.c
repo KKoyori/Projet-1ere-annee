@@ -95,15 +95,42 @@ int main() {
   crea_laby(laby, aretes, &nb_ar, matrice, &numero_case_sortie, 1, 0.4,
             &x_laby_sortie, &y_laby_sortie);
 
-  int found = 0;
-  for (int i = 1; i < 2 * HEIGHT && !found; i++) {
-    for (int j = 1; j < 2 * WIDTH && !found; j++) {
-      if (laby[i][j] != '#' && i % 2 == 1 && j % 2 == 1) {
-        spawn_ennemi_x = i;
-        spawn_ennemi_y = j;
-        found = 1;
-      }
+  int bords_possibles[4] = {0, 1, 2,
+                            3}; // 0 = haut, 1 = bas, 2 = gauche, 3 = droite
+  int max_attempts = 100;
+  int tentative = 0;
+  int spawn_trouve = 0;
+
+  while (!spawn_trouve && tentative < max_attempts) {
+    int bord = rand() % 4; // Choisit un bord au hasard
+
+    int i, j;
+    switch (bord) {
+    case 0: // Haut (ligne 1)
+      i = 1;
+      j = (rand() % WIDTH) * 2 + 1;
+      break;
+    case 1: // Bas (dernière ligne utile)
+      i = 2 * HEIGHT - 1;
+      j = (rand() % WIDTH) * 2 + 1;
+      break;
+    case 2: // Gauche (colonne 1)
+      i = (rand() % HEIGHT) * 2 + 1;
+      j = 1;
+      break;
+    case 3: // Droite
+      i = (rand() % HEIGHT) * 2 + 1;
+      j = 2 * WIDTH - 1;
+      break;
     }
+
+    if (laby[i][j] != '#' && !(i == coord_joueur_x && j == coord_joueur_y)) {
+      spawn_ennemi_x = i;
+      spawn_ennemi_y = j;
+      spawn_trouve = 1;
+    }
+
+    tentative++;
   }
 
   coord_ennemi_x = spawn_ennemi_x;
