@@ -17,7 +17,6 @@ int y_laby_sortie;
 //--- Joueur ---
 int coord_joueur_x = (WIDTH * 2 - 1) / 2; // Au centre
 int coord_joueur_y = (HEIGHT * 2 - 1) / 2;
-
 int nbPieces = 10;
 
 //--- Ennemi ---
