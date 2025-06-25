@@ -7,6 +7,8 @@ void afficher_labyrinthe(SDL_Renderer *renderer, SDL_Texture *tileset,
   SDL_Rect dest = {0, 0, TILE_SIZE, TILE_SIZE};
   SDL_Rect src = {0, 0, 32, 32};
 
+  SDL_RenderSetScale(renderer, 0.5f, 0.5f);
+
   for (int y = 0; y < HEIGHT; y++) {
     for (int x = 0; x < WIDTH; x++) {
       int val = matrice[y][x]; // Valeur dans la matrice (entre 0 et 15)
