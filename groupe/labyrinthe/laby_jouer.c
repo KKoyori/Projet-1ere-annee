@@ -52,12 +52,16 @@ SDL_Color get_gradient_color(int value, int max)
     return color;
 }
 
-void afficher_joueur(SDL_Renderer *renderer, SDL_Texture *joueur_texture,
-                     float x_pixel, float y_pixel, int current_frame)
+void afficher_joueur(SDL_Renderer *renderer, SDL_Texture *texture,
+                     float x, float y, int frame, int orientation)
 {
-    SDL_Rect src = {current_frame * FRAME_WIDTH, 0, FRAME_WIDTH, FRAME_HEIGHT};
-    SDL_Rect dest = {(int)x_pixel, (int)y_pixel - 7, TILE_SIZE, TILE_SIZE};
-    SDL_RenderCopy(renderer, joueur_texture, &src, &dest);
+    SDL_Rect src = {frame * FRAME_WIDTH, 0, FRAME_WIDTH, FRAME_HEIGHT};
+    SDL_Rect dst = {(int)x, (int)y, TILE_SIZE, TILE_SIZE};
+
+    SDL_RendererFlip flip = (orientation == -1) ? SDL_FLIP_HORIZONTAL
+                                                : SDL_FLIP_NONE;
+
+    SDL_RenderCopyEx(renderer, texture, &src, &dst, 0, NULL, flip);
 }
 
 int main()
@@ -89,6 +93,8 @@ int main()
     joueur_y = (float)(noeud_joueur / WIDTH);
     cible_x = joueur_x;
     cible_y = joueur_y;
+
+    int orientation = 1;
 
     int annulation_mouvement = 0;
 
@@ -266,8 +272,6 @@ int main()
                 }
             }
         }
-        printf("%d |||| %d |||| %d\n", buffer_actif, buffered_dx, buffered_dy);
-
         now = SDL_GetTicks();
 
         if (!en_mouvement)
@@ -301,6 +305,10 @@ int main()
                     {
                         int a = aretes[i].x1 * WIDTH + aretes[i].y1;
                         int b = aretes[i].x2 * WIDTH + aretes[i].y2;
+                        if (dy == -1)
+                            orientation = -1; // gauche
+                        else if (dy == 1)
+                            orientation = 1;
                         if ((a == noeud_joueur && b == voisin) || (a == voisin && b == noeud_joueur))
                         {
                             en_mouvement = 1;
@@ -337,7 +345,14 @@ int main()
 
                 if (buffer_actif)
                 {
-                    buffer_actif = 0; /* on va consommer la touche */
+                    buffer_actif = 0;
+
+                    if (buffered_dy == -1)
+                        orientation = -1;
+                    else if (buffered_dy == 1)
+                        orientation = 1;
+
+                    en_mouvement = 1;
                     int x = noeud_joueur / WIDTH;
                     int y = noeud_joueur % WIDTH;
                     int nx = x + buffered_dx;
@@ -388,7 +403,7 @@ int main()
         SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
         SDL_RenderClear(renderer);
         afficher_labyrinthe(renderer, tileset, matrice);
-        afficher_joueur(renderer, joueur_texture, x_affiche, y_affiche, current_frame);
+        afficher_joueur(renderer, joueur_texture, x_affiche, y_affiche, current_frame, orientation);
         SDL_RenderPresent(renderer);
     }
 
