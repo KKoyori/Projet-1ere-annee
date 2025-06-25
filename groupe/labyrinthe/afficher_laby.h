@@ -3,8 +3,6 @@
 
 #define TILE_SIZE 96
 
-#include "../parcours/a_star.h"
-#include "../parcours/bfs.h"
 #include "../parcours/fisher-yate.h"
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>
