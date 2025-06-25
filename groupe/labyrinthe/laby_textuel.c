@@ -68,7 +68,7 @@ void printlabytextuel(char laby[2 * HEIGHT + 1][2 * WIDTH + 1]) {
         int est_piece = 0;
         for (int k = 0; k < MAX_PIECES; k++) {
           if (!pieces_ramassees[k] && x == pieces_x[k] && y == pieces_y[k]) {
-            printf(".");
+            printf("◦");
             est_piece = 1;
             break;
           }
@@ -167,7 +167,7 @@ int main() {
 
   // printf("Position du joueur : (%d, %d)\n", coord_joueur_x, coord_joueur_y);
   remplir_matrice(matrice);
-  crea_laby(laby, aretes, &nb_ar, matrice, &numero_case_sortie, 1, 0.5,
+  crea_laby(laby, aretes, &nb_ar, matrice, &numero_case_sortie, 1, 0.4,
             &x_laby_sortie, &y_laby_sortie);
 
   generer_pieces(laby);
@@ -212,24 +212,29 @@ int main() {
   coord_ennemi_x = spawn_ennemi_x;
   coord_ennemi_y = spawn_ennemi_y;
 
-  // On fait spawn le fantôme
+  // On fait spawn le fantôme le plus loin possible de la sortie
+  int max_dist = -1;
+  int best_x = 0, best_y = 0;
 
-  // Spawn du fantôme
-  int spawn_trouve_fantome = 0;
-  int tentative_fantome = 0;
-
-  while (!spawn_trouve_fantome && tentative_fantome < 100) {
-    int x = (rand() % HEIGHT) * 2 + 1;
-    int y = (rand() % WIDTH) * 2 + 1;
-
-    if (laby[x][y] != '#' && !(x == coord_joueur_x && y == coord_joueur_y) &&
-        !(x == coord_ennemi_x && y == coord_ennemi_y)) {
-      coord_fantome_x = x;
-      coord_fantome_y = y;
-      spawn_trouve_fantome = 1;
+  for (int x = 1; x < 2 * HEIGHT; x += 2) {
+    for (int y = 1; y < 2 * WIDTH; y += 2) {
+      if (laby[x][y] != '#' && !(x == coord_joueur_x && y == coord_joueur_y) &&
+          !(x == coord_ennemi_x && y == coord_ennemi_y)) {
+        int dist = abs(x - x_laby_sortie) +
+                   abs(y - y_laby_sortie); // Distance Manhattan
+        if (dist > max_dist) {
+          max_dist = dist;
+          best_x = x;
+          best_y = y;
+        }
+      }
     }
-    tentative_fantome++;
   }
+
+  // Spawn fantôme sur la case la plus éloignée
+  coord_fantome_x = best_x;
+  coord_fantome_y = best_y;
+
   printf("Spawn fantôme : (%d, %d)\n", coord_fantome_x, coord_fantome_y);
 
   // printf("Position de l'ennemi : (%d, %d) Spawn : (%d, %d) \n",
@@ -238,6 +243,37 @@ int main() {
 
   // printf("Coordonnées de la sortie : (%d, %d)\n", x_laby_sortie,
   // y_laby_sortie);
+
+  // Conversion en labyrinthe 1D
+
+  int chemin_fantome[HEIGHT * WIDTH * 4];
+  int taille_chemin_fantome = 0;
+  int index_chemin_fantome = 1; // commence à 1 car 0 = position actuelle
+
+  int labyInt1D[MAX_SIZE * MAX_SIZE];
+  for (int i = 0; i < HEIGHT; i++) {
+    for (int j = 0; j < WIDTH; j++) {
+      labyInt1D[i * WIDTH + j] = matrice[i][j];
+    }
+  }
+
+  Point startF = {coord_fantome_x / 2, coord_fantome_y / 2};
+
+  if (x_laby_sortie == 0) {
+    x_laby_sortie++;
+  } else if (x_laby_sortie == 2 * HEIGHT) {
+    x_laby_sortie--;
+
+  } else if (y_laby_sortie == 0) {
+    y_laby_sortie++;
+  } else {
+    y_laby_sortie--;
+  }
+
+  Point sortie = {x_laby_sortie, y_laby_sortie};
+
+  algo2(labyInt1D, WIDTH, HEIGHT, startF.x, startF.y, sortie.x, sortie.y,
+        chemin_fantome, &taille_chemin_fantome);
 
   affichage_jeu(laby);
 
@@ -259,7 +295,7 @@ int main() {
   int distance[MAX_SIZE][MAX_SIZE];
   bool visited[MAX_SIZE][MAX_SIZE];
   int chemin_noeud_ennemi[HEIGHT * WIDTH * 2];
-  int taille_chemin_noeud_ennemi = 0;
+  int taille_chemin_ennemi = 0;
 
   for (int i = 0; i < HEIGHT; i++) { // On convertit matrice en labyInt
     for (int j = 0; j < WIDTH; j++) {
@@ -267,6 +303,7 @@ int main() {
     }
   }
 
+  /*
   printf("LabyInt :\n");
   for (int i = 0; i < HEIGHT; i++) {
     for (int j = 0; j < WIDTH; j++) {
@@ -274,6 +311,7 @@ int main() {
     }
     printf("\n");
   }
+  */
 
   const int dx[] = {1, 0, -1, 0};
   const int dy[] = {0, 1, 0, -1};
@@ -333,15 +371,15 @@ int main() {
       // startE.y, destJoueur.x, destJoueur.y);
 
       algo1(labyInt, distance, visited, startE, destJoueur, dx, dy,
-            directionValues, chemin_noeud_ennemi, &taille_chemin_noeud_ennemi);
+            directionValues, chemin_noeud_ennemi, &taille_chemin_ennemi);
       /*
-      printf("Taille chemin noeud : %d\n", taille_chemin_noeud_ennemi);
-      for (int i = 0; i < taille_chemin_noeud_ennemi; i++) {
+      printf("Taille chemin noeud : %d\n", taille_chemin_ennemi);
+      for (int i = 0; i < taille_chemin_ennemi; i++) {
         printf("Noeud[%d] = %d\n", i, chemin_noeud_ennemi[i]);
       }*/
 
       // Déplacement vers le prochain point du chemin
-      if (taille_chemin_noeud_ennemi >= 2) {
+      if (taille_chemin_ennemi >= 2) {
         int prochain =
             chemin_noeud_ennemi[1]; // [0] = position actuelle, [1] = prochaine
         int px = (prochain / WIDTH) * 2 + 1;
@@ -350,44 +388,25 @@ int main() {
         coord_ennemi_x = px;
         coord_ennemi_y = py;
       }
-
-      if (coord_ennemi_x == coord_joueur_x &&
-          coord_ennemi_y == coord_joueur_y) {
-        printf("L'ennemi vous a attrapé !\n");
-        joueurEstMort = 1;
-        program_on = 0;
-      }
+      /*
+            if (coord_ennemi_x == coord_joueur_x &&
+                coord_ennemi_y == coord_joueur_y) {
+              printf("L'ennemi vous a attrapé !\n");
+              joueurEstMort = 1;
+              program_on = 0;
+            }*/
     }
 
     // --- Mise à jour du fantôme ---
-    if (!fantomeAGagne) {
-      Point startF = {coord_fantome_x / 2, coord_fantome_y / 2};
-      Point sortie = {x_laby_sortie / 2, y_laby_sortie / 2};
+    if (!fantomeAGagne && index_chemin_fantome < taille_chemin_fantome) {
+      int prochain = chemin_fantome[index_chemin_fantome];
+      int px = (prochain / WIDTH) * 2 + 1;
+      int py = (prochain % WIDTH) * 2 + 1;
 
-      int chemin_fantome[HEIGHT * WIDTH * 2];
-      int taille_chemin_fantome = 0;
+      coord_fantome_x = px;
+      coord_fantome_y = py;
+      index_chemin_fantome++;
 
-      // labyrinthe 1D
-      int labyInt1D[MAX_SIZE * MAX_SIZE];
-      for (int i = 0; i < HEIGHT; i++) {
-        for (int j = 0; j < WIDTH; j++) {
-          labyInt1D[i * WIDTH + j] = matrice[i][j];
-        }
-      }
-
-      algo2(labyInt1D, WIDTH, HEIGHT, startF.x, startF.y, sortie.x, sortie.y,
-            chemin_fantome, &taille_chemin_fantome);
-
-      if (taille_chemin_fantome >= 2) {
-        int prochain = chemin_fantome[1]; // [0] est la position actuelle
-        int px = (prochain / WIDTH) * 2 + 1;
-        int py = (prochain % WIDTH) * 2 + 1;
-
-        coord_fantome_x = px;
-        coord_fantome_y = py;
-      }
-
-      // Vérifie si le fantôme a atteint la sortie
       if (coord_fantome_x == x_laby_sortie &&
           coord_fantome_y == y_laby_sortie) {
         fantomeAGagne = 1;
