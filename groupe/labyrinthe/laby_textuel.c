@@ -1,5 +1,5 @@
 #include "../parcours/a_star.h"
-#include "../parcours/algo1.h"
+// #include "../parcours/algo1.h"
 #include "../parcours/algo2.h"
 #include "../parcours/bfs.h"
 #include "../parcours/dijkstra.h"
@@ -39,9 +39,9 @@ int pieces_y[MAX_PIECES];
 int pieces_ramassees[MAX_PIECES]; // 0 = pas ramassée, 1 = ramassée
 
 //--- Fantôme ---
-int spawn_fantome_x = 0;
-int spawn_fantome_y = 0; // Position du fantôme au spawn
-int coord_fantome_x;     // Position du fantôme actuelle
+int spawn_fantome_x = (WIDTH * 2 - 1) / 2;
+int spawn_fantome_y = (HEIGHT * 2 - 1) / 2; // Position du fantôme au spawn
+int coord_fantome_x;                        // Position du fantôme actuelle
 int coord_fantome_y;
 int fantomeAGagne = 0;
 
@@ -212,28 +212,9 @@ int main() {
   coord_ennemi_x = spawn_ennemi_x;
   coord_ennemi_y = spawn_ennemi_y;
 
-  // On fait spawn le fantôme le plus loin possible de la sortie
-  int max_dist = -1;
-  int best_x = 0, best_y = 0;
-
-  for (int x = 1; x < 2 * HEIGHT; x += 2) {
-    for (int y = 1; y < 2 * WIDTH; y += 2) {
-      if (laby[x][y] != '#' && !(x == coord_joueur_x && y == coord_joueur_y) &&
-          !(x == coord_ennemi_x && y == coord_ennemi_y)) {
-        int dist = abs(x - x_laby_sortie) +
-                   abs(y - y_laby_sortie); // Distance Manhattan
-        if (dist > max_dist) {
-          max_dist = dist;
-          best_x = x;
-          best_y = y;
-        }
-      }
-    }
-  }
-
-  // Spawn fantôme sur la case la plus éloignée
-  coord_fantome_x = best_x;
-  coord_fantome_y = best_y;
+  // Spawn fantôme sur la case du joueur
+  coord_fantome_x = coord_joueur_x;
+  coord_fantome_y = coord_joueur_y;
 
   printf("Spawn fantôme : (%d, %d)\n", coord_fantome_x, coord_fantome_y);
 
@@ -246,7 +227,7 @@ int main() {
 
   // Conversion en labyrinthe 1D
 
-  int chemin_fantome[HEIGHT * WIDTH * 4];
+  int chemin_fantome[HEIGHT * WIDTH * 2];
   int taille_chemin_fantome = 0;
   int index_chemin_fantome = 1; // commence à 1 car 0 = position actuelle
 
@@ -361,41 +342,42 @@ int main() {
       continue;
     }
 
-    //--- Mise à jour de l'ennemi ---
-    if (!ennemiEstMort) {
-      Point startE = {coord_ennemi_x / 2,
-                      coord_ennemi_y / 2}; // peut être ici le pb
-      Point destJoueur = {coord_joueur_x / 2, coord_joueur_y / 2};
+    // //--- Mise à jour de l'ennemi ---
+    // if (!ennemiEstMort) {
+    //   Point startE = {coord_ennemi_x / 2,
+    //                   coord_ennemi_y / 2}; // peut être ici le pb
+    //   Point destJoueur = {coord_joueur_x / 2, coord_joueur_y / 2};
 
-      // printf("Appel de algo1 avec (%d,%d) vers (%d,%d)\n", startE.x,
-      // startE.y, destJoueur.x, destJoueur.y);
+    //   // printf("Appel de algo1 avec (%d,%d) vers (%d,%d)\n", startE.x,
+    //   // startE.y, destJoueur.x, destJoueur.y);
 
-      algo1(labyInt, distance, visited, startE, destJoueur, dx, dy,
-            directionValues, chemin_noeud_ennemi, &taille_chemin_ennemi);
-      /*
-      printf("Taille chemin noeud : %d\n", taille_chemin_ennemi);
-      for (int i = 0; i < taille_chemin_ennemi; i++) {
-        printf("Noeud[%d] = %d\n", i, chemin_noeud_ennemi[i]);
-      }*/
+    //   algo1(labyInt, distance, visited, startE, destJoueur, dx, dy,
+    //         directionValues, chemin_noeud_ennemi, &taille_chemin_ennemi);
+    //   /*
+    //   printf("Taille chemin noeud : %d\n", taille_chemin_ennemi);
+    //   for (int i = 0; i < taille_chemin_ennemi; i++) {
+    //     printf("Noeud[%d] = %d\n", i, chemin_noeud_ennemi[i]);
+    //   }*/
 
-      // Déplacement vers le prochain point du chemin
-      if (taille_chemin_ennemi >= 2) {
-        int prochain =
-            chemin_noeud_ennemi[1]; // [0] = position actuelle, [1] = prochaine
-        int px = (prochain / WIDTH) * 2 + 1;
-        int py = (prochain % WIDTH) * 2 + 1;
+    //   // Déplacement vers le prochain point du chemin
+    //   if (taille_chemin_ennemi >= 2) {
+    //     int prochain =
+    //         chemin_noeud_ennemi[1]; // [0] = position actuelle, [1] =
+    //         prochaine
+    //     int px = (prochain / WIDTH) * 2 + 1;
+    //     int py = (prochain % WIDTH) * 2 + 1;
 
-        coord_ennemi_x = px;
-        coord_ennemi_y = py;
-      }
-      /*
-            if (coord_ennemi_x == coord_joueur_x &&
-                coord_ennemi_y == coord_joueur_y) {
-              printf("L'ennemi vous a attrapé !\n");
-              joueurEstMort = 1;
-              program_on = 0;
-            }*/
-    }
+    //     coord_ennemi_x = px;
+    //     coord_ennemi_y = py;
+    //   }
+    //   /*
+    //         if (coord_ennemi_x == coord_joueur_x &&
+    //             coord_ennemi_y == coord_joueur_y) {
+    //           printf("L'ennemi vous a attrapé !\n");
+    //           joueurEstMort = 1;
+    //           program_on = 0;
+    //         }*/
+    // }
 
     // --- Mise à jour du fantôme ---
     if (!fantomeAGagne && index_chemin_fantome < taille_chemin_fantome) {
