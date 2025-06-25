@@ -17,8 +17,9 @@ int y_laby_sortie;
 int program_on = 1;
 
 //--- Joueur ---
-int coord_joueur_x = (WIDTH * 2 - 1) / 2; // Au centre
-int coord_joueur_y = (HEIGHT * 2 - 1) / 2;
+int coord_joueur_x = ((WIDTH - 1) / 2) * 2 + 1; // Au centre, coordonnée impaire
+int coord_joueur_y = ((HEIGHT - 1) / 2) * 2 + 1;
+
 int nbPieces = 0;
 int joueurEstMort = 0;
 int estSorti = 0; // Dit si le joueur est sorti du labyrinthe
@@ -51,6 +52,9 @@ void afficher_aretes(arete *arretes, int nb_ar) {
 }
 
 void printlabytextuel(char laby[2 * HEIGHT + 1][2 * WIDTH + 1]) {
+  printf("position du joueur : (%d, %d)\n", coord_joueur_x, coord_joueur_y);
+  printf("laby[%d][%d] = %c\n", coord_joueur_x, coord_joueur_y,
+         laby[coord_joueur_x][coord_joueur_y]);
   for (int x = 0; x < 2 * HEIGHT + 1; x++) {
     for (int y = 0; y < 2 * WIDTH + 1; y++) {
       if (laby[x][y] == '#') {
