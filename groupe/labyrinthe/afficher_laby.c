@@ -6,8 +6,8 @@ void afficher_labyrinthe(SDL_Renderer *renderer, SDL_Texture *tileset,
                          int matrice[WIDTH][HEIGHT]) {
   SDL_Rect dest = {0, 0, TILE_SIZE, TILE_SIZE};
   SDL_Rect src = {0, 0, 32, 32};
-
-  SDL_RenderSetScale(renderer, 0.5f, 0.5f);
+  float scale = 800.0f / (WIDTH * TILE_SIZE);
+  SDL_RenderSetScale(renderer, scale, scale);
 
   for (int y = 0; y < HEIGHT; y++) {
     for (int x = 0; x < WIDTH; x++) {
