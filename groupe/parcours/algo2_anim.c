@@ -51,17 +51,17 @@ SDL_Color get_gradient_color(int value, int max) {
   return color;
 }
 
-void afficher_distances(SDL_Renderer *renderer, TTF_Font *font, int *distances,
-                        int distance_max) {
+void afficher_nb_noeuds(SDL_Renderer *renderer, TTF_Font *font,
+                        int *nb_noeuds) {
   SDL_Rect dest;
   char buffer[8];
 
   for (int y = 0; y < HEIGHT; y++) {
     for (int x = 0; x < WIDTH; x++) {
-      int d = distances[y * WIDTH + x];
+      int d = nb_noeuds[y * WIDTH + x];
       snprintf(buffer, sizeof(buffer), "%d", d);
 
-      SDL_Color color = get_gradient_color(d, distance_max);
+      SDL_Color color = get_gradient_color(d, 0);
       SDL_Surface *textSurface = TTF_RenderText_Blended(font, buffer, color);
       if (!textSurface)
         continue;
@@ -209,6 +209,7 @@ int main() {
 
   destX = destination / WIDTH;
   destY = destination % WIDTH;
+  int nb_noeuds[WIDTH * HEIGHT];
 
   for (int i = 0; i < HEIGHT; i++) {
     for (int j = 0; j < WIDTH; j++) {
@@ -268,20 +269,6 @@ int main() {
   SDL_Event e;
   int quit = 0;
 
-  //--- Distances à partir de la destination ---
-  int *distances = bfs_from_laby(aretes, nb_ar, destination);
-  int distance_max = 0; // pour pouvoir faire le dégradé
-  for (int i = 0; i < WIDTH * HEIGHT; i++) {
-    if (distances[i] > distance_max)
-      distance_max = distances[i];
-  }
-
-  int aretes_int[nb_ar][2];
-  for (int i = 0; i < nb_ar; i++) {
-    aretes_int[i][0] = aretes[i].x1 * WIDTH + aretes[i].y1;
-    aretes_int[i][1] = aretes[i].x2 * WIDTH + aretes[i].y2;
-  }
-
   indice_pas = 0;
 
   memset(connaissance, 0, sizeof(connaissance));
@@ -307,20 +294,7 @@ int main() {
     SDL_RenderClear(renderer);
     afficher_labyrinthe(renderer, tileset, mat);
     if (affichage_distances) {
-      distances = bfs_from_laby(aretes, nb_ar, destination);
-      for (int i = 0; i < WIDTH * HEIGHT; i++) {
-        if (distances[i] > distance_max)
-          distance_max = distances[i];
-      }
-      afficher_distances(renderer, font, distances, distance_max);
-      // Distance des cases à partir de la sortie
-      /*printf("Distances à partir de la sortie :\n");
-      for (int i = 0; i < WIDTH; i++) {
-        for (int j = 0; j < HEIGHT; j++) {
-          printf("%2d ", distances[i * WIDTH + j]);
-        }
-        printf("\n");
-      }*/
+      afficher_nb_noeuds(renderer, font, nb_noeuds);
     }
 
     if (affichage_chemin) {
@@ -341,6 +315,7 @@ int main() {
       last_move_time = now;
       if (indice_pas < taille_chemin_noeud - 1) {
         noeud_joueur = chemin_noeud[++indice_pas];
+        nb_noeuds[noeud_joueur]++;
         mettre_a_jour_connaissance(noeud_joueur % WIDTH, noeud_joueur / WIDTH,
                                    connaissance);
 
