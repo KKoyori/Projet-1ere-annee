@@ -10,8 +10,6 @@
 #include <stdlib.h>
 #include <time.h>
 
-#define WIDTH 10  // Largeur du labyrinthe
-#define HEIGHT 10 // Hauteur du labyrinthe
 #define TILE_SIZE 96
 
 #define FRAME_WIDTH 32
@@ -34,6 +32,10 @@
 #define BIRD_ANIM_SPEED 500
 #define BIRD_FLY_CHANCE 20000
 #define BIRD_SPEED 0.2f
+
+#define FANTOME_WIDTH 32
+#define FANTOME_HEIGHT 32
+#define NB_FRAMES 8
 
 typedef struct
 {
@@ -65,7 +67,7 @@ int bird_flying = 0;
 int bird_current_frame = 0;
 int bird_direction = 0;
 Uint32 bird_last_frame_time = 0;
-int bird_landed = 0;
+int bird_landed = 1;
 Uint32 bird_disappear_time = 0; // disparition
 Uint32 bird_land_time = 0;
 int bird_waiting_respawn = 0;
@@ -252,6 +254,7 @@ void afficher_bird(SDL_Renderer *renderer, SDL_Texture *texture)
 
 int main()
 {
+
     srand(time(NULL));
 
     // Position du joueur
@@ -271,6 +274,8 @@ int main()
     int buffered_dx = 0, buffered_dy = 0;
     int buffer_actif = 0;
 
+    float fantome_x, fantome_y;
+
     // Génération du labyrinthe
     remplir_matrice(matrice);
     crea_laby(laby, aretes, &nb_ar, matrice, &numero_case_sortie, 1, 0.4, &num_sortie_text_x, &num_sortie_text_y);
@@ -279,6 +284,9 @@ int main()
     joueur_y = (float)(noeud_joueur / WIDTH);
     cible_x = joueur_x;
     cible_y = joueur_y;
+
+    fantome_x = joueur_x;
+    fantome_y = joueur_y;
 
     int placed = 0;
     while (placed < NUM_COINS)
@@ -412,6 +420,28 @@ int main()
         SDL_Log("Erreur chargement bird_texture : %s", SDL_GetError());
     }
 
+    SDL_Texture *fantome_texture = IMG_LoadTexture(renderer, "fantome.png");
+    if (!fantome_texture)
+    {
+        SDL_Log("Erreur chargement fantome : %s", SDL_GetError());
+    }
+
+    SDL_Rect fantome_frames[NB_FRAMES];
+    for (int i = 0; i < NB_FRAMES; ++i)
+    {
+        fantome_frames[i].x = i * FANTOME_WIDTH;
+        fantome_frames[i].y = 3 * FANTOME_HEIGHT; // ligne 4 -> index 3 sprites cools
+        fantome_frames[i].w = FANTOME_WIDTH;
+        fantome_frames[i].h = FANTOME_HEIGHT;
+    }
+
+    SDL_Rect dest_fantome;
+    dest_fantome.x = fantome_x * TILE_SIZE + (TILE_SIZE - FANTOME_WIDTH) / 2;
+    dest_fantome.y = fantome_y * TILE_SIZE + (TILE_SIZE - FANTOME_HEIGHT) / 2;
+
+    dest_fantome.w = FANTOME_WIDTH;
+    dest_fantome.h = FANTOME_HEIGHT;
+
     int frameWidth = 8;
     int frameHeight = 8;
     int numFrames = 6;
@@ -424,6 +454,10 @@ int main()
         srcRects[i].w = frameWidth;
         srcRects[i].h = frameHeight;
     }
+
+    int frame_fantome = 0;
+    Uint32 lastTime_fantome = SDL_GetTicks();
+    Uint32 animDelay_fantome = 100;
 
     SDL_Texture *attack_texture = IMG_LoadTexture(renderer, "sword_effect.png");
     if (!attack_texture)
@@ -655,10 +689,16 @@ int main()
             }
         }
 
+        if (SDL_GetTicks() - lastTime_fantome >= animDelay_fantome)
+        {
+            frame_fantome = (frame_fantome + 1) % NB_FRAMES;
+            lastTime_fantome = SDL_GetTicks();
+        }
+
         if (!en_mouvement)
         {
 
-            // Lire état des touches pour mouvement fluide
+            // listes des touches
             const Uint8 *keys = SDL_GetKeyboardState(NULL);
             dx = dy = 0;
 
@@ -834,6 +874,7 @@ int main()
         afficher_labyrinthe(renderer, tileset, matrice);
         afficher_joueur(renderer, joueur_texture, x_affiche, y_affiche, current_frame, orientation);
         afficher_bird(renderer, bird_texture);
+        SDL_RenderCopy(renderer, fantome_texture, &fantome_frames[frame_fantome], &dest_fantome);
 
         if (attaque_en_cours)
         {
