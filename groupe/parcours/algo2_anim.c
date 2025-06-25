@@ -10,7 +10,7 @@
 
 #define TILE_SIZE 96
 
-#define MAX_SIZE 100
+#define MAX_SIZE WIDTH *HEIGHT
 
 #define haut 1
 #define droite 2
@@ -241,9 +241,8 @@ int main() {
     exit(1);
   }
 
-  SDL_Window *window = SDL_CreateWindow(
-      "Labyrinthe", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
-      WIDTH * TILE_SIZE, HEIGHT * TILE_SIZE, 0);
+  SDL_Window *window = SDL_CreateWindow("Labyrinthe", SDL_WINDOWPOS_CENTERED,
+                                        SDL_WINDOWPOS_CENTERED, 800, 800, 0);
   SDL_Renderer *renderer =
       SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED);
 
