@@ -18,6 +18,8 @@
         "a_star.h": "c",
         "dijkstra.h": "c",
         "fisher-yate.h": "c",
-        "tas_star.h": "c"
+        "tas_star.h": "c",
+        "algo2.h": "c",
+        "laby_jouer.h": "c"
     }
 }
