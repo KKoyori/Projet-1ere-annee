@@ -142,27 +142,32 @@ void verifier_ramassage_piece() {
 }
 
 void deplacer_joueur(int dx, int dy, char laby[2 * HEIGHT + 1][2 * WIDTH + 1]) {
+  int entre_x = coord_joueur_x + dx;
+  int entre_y = coord_joueur_y + dy;
   int new_x = coord_joueur_x + dx * 2;
   int new_y = coord_joueur_y + dy * 2;
 
-  // Vérifie qu’on ne sort pas du tableau
+  // Vérifie qu’on reste dans les limites du tableau
   if (new_x < 0 || new_x >= 2 * HEIGHT + 1 || new_y < 0 ||
       new_y >= 2 * WIDTH + 1) {
     printf("Déplacement hors limites.\n");
     return;
   }
 
-  if (laby[new_x][new_y] != '#') {
-    coord_joueur_x = new_x;
-    coord_joueur_y = new_y;
-
-    // Vérifie si c’est la sortie
-    if (coord_joueur_x == x_laby_sortie && coord_joueur_y == y_laby_sortie) {
-      estSorti = 1;
-      program_on = 0;
-    }
-  } else {
+  // Vérifie que l’on ne traverse pas de mur
+  if (laby[entre_x][entre_y] == '#' || laby[new_x][new_y] == '#') {
     printf("Déplacement impossible (mur).\n");
+    return;
+  }
+
+  // Déplacement autorisé
+  coord_joueur_x = new_x;
+  coord_joueur_y = new_y;
+
+  // Vérifie si le joueur atteint la sortie
+  if (coord_joueur_x == x_laby_sortie && coord_joueur_y == y_laby_sortie) {
+    estSorti = 1;
+    program_on = 0;
   }
 
   verifier_ramassage_piece();
