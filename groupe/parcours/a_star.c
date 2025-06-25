@@ -1,16 +1,12 @@
 
-#include "fisher-yate.h"
-
 #include "a_star.h"
+#include "fisher-yate.h"
 #include "tas_star.h"
 #include <limits.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
-
-#define WIDTH 10
-#define HEIGHT 10
 
 #define TAILLE_MAX 10
 #define NB_MAX_ARETES (TAILLE_MAX * (TAILLE_MAX - 1) / 2)

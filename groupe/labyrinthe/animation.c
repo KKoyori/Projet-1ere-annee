@@ -9,8 +9,6 @@
 #include <stdlib.h>
 #include <time.h>
 
-#define WIDTH 10  // Largeur du labyrinthe
-#define HEIGHT 10 // Hauteur du labyrinthe
 #define TILE_SIZE 96
 
 #define haut 1
