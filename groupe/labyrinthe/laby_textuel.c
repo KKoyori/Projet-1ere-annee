@@ -11,13 +11,15 @@
 #define WIDTH 10  // Largeur du labyrinthe
 #define HEIGHT 10 // Hauteur du labyrinthe
 
+#define MAX_PIECES 99
+
 int x_laby_sortie;
 int y_laby_sortie;
 
 //--- Joueur ---
 int coord_joueur_x = (WIDTH * 2 - 1) / 2; // Au centre
 int coord_joueur_y = (HEIGHT * 2 - 1) / 2;
-int nbPieces = 10;
+int nbPieces = 0;
 int joueurEstMort = 0;
 
 //--- Ennemi ---
@@ -26,6 +28,11 @@ int spawn_ennemi_y = 0; // Position de l'ennemi au spawn
 int coord_ennemi_x;     // Position de l'ennemi actuelle
 int coord_ennemi_y;
 int ennemiEstMort = 0;
+
+//--- Pièces ---
+int pieces_x[MAX_PIECES];
+int pieces_y[MAX_PIECES];
+int pieces_ramassees[MAX_PIECES]; // 0 = pas ramassée, 1 = ramassée
 
 //--- Fanttôme ---
 int spawn_fantome_x = 0;
@@ -76,6 +83,34 @@ void affichage_jeu(char laby[2 * HEIGHT + 1][2 * WIDTH + 1]) {
   printf(" p : Quitter le programme\n");
 
   printf("\n");
+}
+
+void generer_pieces(char laby[2 * HEIGHT + 1][2 * WIDTH + 1]) {
+  int nb = 0;
+  while (nb < MAX_PIECES) {
+    int x = (rand() % HEIGHT) * 2 + 1;
+    int y = (rand() % WIDTH) * 2 + 1;
+
+    // Vérifie que ce n'est pas un mur, ni sur le joueur, ni sur l'ennemi
+    if (laby[x][y] != '#' && !(x == coord_joueur_x && y == coord_joueur_y) &&
+        !(x == coord_ennemi_x && y == coord_ennemi_y)) {
+
+      int deja_pris = 0;
+      for (int i = 0; i < nb; i++) {
+        if (pieces_x[i] == x && pieces_y[i] == y) {
+          deja_pris = 1;
+          break;
+        }
+      }
+
+      if (!deja_pris) {
+        pieces_x[nb] = x;
+        pieces_y[nb] = y;
+        pieces_ramassees[nb] = 0;
+        nb++;
+      }
+    }
+  }
 }
 
 int main() {
