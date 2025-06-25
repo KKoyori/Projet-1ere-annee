@@ -19,6 +19,19 @@
 #define FRAME_COUNT 4
 #define ANIMATION_SPEED 100 // Millisecondes par frame
 
+#define ATTACK_FRAME_COUNT 4
+#define ATTACK_FRAME_W 16
+#define ATTACK_FRAME_H 16
+#define ATTACK_DURATION_MS 200
+
+int attaque_en_cours = 0;
+Uint32 debut_attaque = 0;
+SDL_Texture *attack_texture = NULL;
+
+int atk_dx = 1, atk_dy = 0; /* vecteur de l’effet (1,0)=droite) */
+double atk_angle = 0.0;     /* rotation en degrés            */
+SDL_RendererFlip atk_flip = SDL_FLIP_NONE;
+
 SDL_Texture *charger_textures(SDL_Renderer *renderer, const char *filename)
 {
     SDL_Surface *surface = IMG_Load(filename);
@@ -62,6 +75,36 @@ void afficher_joueur(SDL_Renderer *renderer, SDL_Texture *texture,
                                                 : SDL_FLIP_NONE;
 
     SDL_RenderCopyEx(renderer, texture, &src, &dst, 0, NULL, flip);
+}
+
+void start_attack(int dx, int dy, Uint32 now)
+{
+    attaque_en_cours = 1;
+    debut_attaque = now;
+    atk_dx = dx;
+    atk_dy = dy;
+
+    /* angle + flip pour orienter le même sprite */
+    if (dx == 1 && dy == 0)
+    {
+        atk_angle = 0;
+        atk_flip = SDL_FLIP_NONE;
+    } /* droite */
+    else if (dx == -1 && dy == 0)
+    {
+        atk_angle = 0;
+        atk_flip = SDL_FLIP_HORIZONTAL;
+    } /* gauche */
+    else if (dx == 0 && dy == -1)
+    {
+        atk_angle = -90;
+        atk_flip = SDL_FLIP_NONE;
+    } /* haut   */
+    else if (dx == 0 && dy == 1)
+    {
+        atk_angle = 90;
+        atk_flip = SDL_FLIP_NONE;
+    } /* bas    */
 }
 
 int main()
@@ -183,6 +226,12 @@ int main()
         return 1;
     }
 
+    attack_texture = IMG_LoadTexture(renderer, "sword_effect.png");
+    if (!attack_texture)
+    {
+        printf("Erreur sword_effect : %s\n", IMG_GetError());
+    }
+
     // Animation & événement
     int current_frame = 0;
     Uint32 last_frame_time = 0;
@@ -233,6 +282,47 @@ int main()
                     buffered_dy = 0;
                 }
             }
+            if (e.type == SDL_KEYDOWN)
+            {
+                SDL_Keycode key = e.key.keysym.sym;
+
+                if (key == SDLK_z)
+                {
+                    if (!en_mouvement)
+                    {
+                        dx = -1;
+                        dy = 0; // déplacement haut
+                    }
+                    start_attack(0, -1, now); // attaque haut
+                }
+                else if (key == SDLK_s)
+                {
+                    if (!en_mouvement)
+                    {
+                        dx = 1;
+                        dy = 0; // déplacement bas
+                    }
+                    start_attack(0, 1, now); // attaque bas
+                }
+                else if (key == SDLK_q)
+                {
+                    if (!en_mouvement)
+                    {
+                        dx = 0;
+                        dy = -1; // déplacement gauche
+                    }
+                    start_attack(-1, 0, now); // attaque gauche
+                }
+                else if (key == SDLK_d)
+                {
+                    if (!en_mouvement)
+                    {
+                        dx = 0;
+                        dy = 1; // déplacement droite
+                    }
+                    start_attack(1, 0, now); // attaque droite
+                }
+            }
             else if (e.type == SDL_KEYDOWN)
             {
                 switch (e.key.keysym.sym)
@@ -270,6 +360,10 @@ int main()
                     }
                     break;
                 }
+            }
+            if (attaque_en_cours)
+            {
+                dx = dy = 0;
             }
         }
         now = SDL_GetTicks();
@@ -404,12 +498,42 @@ int main()
         SDL_RenderClear(renderer);
         afficher_labyrinthe(renderer, tileset, matrice);
         afficher_joueur(renderer, joueur_texture, x_affiche, y_affiche, current_frame, orientation);
+
+        if (attaque_en_cours)
+        {
+            Uint32 t = now - debut_attaque;
+            if (t >= ATTACK_DURATION_MS)
+            {
+                attaque_en_cours = 0; /* fin d’anim */
+            }
+            else
+            {
+                int f = (t * ATTACK_FRAME_COUNT) / ATTACK_DURATION_MS;
+                if (f >= ATTACK_FRAME_COUNT)
+                    f = ATTACK_FRAME_COUNT - 1;
+
+                SDL_Rect src = {f * ATTACK_FRAME_W, 0,
+                                ATTACK_FRAME_W, ATTACK_FRAME_H};
+
+                int offset_x = atk_dx * TILE_SIZE;
+                int offset_y = atk_dy * TILE_SIZE;
+                SDL_Rect dst = {(int)x_affiche + offset_x,
+                                (int)y_affiche + offset_y,
+                                TILE_SIZE, TILE_SIZE};
+
+                SDL_RenderCopyEx(renderer, attack_texture,
+                                 &src, &dst,
+                                 atk_angle, NULL, atk_flip);
+            }
+        }
+
         SDL_RenderPresent(renderer);
     }
 
     // Nettoyage
     SDL_DestroyTexture(joueur_texture);
     SDL_DestroyTexture(tileset);
+    SDL_DestroyTexture(attack_texture);
     SDL_DestroyRenderer(renderer);
     SDL_DestroyWindow(window);
     TTF_CloseFont(font);
