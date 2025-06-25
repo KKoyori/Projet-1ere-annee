@@ -75,7 +75,7 @@ Point trouverProchainNoeud(Point noeudCourant, int laby[MAX_SIZE][MAX_SIZE],
   return prochainNoeud;
 }
 
-void algo1(int laby[MAX_SIZE][MAX_SIZE], int distance[MAX_SIZE][MAX_SIZE],
+void algo1(int *laby, int *matrice_decouverte, int distance[MAX_SIZE][MAX_SIZE],
            bool visited[MAX_SIZE][MAX_SIZE], Point start, Point destination,
            const int dx[4], const int dy[4], const int directionValues[4],
            int chemin_noeud[HEIGHT * WIDTH * 2], int *taille_chemin_noeud) {
@@ -111,7 +111,7 @@ void algo1(int laby[MAX_SIZE][MAX_SIZE], int distance[MAX_SIZE][MAX_SIZE],
          noeudCourant.y);
   *taille_chemin_noeud = taille;
 }
-/*
+
 int main() {
 
   srand(time(NULL));
@@ -121,7 +121,7 @@ int main() {
   const int dy[] = {0, 1, 0, -1};
   const int directionValues[] = {
       4, 2, 1, 8}; // Ajusté pour correspondre aux nouvelles directions
-  int laby[MAX_SIZE][MAX_SIZE];
+  int laby[HEIGHT * WIDTH];
   int distance[MAX_SIZE][MAX_SIZE];
   bool visited[MAX_SIZE][MAX_SIZE];
 
@@ -150,7 +150,7 @@ int main() {
 
   for (int i = 0; i < HEIGHT; i++) {
     for (int j = 0; j < WIDTH; j++) {
-      laby[i][j] = mat[i][j];
+      laby[i * HEIGHT + j] = mat[i][j];
     }
   }
 
@@ -169,6 +169,5 @@ int main() {
   }
   printf("\n");
 
-return 0;
+  return 0;
 }
-*/
