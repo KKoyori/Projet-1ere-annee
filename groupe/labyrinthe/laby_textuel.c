@@ -25,6 +25,12 @@ int spawn_ennemi_y = 0; // Position de l'ennemi au spawn
 int coord_ennemi_x;     // Position de l'ennemi actuelle
 int coord_ennemi_y;
 
+//--- Fanttôme ---
+int spawn_fantome_x = 0;
+int fantome_y = 0;   // Position du fantôme au spawn
+int coord_fantome_x; // Position du fantôme actuelle
+int coord_fantome_y;
+
 void afficher_aretes(arete *arretes, int nb_ar) {
   printf("Liste des arêtes (%d) :\n", nb_ar);
   for (int i = 0; i < nb_ar; i++) {
