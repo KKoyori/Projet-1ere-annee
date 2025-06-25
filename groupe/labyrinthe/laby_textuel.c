@@ -25,9 +25,9 @@ int joueurEstMort = 0;
 int estSorti = 0; // Dit si le joueur est sorti du labyrinthe
 
 //--- Ennemi ---
-int spawn_ennemi_x = 0;
-int spawn_ennemi_y = 0; // Position de l'ennemi au spawn
-int coord_ennemi_x;     // Position de l'ennemi actuelle
+int spawn_ennemi_x;
+int spawn_ennemi_y; // Position de l'ennemi au spawn
+int coord_ennemi_x; // Position de l'ennemi actuelle
 int coord_ennemi_y;
 int ennemiEstMort = 0;
 
@@ -142,18 +142,29 @@ void verifier_ramassage_piece() {
 }
 
 void deplacer_joueur(int dx, int dy, char laby[2 * HEIGHT + 1][2 * WIDTH + 1]) {
-  int new_x = coord_joueur_x + dx;
-  int new_y = coord_joueur_y + dy;
+  int new_x = coord_joueur_x + dx * 2;
+  int new_y = coord_joueur_y + dy * 2;
 
-  if (new_x == x_laby_sortie && new_y == y_laby_sortie) {
-    estSorti = 1;
-    program_on = 0;
-  } else if (laby[new_x][new_y] != '#') {
-    coord_joueur_x += 2 * (dx / abs(dx + !dx)); // dx = -1 or 1 → ±2
-    coord_joueur_y += 2 * (dy / abs(dy + !dy));
-  } else {
-    printf("Déplacement impossible.\n");
+  // Vérifie qu’on ne sort pas du tableau
+  if (new_x < 0 || new_x >= 2 * HEIGHT + 1 || new_y < 0 ||
+      new_y >= 2 * WIDTH + 1) {
+    printf("Déplacement hors limites.\n");
+    return;
   }
+
+  if (laby[new_x][new_y] != '#') {
+    coord_joueur_x = new_x;
+    coord_joueur_y = new_y;
+
+    // Vérifie si c’est la sortie
+    if (coord_joueur_x == x_laby_sortie && coord_joueur_y == y_laby_sortie) {
+      estSorti = 1;
+      program_on = 0;
+    }
+  } else {
+    printf("Déplacement impossible (mur).\n");
+  }
+
   verifier_ramassage_piece();
 }
 
