@@ -11,7 +11,7 @@
 #define WIDTH 10  // Largeur du labyrinthe
 #define HEIGHT 10 // Hauteur du labyrinthe
 
-#define MAX_PIECES 99
+#define MAX_PIECES 10
 
 int x_laby_sortie;
 int y_laby_sortie;
@@ -58,7 +58,16 @@ void printlabytextuel(char laby[2 * HEIGHT + 1][2 * WIDTH + 1]) {
       } else if (x == coord_joueur_x && y == coord_joueur_y) {
         printf("J"); // Position du joueur
       } else {
-        printf(" "); // Passage
+        int est_piece = 0;
+        for (int k = 0; k < MAX_PIECES; k++) {
+          if (!pieces_ramassees[k] && x == pieces_x[k] && y == pieces_y[k]) {
+            printf(".");
+            est_piece = 1;
+            break;
+          }
+        }
+        if (!est_piece)
+          printf(" ");
       }
     }
     printf("\n");
@@ -72,7 +81,7 @@ void affichage_jeu(char laby[2 * HEIGHT + 1][2 * WIDTH + 1]) {
 
   // Affichage des pièces
   if (nbPieces == 0) {
-    printf("Vous n'avez plus de pièces.\n");
+    printf("Vous n'avez pas de pièce.\n");
   } else {
     printf("Vous avez %d pièces.\n", nbPieces);
   }
@@ -113,6 +122,17 @@ void generer_pieces(char laby[2 * HEIGHT + 1][2 * WIDTH + 1]) {
   }
 }
 
+void verifier_ramassage_piece() {
+  for (int i = 0; i < MAX_PIECES; i++) {
+    if (!pieces_ramassees[i] && pieces_x[i] == coord_joueur_x &&
+        pieces_y[i] == coord_joueur_y) {
+      pieces_ramassees[i] = 1;
+      nbPieces++;
+      printf("Vous avez ramassé une pièce ! (+1 pièce)\n");
+    }
+  }
+}
+
 int main() {
   srand(time(NULL));
 
@@ -129,6 +149,8 @@ int main() {
   remplir_matrice(matrice);
   crea_laby(laby, aretes, &nb_ar, matrice, &numero_case_sortie, 1, 0.4,
             &x_laby_sortie, &y_laby_sortie);
+
+  generer_pieces(laby);
 
   int bords_possibles[4] = {0, 1, 2,
                             3}; // 0 = haut, 1 = bas, 2 = gauche, 3 = droite
@@ -171,10 +193,12 @@ int main() {
   coord_ennemi_x = spawn_ennemi_x;
   coord_ennemi_y = spawn_ennemi_y;
 
-  printf("Position de l'ennemi : (%d, %d) Spawn : (%d, %d) \n", coord_ennemi_x,
-         coord_ennemi_y, spawn_ennemi_x, spawn_ennemi_y);
+  // printf("Position de l'ennemi : (%d, %d) Spawn : (%d, %d) \n",
+  // coord_ennemi_x,
+  // coord_ennemi_y, spawn_ennemi_x, spawn_ennemi_y);
 
-  printf("Coordonnées de la sortie : (%d, %d)\n", x_laby_sortie, y_laby_sortie);
+  // printf("Coordonnées de la sortie : (%d, %d)\n", x_laby_sortie,
+  // y_laby_sortie);
 
   affichage_jeu(laby);
 
@@ -234,6 +258,7 @@ int main() {
       } else {
         printf("Déplacement impossible vers le haut.\n");
       }
+      verifier_ramassage_piece(); // Vérifie si une pièce a été ramassée
       break;
 
     case 's': // Déplacer le joueur vers le bas
@@ -247,6 +272,7 @@ int main() {
       } else {
         printf("Déplacement impossible vers le bas.\n");
       }
+      verifier_ramassage_piece();
       break;
 
     case 'q': // Déplacer le joueur vers la gauche
@@ -260,6 +286,7 @@ int main() {
       } else {
         printf("Déplacement impossible vers la gauche.\n");
       }
+      verifier_ramassage_piece();
       break;
 
     case 'd': // Déplacer le joueur vers la droite
@@ -273,6 +300,7 @@ int main() {
       } else {
         printf("Déplacement impossible vers la droite.\n");
       }
+      verifier_ramassage_piece();
       break;
 
     case 'e': // Attaquer (coûte 5 pièces mais en redonne 2 si on tue un
