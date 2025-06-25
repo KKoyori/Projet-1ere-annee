@@ -1,8 +1,6 @@
 #ifndef AFFICHER_LABY_H
 #define AFFICHER_LABY_H
 
-#define WIDTH 10  // Largeur du labyrinthe
-#define HEIGHT 10 // Hauteur du labyrinthe
 #define TILE_SIZE 96
 
 #include "../parcours/a_star.h"
