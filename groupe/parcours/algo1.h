@@ -21,11 +21,12 @@ void initDist(Point destination, int distance[MAX_SIZE][MAX_SIZE],
 void calculDistInit(const int dx[4], const int dy[4],
                     const int directionValues[4],
                     int distance[MAX_SIZE][MAX_SIZE],
-                    int laby[MAX_SIZE][MAX_SIZE]);
+                    int laby[MAX_SIZE][MAX_SIZE], Point destination);
 Point trouverProchainNoeud(Point noeudCourant, int laby[MAX_SIZE][MAX_SIZE],
                            const int dx[4], const int dy[4],
                            const int directionValues[4],
-                           int distance[MAX_SIZE][MAX_SIZE]);
+                           int distance[MAX_SIZE][MAX_SIZE],
+                           bool visited[MAX_SIZE][MAX_SIZE]);
 void algo1(int laby[MAX_SIZE][MAX_SIZE], int distance[MAX_SIZE][MAX_SIZE],
            bool visited[MAX_SIZE][MAX_SIZE], Point start, Point destination,
            const int dx[4], const int dy[4], const int directionValues[4],
