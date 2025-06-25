@@ -39,6 +39,10 @@
 #define FANTOME_SCALE 2
 #define NB_FRAMES 8
 
+#define CLOUD_HEIGHT 45
+#define CLOUD_WIDTH 100
+#define CLOUD_SCALE 2
+
 typedef struct
 {
     int cx, cy;
@@ -74,6 +78,12 @@ Uint32 bird_disappear_time = 0; // disparition
 Uint32 bird_land_time = 0;
 int bird_waiting_respawn = 0;
 
+typedef struct
+{
+    float cloud_x, cloud_y;
+    float cloud_speed;
+} Cloud;
+
 SDL_Texture *charger_textures(SDL_Renderer *renderer, const char *filename)
 {
     SDL_Surface *surface = IMG_Load(filename);
@@ -105,6 +115,40 @@ SDL_Color get_gradient_color(int value, int max)
     }
     color.a = 255;
     return color;
+}
+
+void afficher_nuage(SDL_Renderer *renderer, SDL_Texture *texture,
+                    int frame, const Cloud *nuage)
+{
+    // la frame correspond à la ligne verticale
+    SDL_Rect src = {
+        0,                    // colonne 0
+        frame * CLOUD_HEIGHT, // ligne verticale selon frame
+        CLOUD_WIDTH,
+        CLOUD_HEIGHT};
+
+    int width = CLOUD_WIDTH * CLOUD_SCALE;
+    int height = CLOUD_HEIGHT * CLOUD_SCALE;
+
+    int offset_x = (TILE_SIZE - width) / 2;
+    int offset_y = (TILE_SIZE - height) / 2;
+
+    SDL_Rect dst = {
+        (int)(nuage->cloud_x) + offset_x,
+        nuage->cloud_y * TILE_SIZE + offset_y,
+        width,
+        height};
+
+    SDL_RenderCopy(renderer, texture, &src, &dst);
+}
+
+void update_nuage(Cloud *nuage, float delta_time, int screen_width_pixels)
+{
+    nuage->cloud_x += nuage->cloud_speed * delta_time * 100; // multiplier par 100 pour vitesse visible
+    if (nuage->cloud_x > screen_width_pixels)
+    {
+        nuage->cloud_x = -50; // revient à gauche hors écran
+    }
 }
 
 void afficher_joueur(SDL_Renderer *renderer, SDL_Texture *texture,
@@ -381,7 +425,7 @@ int main()
 
     SDL_Window *window = SDL_CreateWindow("Labyrinthe",
                                           SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
-                                          WIDTH * TILE_SIZE, HEIGHT * TILE_SIZE,
+                                          800, 800,
                                           0);
     if (!window)
     {
@@ -450,6 +494,12 @@ int main()
         SDL_Log("Erreur chargement fantome : %s", SDL_GetError());
     }
 
+    SDL_Texture *texture_clouds = IMG_LoadTexture(renderer, "cloud_spritesheet.png");
+    if (!texture_clouds)
+    {
+        SDL_Log("Erreur chargement cloud : %s", SDL_GetError());
+    }
+
     SDL_Rect fantome_frames[NB_FRAMES];
     for (int i = 0; i < NB_FRAMES; ++i)
     {
@@ -457,6 +507,14 @@ int main()
         fantome_frames[i].y = 3 * FANTOME_HEIGHT; // ligne 4 -> index 3 sprites cools
         fantome_frames[i].w = FANTOME_WIDTH;
         fantome_frames[i].h = FANTOME_HEIGHT;
+    }
+
+    Cloud nuages[3];
+    for (int i = 0; i < 3; i++)
+    {
+        nuages[i].cloud_x = (float)(rand() % (WIDTH));  // position x aléatoire entre 0 et WIDTH-1
+        nuages[i].cloud_x = (float)(rand() % (HEIGHT)); // ligne ou hauteur, comme avant
+        nuages[i].cloud_speed = 0.02f + i * 0.01f;      // vitesse différente pour chaque nuage (exemple)
     }
 
     SDL_Rect dest_fantome;
@@ -752,6 +810,13 @@ int main()
             lastTime_fantome = SDL_GetTicks();
         }
 
+        float delta_time = 0.016f; // 16ms typiquement (60fps)
+        for (int i = 0; i < 3; i++)
+        {
+            update_nuage(&nuages[i], delta_time, WIDTH * TILE_SIZE);
+            afficher_nuage(renderer, texture_clouds, i + 1, &nuages[i]); // frame = i+1 par exemple
+        }
+
         if (!en_mouvement)
         {
 
@@ -1026,6 +1091,12 @@ int main()
         SDL_RenderCopy(renderer, tex, NULL, &dst);
         SDL_DestroyTexture(tex);
 
+        for (int i = 0; i < 3; i++)
+        {
+            update_nuage(&nuages[i], delta_time, WIDTH * TILE_SIZE);
+            afficher_nuage(renderer, texture_clouds, i + 1, &nuages[i]); // frame = i+1 par exemple
+        }
+
         SDL_RenderPresent(renderer);
     }
 
@@ -1034,6 +1105,7 @@ int main()
     SDL_DestroyTexture(tileset);
     SDL_DestroyTexture(attack_texture);
     SDL_DestroyTexture(bird_texture);
+    SDL_DestroyTexture(texture_clouds);
     SDL_DestroyRenderer(renderer);
     SDL_DestroyWindow(window);
     TTF_CloseFont(font);
