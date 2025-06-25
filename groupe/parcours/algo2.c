@@ -116,8 +116,8 @@ void algo2(int *maze, int width, int height, int startX, int startY, int destX,
       empiler(&stack, previousPoint.x,
               previousPoint.y); // Réempiler pour continuer l'exploration
     }
-    chemin_noeud[taille] = destX * WIDTH + destY;
-    taille++;
+    /*chemin_noeud[taille] = destX * WIDTH + destY;
+    taille++;*/
     *taille_chemin_noeud = taille;
   }
 
@@ -132,7 +132,7 @@ void algo2(int *maze, int width, int height, int startX, int startY, int destX,
   free(visited);
 }
 
-int main() {
+/*int main() {
   srand(time(NULL));
 
   // printf("%d\n", WIDTH);
@@ -160,12 +160,12 @@ int main() {
     }
   }
 
-  /*for (int i = 0; i < WIDTH; i++) {
-    for (int j = 0; j < HEIGHT; j++) {
-      printf("%2d ", matrice[i * WIDTH + j]);
-    }
-    printf("\n");
-  }*/
+  // for (int i = 0; i < WIDTH; i++) {
+  //  for (int j = 0; j < HEIGHT; j++) {
+  //    printf("%2d ", matrice[i * WIDTH + j]);
+  //  }
+  //  printf("\n");
+  //}
 
   int startX = 0, startY = 0; // Coordonnées de départ
   destX = sortie / WIDTH;
@@ -173,8 +173,8 @@ int main() {
 
   printlaby(laby);
 
-  /*printf("noeud : %d \n", sortie);
-  printf("coordonnées : (%d %d)\n", destX, destY);*/
+  // printf("noeud : %d \n", sortie);
+  // printf("coordonnées : (%d %d)\n", destX, destY);
 
   int chemin_noeud[HEIGHT * WIDTH * 2];
   int taille_chemin_noeud;
@@ -182,12 +182,11 @@ int main() {
   algo2(matrice, WIDTH, HEIGHT, startX, startY, destX, destY, chemin_noeud,
         &taille_chemin_noeud);
 
-  /*printf("Nombre de noeuds dans le chemin : %d\n", taille_chemin_noeud);
+  printf("Nombre de noeuds dans le chemin : %d\n", taille_chemin_noeud);
   for (int i = 0; i < taille_chemin_noeud; i++) {
     printf("%2d -> ", chemin_noeud[i]);
   }
   printf("\n");
-  */
 
   return 0;
-}
+}*/

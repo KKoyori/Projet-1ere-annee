@@ -1,6 +1,5 @@
 #include "algo1.h"
 #include "fisher-yate.h"
-#include "tas.h"
 #include <limits.h>
 #include <stdbool.h>
 #include <stdio.h>
@@ -29,138 +28,76 @@ void initDist(Point destination, int distance[MAX_SIZE][MAX_SIZE],
 void calculDistInit(const int dx[4], const int dy[4],
                     const int directionValues[4],
                     int distance[MAX_SIZE][MAX_SIZE],
-                    int laby[MAX_SIZE][MAX_SIZE], Point destination) {
-  // Réinitialisation des distances
-  for (int i = 0; i < HEIGHT; i++) {
-    for (int j = 0; j < WIDTH; j++) {
-      distance[i][j] = INT_MAX;
-    }
-  }
-
-  // Initialisation de la distance de la destination
-  distance[destination.x][destination.y] = 0;
-
-  bool hasUpdated;
+                    int laby[MAX_SIZE][MAX_SIZE]) {
+  bool updated;
   do {
-    hasUpdated = false;
-
+    updated = false;
     for (int x = 0; x < HEIGHT; x++) {
       for (int y = 0; y < WIDTH; y++) {
-        // Si la cellule est encore "inaccessible", on passe
-        if (distance[x][y] == INT_MAX) {
-          continue;
-        }
-
-        // Vérifier chaque direction
-        for (int d = 0; d < 4; d++) {
-          int nx = x + dx[d];
-          int ny = y + dy[d];
-
-          // Vérifier les coordonnées valides et les murs
-          if (isValid(nx, ny) &&
-              !(laby[x][y] &
-                directionValues[d])) { // Pas de mur dans la direction
-            int nouvelle_distance = distance[x][y] + 1;
-
-            // Mettre à jour si une distance plus courte est trouvée
-            if (nouvelle_distance < distance[nx][ny]) {
-              distance[nx][ny] = nouvelle_distance;
-              hasUpdated = true; // Une mise à jour a eu lieu
+        if (distance[x][y] != INT_MAX) {
+          for (int d = 0; d < 4; d++) {
+            int nx = x + dx[d];
+            int ny = y + dy[d];
+            if (isValid(nx, ny) &&
+                !(getLabyValue(laby, x, y) & directionValues[d])) {
+              int nvlDistance = distance[x][y] + 1;
+              if (nvlDistance < distance[nx][ny]) {
+                distance[nx][ny] = nvlDistance;
+                updated = true;
+              }
             }
           }
         }
       }
     }
-  } while (hasUpdated);
-
-  // Debug : affichage des distances recalculées
-  printf("Distances recalculées (sans tas ni file) :\n");
-  for (int i = 0; i < HEIGHT; i++) {
-    for (int j = 0; j < WIDTH; j++) {
-      if (distance[i][j] == INT_MAX) {
-        printf("inf ");
-      } else {
-        printf("%3d ", distance[i][j]);
-      }
-    }
-    printf("\n");
-  }
+  } while (updated);
 }
 
 Point trouverProchainNoeud(Point noeudCourant, int laby[MAX_SIZE][MAX_SIZE],
                            const int dx[4], const int dy[4],
                            const int directionValues[4],
-                           int distance[MAX_SIZE][MAX_SIZE],
-                           bool visited[MAX_SIZE][MAX_SIZE]) {
+                           int distance[MAX_SIZE][MAX_SIZE]) {
   Point prochainNoeud = {-1, -1};
   int minDistance = INT_MAX;
-
-  // Variable pour vérifier si une case non visitée est disponible
-  bool caseNonVisiteeTrouvee = false;
-
   for (int d = 0; d < 4; d++) {
     int nx = noeudCourant.x + dx[d];
     int ny = noeudCourant.y + dy[d];
-
-    // Vérifier les coordonnées valides et l'absence de mur
     if (isValid(nx, ny) &&
         !(getLabyValue(laby, noeudCourant.x, noeudCourant.y) &
           directionValues[d])) {
-      // Si la case n'a pas été visitée
-      if (!visited[nx][ny]) {
-        caseNonVisiteeTrouvee = true;
-        if (distance[nx][ny] < minDistance) {
-          minDistance = distance[nx][ny];
-          prochainNoeud.x = nx;
-          prochainNoeud.y = ny;
-        }
-      }
-      // Sinon, revenir dessus uniquement si aucune autre option
-      else if (!caseNonVisiteeTrouvee && distance[nx][ny] < minDistance) {
+      if (distance[nx][ny] < minDistance) {
         minDistance = distance[nx][ny];
         prochainNoeud.x = nx;
         prochainNoeud.y = ny;
       }
     }
   }
-
   return prochainNoeud;
 }
 
 void algo1(int laby[MAX_SIZE][MAX_SIZE], int distance[MAX_SIZE][MAX_SIZE],
            bool visited[MAX_SIZE][MAX_SIZE], Point start, Point destination,
            const int dx[4], const int dy[4], const int directionValues[4],
-           int chemin_noeud[HEIGHT * WIDTH * 2], int *taille_chemin_noeud,
-           int matrice[MAX_SIZE][MAX_SIZE]) {
+           int chemin_noeud[HEIGHT * WIDTH * 2], int *taille_chemin_noeud) {
   initDist(destination, distance, visited);
+  calculDistInit(dx, dy, directionValues, distance, laby);
 
-  Point noeudCourant = start;
-
-  matrice[noeudCourant.x][noeudCourant.y] =
-      laby[noeudCourant.x][noeudCourant.y];
-  for (int i = 0; i < HEIGHT; i++) { // debug matrice
-    for (int j = 0; j < WIDTH; j++) {
-      printf("%2d ", matrice[i][j]);
-    }
-    printf("\n");
-  }
-  calculDistInit(dx, dy, directionValues, distance, matrice, destination);
-  for (int i = 0; i < HEIGHT; i++) { // debug distances
+  for (int i = 0; i < HEIGHT; i++) {
     for (int j = 0; j < WIDTH; j++) {
       printf("%2d ", distance[i][j]);
     }
     printf("\n");
   }
 
+  Point noeudCourant = start;
   printf("Commencement aux coordonnées: (%d, %d)\n", noeudCourant.x,
          noeudCourant.y);
   int taille = 1;
   chemin_noeud[taille - 1] = noeudCourant.x * WIDTH + noeudCourant.y;
 
   while (noeudCourant.x != destination.x || noeudCourant.y != destination.y) {
-    visited[noeudCourant.x][noeudCourant.y] = true;
-    Point prochainNoeud = trouverProchainNoeud(
-        noeudCourant, matrice, dx, dy, directionValues, distance, visited);
+    Point prochainNoeud = trouverProchainNoeud(noeudCourant, laby, dx, dy,
+                                               directionValues, distance);
     if (prochainNoeud.x == -1 && prochainNoeud.y == -1) {
       printf("Pas de chemin trouvé jusqu'à la destination.\n");
       return;
@@ -168,31 +105,13 @@ void algo1(int laby[MAX_SIZE][MAX_SIZE], int distance[MAX_SIZE][MAX_SIZE],
     noeudCourant = prochainNoeud;
     printf("Déplacement aux coordonnées: (%d, %d)\n", noeudCourant.x,
            noeudCourant.y);
-
-    matrice[noeudCourant.x][noeudCourant.y] =
-        laby[noeudCourant.x][noeudCourant.y];
-    printf("debug matrice : \n");
-    for (int i = 0; i < HEIGHT; i++) { // debug matrice
-      for (int j = 0; j < WIDTH; j++) {
-        printf("%2d ", matrice[i][j]);
-      }
-      printf("\n");
-    }
-    calculDistInit(dx, dy, directionValues, distance, matrice, destination);
-    printf("debug distances : \n");
-    for (int i = 0; i < HEIGHT; i++) { // debug distances
-      for (int j = 0; j < WIDTH; j++) {
-        printf("%2d ", distance[i][j]);
-      }
-      printf("\n");
-    }
     chemin_noeud[taille++] = noeudCourant.x * WIDTH + noeudCourant.y;
   }
   printf("Destination atteinte aux coordonnées: (%d, %d)\n", noeudCourant.x,
          noeudCourant.y);
   *taille_chemin_noeud = taille;
 }
-
+/*
 int main() {
 
   srand(time(NULL));
@@ -237,20 +156,12 @@ int main() {
 
   Point start = {startX, startY};
   Point destination = {destX, destY};
-  int matrice[MAX_SIZE][MAX_SIZE] = {0};
-
-  /*for (int i = 0; i < HEIGHT; i++) {
-    for (int j = 0; j < WIDTH; j++) {
-      printf("%2d ", matrice[i][j]);
-    }
-    printf("\n");
-  }*/
 
   int chemin_noeud[HEIGHT * WIDTH * 2];
   int taille_chemin_noeud;
 
   algo1(laby, distance, visited, start, destination, dx, dy, directionValues,
-        chemin_noeud, &taille_chemin_noeud, matrice);
+        chemin_noeud, &taille_chemin_noeud);
 
   printf("Nombre de noeuds dans le chemin : %d\n", taille_chemin_noeud);
   for (int i = 0; i < taille_chemin_noeud; i++) {
@@ -258,5 +169,6 @@ int main() {
   }
   printf("\n");
 
-  return 0;
+return 0;
 }
+*/
