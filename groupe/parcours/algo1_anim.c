@@ -211,8 +211,8 @@ int main() {
             &y_sortie_laby);
 
   int destX, destY;
-  int startX = HEIGHT / 2;
-  int startY = WIDTH / 2;
+  int startX = noeud_joueur / WIDTH;
+  int startY = noeud_joueur % WIDTH;
 
   destX = destination / WIDTH;
   destY = destination % WIDTH;
