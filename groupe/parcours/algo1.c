@@ -18,7 +18,7 @@ void initDist(Point destination, int *distance) {
       distance[i * HEIGHT + j] = INT_MAX;
     }
   }
-  distance[destination.x][destination.y] = 0;
+  distance[destination.x * WIDTH + destination.y] = 0;
 }
 
 void initializeVisited(bool *visited) {
@@ -36,15 +36,15 @@ void calculDist(const int dx[4], const int dy[4], const int directionValues[4],
     updated = false;
     for (int x = 0; x < HEIGHT; x++) {
       for (int y = 0; y < WIDTH; y++) {
-        if (distance[x][y] != INT_MAX) {
+        if (distance[x * WIDTH + y] != INT_MAX) {
           for (int d = 0; d < 4; d++) {
             int nx = x + dx[d];
             int ny = y + dy[d];
             if (isValid(nx, ny) &&
                 !(getLabyValue(laby, x, y) & directionValues[d])) {
-              int nvlDistance = distance[x][y] + 1;
-              if (nvlDistance < distance[nx][ny]) {
-                distance[nx][ny] = nvlDistance;
+              int nvlDistance = distance[x * WIDTH + y] + 1;
+              if (nvlDistance < distance[nx * WIDTH + ny]) {
+                distance[nx * WIDTH + ny] = nvlDistance;
                 updated = true;
               }
             }
@@ -78,7 +78,7 @@ void updateMatrice(int *matrice_decouverte, Point noeudCourant) {
 
 Point trouverProchainNoeud(int *laby, int *distance, Point noeudCourant,
                            const int dx[4], const int dy[4],
-                           const int directionValues[4], ) {
+                           const int directionValues[4]) {
   Point prochainNoeud = {-1, -1};
   int minDistance = INT_MAX;
   for (int d = 0; d < 4; d++) {
@@ -100,27 +100,29 @@ Point trouverProchainNoeud(int *laby, int *distance, Point noeudCourant,
 void algo1(int *laby, int *matrice_decouverte, Point start, Point destination,
            const int dx[4], const int dy[4], const int directionValues[4],
            int chemin_noeud[HEIGHT * WIDTH * 2], int *taille_chemin_noeud) {
-  bool *visited = (bool *)malloc(HEIGHT * sizeof(bool));
-  initializeVisited(visited, WIDTH, HEIGHT);
+  bool *visited = (bool *)malloc(HEIGHT * WIDTH * sizeof(bool));
+  initializeVisited(visited);
   // initDist(destination, distance);
   // calculDist(dx, dy, directionValues, distance, laby);
 
   Point noeudCourant = start;
   printf("Commencement aux coordonnées: (%d, %d)\n", noeudCourant.x,
          noeudCourant.y);
-  int taille = 1;
-  chemin_noeud[taille - 1] = noeudCourant.x * WIDTH + noeudCourant.y;
+  int taille = 0;
+  // chemin_noeud[taille - 1] = noeudCourant.x * WIDTH + noeudCourant.y;
 
   while (noeudCourant.x != destination.x || noeudCourant.y != destination.y) {
-    int *distance = (int *)malloc(width * height * sizeof(int));
+    int *distance = (int *)malloc(WIDTH * HEIGHT * sizeof(int));
     int *parents = (int *)malloc(WIDTH * HEIGHT * sizeof(int));
     initDist(destination, distance);
-    matrice_decouverte[currentNode.x * HEIGHT + currentNode.y] =
-        laby[currentNode.x * HEIGHT + currentNode.y];
+    matrice_decouverte[noeudCourant.x * HEIGHT + noeudCourant.y] =
+        laby[noeudCourant.x * HEIGHT + noeudCourant.y];
     updateMatrice(matrice_decouverte, noeudCourant);
-    calculDist(dx, dy, directionValues, distance, );
-    Point prochainNoeud = trouverProchainNoeud(noeudCourant, laby, dx, dy,
-                                               directionValues, distance);
+    calculDist(dx, dy, directionValues, distance, matrice_decouverte);
+    Point prochainNoeud = trouverProchainNoeud(
+        matrice_decouverte, distance, noeudCourant, dx, dy, directionValues);
+    chemin_noeud[taille] = noeudCourant.x * WIDTH + noeudCourant.y;
+    taille++;
     if (prochainNoeud.x == -1 && prochainNoeud.y == -1) {
       printf("Pas de chemin trouvé jusqu'à la destination.\n");
       return;
@@ -128,14 +130,18 @@ void algo1(int *laby, int *matrice_decouverte, Point start, Point destination,
     noeudCourant = prochainNoeud;
     printf("Déplacement aux coordonnées: (%d, %d)\n", noeudCourant.x,
            noeudCourant.y);
-    chemin_noeud[taille++] = noeudCourant.x * WIDTH + noeudCourant.y;
+    free(distance);
+    free(parents);
   }
   printf("Destination atteinte aux coordonnées: (%d, %d)\n", noeudCourant.x,
          noeudCourant.y);
+  chemin_noeud[taille] = noeudCourant.x * WIDTH + noeudCourant.y;
+  taille++;
+  free(visited);
   *taille_chemin_noeud = taille;
 }
 
-int main() {
+/*int main() {
 
   srand(time(NULL));
 
@@ -145,11 +151,6 @@ int main() {
   const int directionValues[] = {
       4, 2, 1, 8}; // Ajusté pour correspondre aux nouvelles directions
   int laby[HEIGHT * WIDTH];
-  int distance[MAX_SIZE][MAX_SIZE];
-  bool visited[MAX_SIZE][MAX_SIZE];
-
-  // printf("%d\n", WIDTH);
-  // printf("%d\n", HEIGHT);
 
   int mat[HEIGHT][WIDTH];
   remplir_matrice(mat);
@@ -180,10 +181,11 @@ int main() {
   Point start = {startX, startY};
   Point destination = {destX, destY};
 
-  int chemin_noeud[HEIGHT * WIDTH * 2];
+  int chemin_noeud[HEIGHT * WIDTH * 4];
   int taille_chemin_noeud;
+  int matrice[HEIGHT * WIDTH] = {0};
 
-  algo1(laby, distance, visited, start, destination, dx, dy, directionValues,
+  algo1(laby, matrice, start, destination, dx, dy, directionValues,
         chemin_noeud, &taille_chemin_noeud);
 
   printf("Nombre de noeuds dans le chemin : %d\n", taille_chemin_noeud);
@@ -194,3 +196,4 @@ int main() {
 
   return 0;
 }
+*/

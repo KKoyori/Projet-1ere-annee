@@ -1,5 +1,7 @@
 #include "../labyrinthe/afficher_laby.h"
 #include "algo1.h"
+#include "bfs.h"
+#include "queue.h"
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>
 #include <SDL2/SDL_ttf.h>
@@ -9,8 +11,6 @@
 #include <time.h>
 
 #define TILE_SIZE 96
-
-#define MAX_SIZE 100
 
 #define haut 1
 #define droite 2
@@ -158,7 +158,7 @@ void afficher_connaissance(SDL_Renderer *renderer,
 void mettre_a_jour_connaissance(int x, int y,
                                 bool connaissance[HEIGHT][WIDTH]) {
   connaissance[y][x] = true;
-  const int dx[] = {1, 0, -1, 0};
+  /*const int dx[] = {1, 0, -1, 0};
   const int dy[] = {0, 1, 0, -1};
 
   for (int i = 0; i < 4; i++) {
@@ -167,7 +167,7 @@ void mettre_a_jour_connaissance(int x, int y,
     if (nx >= 0 && nx < WIDTH && ny >= 0 && ny < HEIGHT) {
       connaissance[ny][nx] = true;
     }
-  }
+  }*/
 }
 
 int main() {
@@ -192,9 +192,7 @@ int main() {
   const int dx[] = {1, 0, -1, 0};
   const int dy[] = {0, 1, 0, -1};
   const int directionValues[] = {4, 2, 1, 8};
-  int laby[MAX_SIZE][MAX_SIZE];
-  int distance[MAX_SIZE][MAX_SIZE];
-  bool visited[MAX_SIZE][MAX_SIZE];
+  int laby[HEIGHT * WIDTH];
   int mat[HEIGHT][WIDTH];
   remplir_matrice(mat);
   char txt[2 * HEIGHT + 1][2 * WIDTH + 1];
@@ -214,7 +212,7 @@ int main() {
 
   for (int i = 0; i < HEIGHT; i++) {
     for (int j = 0; j < WIDTH; j++) {
-      laby[i][j] = mat[i][j];
+      laby[i * HEIGHT + j] = mat[i][j];
     }
   }
 
@@ -223,9 +221,10 @@ int main() {
 
   int chemin_noeud[HEIGHT * WIDTH * 2];
   int taille_chemin_noeud;
+  int matrice[HEIGHT * WIDTH] = {0};
 
-  algo1(laby, distance, visited, start, dest, dx, dy, directionValues,
-        chemin_noeud, &taille_chemin_noeud);
+  algo1(laby, matrice, start, dest, dx, dy, directionValues, chemin_noeud,
+        &taille_chemin_noeud);
 
   int indice_pas = 0; // Position du joueur dans le chemin
 
@@ -354,17 +353,18 @@ int main() {
         destY = destination % WIDTH;
         Point dest = {destX, destY};
 
-        algo1(laby, distance, visited, start, dest, dx, dy, directionValues,
-              chemin_noeud, &taille_chemin_noeud);
+        algo1(laby, matrice, start, dest, dx, dy, directionValues, chemin_noeud,
+              &taille_chemin_noeud);
 
         indice_pas = 0;
       }
     }
-    afficher_fruit(renderer, fruit_texture, destination);
+
     afficher_joueur(renderer, joueur_texture, noeud_joueur, current_frame);
 
     // Affiche la couche noire pour les zones non découvertes
     afficher_connaissance(renderer, connaissance);
+    afficher_fruit(renderer, fruit_texture, destination);
 
     SDL_RenderPresent(renderer);
   }
