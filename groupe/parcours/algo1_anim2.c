@@ -200,7 +200,7 @@ int main() {
 
   int nb_aretes;
 
-  crea_laby(txt, aretes, &nb_aretes, mat, &destination, 0, 0, &x_sortie_laby,
+  crea_laby(txt, aretes, &nb_aretes, mat, &destination, 1, 0.5, &x_sortie_laby,
             &y_sortie_laby);
 
   int destX, destY;
