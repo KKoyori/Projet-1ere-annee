@@ -34,6 +34,14 @@ typedef struct
 
 Coin coins[NUM_COINS];
 
+int pickup_px[NUM_COINS] = {0};     // position x (case)
+int pickup_py[NUM_COINS] = {0};     // position y (case)
+int pickup_frame[NUM_COINS] = {0};  // frame courante 0‑5
+int pickup_active[NUM_COINS] = {0}; // 0 = libre, 1 = anim en cours
+
+const Uint32 PICKUP_DELAY = 80;
+int coins_collected = 0;
+
 int attaque_en_cours = 0;
 Uint32 debut_attaque = 0;
 
@@ -307,6 +315,21 @@ int main()
     Uint32 lastTime_pieces = SDL_GetTicks();
     Uint32 animDelay_pieces = 100;
 
+    SDL_Texture *pickupTexture = IMG_LoadTexture(renderer, "coin_pickup_anim_strip_6.png");
+    if (!pickupTexture)
+    {
+        SDL_Log("Erreur chargement pickup : %s", SDL_GetError());
+    }
+
+    SDL_Rect pickupSrc[6];
+    for (int i = 0; i < 6; ++i)
+    {
+        pickupSrc[i].x = i * frameWidth; // 8 px comme la piece
+        pickupSrc[i].y = 0;
+        pickupSrc[i].w = frameWidth;
+        pickupSrc[i].h = frameHeight;
+    }
+
     while (!quit)
     {
         Uint32 now = SDL_GetTicks();
@@ -500,6 +523,32 @@ int main()
                 en_mouvement = 0;
                 last_move_time = now;
 
+                for (int i = 0; i < NUM_COINS; ++i)
+                {
+                    if (coins[i].alive &&
+                        coins[i].cx == (int)joueur_x &&
+                        coins[i].cy == (int)joueur_y)
+                    {
+                        coins[i].alive = 0; // plus affichée
+                        coins_collected++;  // on ramasse
+
+                        /* alloue un slot d'anim pickup */
+                        for (int k = 0; k < NUM_COINS; ++k)
+                        {
+                            if (!pickup_active[k])
+                            {
+                                pickup_px[k] = coins[i].cx;
+                                pickup_py[k] = coins[i].cy;
+                                pickup_frame[k] = 0;
+                                pickup_active[k] = 1;
+                                /* tu peux incrémenter le score ici */
+                                break;
+                            }
+                        }
+                        break; // une seule pièce par case
+                    }
+                }
+
                 if (buffer_actif)
                 {
                     buffer_actif = 0;
@@ -554,6 +603,21 @@ int main()
         {
             current_frame = (current_frame + 1) % FRAME_COUNT;
             last_frame_time = now;
+        }
+
+        static Uint32 last_pickup_tick = 0;
+        if (now - last_pickup_tick >= PICKUP_DELAY)
+        {
+            last_pickup_tick = now;
+            for (int k = 0; k < NUM_COINS; ++k)
+            {
+                if (pickup_active[k])
+                {
+                    pickup_frame[k]++;
+                    if (pickup_frame[k] >= 6) // 6 frames = fini
+                        pickup_active[k] = 0;
+                }
+            }
         }
 
         // Rendu
@@ -611,6 +675,50 @@ int main()
                 SDL_RenderCopy(renderer, coinTexture, &srcRects[frame_pieces], &destRect);
             }
         }
+
+        for (int k = 0; k < NUM_COINS; ++k)
+        {
+            if (!pickup_active[k])
+                continue;
+
+            int coin_size = TILE_SIZE / 3;
+            int offset = (TILE_SIZE - coin_size) / 2;
+
+            int x = pickup_px[k] * TILE_SIZE + offset;
+            int y = pickup_py[k] * TILE_SIZE + offset;
+
+            SDL_Rect dest = {x, y, coin_size, coin_size};
+            SDL_RenderCopy(renderer,
+                           pickupTexture,
+                           &pickupSrc[pickup_frame[k]],
+                           &dest);
+        }
+
+        int hud_size = 24; // 24 px × 24 px ‑ ajustable
+        SDL_Rect hudCoin = {10, 10, hud_size, hud_size};
+
+        SDL_RenderCopy(renderer,
+                       coinTexture,
+                       &srcRects[frame_pieces], // même frame_pieces que les pièces
+                       &hudCoin);
+
+        char txt[32];
+        snprintf(txt, sizeof txt, "%d", coins_collected);
+
+        /* couleur blanche */
+        SDL_Color white = {255, 255, 255, 255};
+
+        /* on rend le texte à chaque frame (simple, suffisant ici) */
+        SDL_Surface *surf = TTF_RenderText_Blended(font, txt, white);
+        SDL_Texture *tex = SDL_CreateTextureFromSurface(renderer, surf);
+
+        int tw = surf->w, th = surf->h;
+        SDL_FreeSurface(surf);
+
+        int spacing = 4; // ecart entre texte et pieces
+        SDL_Rect dst = {10 + hud_size + spacing, 10, tw, th};
+        SDL_RenderCopy(renderer, tex, NULL, &dst);
+        SDL_DestroyTexture(tex);
 
         SDL_RenderPresent(renderer);
     }
