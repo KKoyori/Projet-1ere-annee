@@ -5,8 +5,8 @@
 #include <stdlib.h>
 #include <time.h>
 
-#define WIDTH 15  // Largeur du labyrinthe
-#define HEIGHT 15 // Hauteur du labyrinthe
+#define WIDTH 10  // Largeur du labyrinthe
+#define HEIGHT 10 // Hauteur du labyrinthe
 
 #define haut 1
 #define droite 2
