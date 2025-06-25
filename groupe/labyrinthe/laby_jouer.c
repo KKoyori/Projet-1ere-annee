@@ -60,6 +60,7 @@ SDL_RendererFlip atk_flip = SDL_FLIP_NONE;
 
 float bird_x, bird_y;
 float bird_dx, bird_dy;
+int bird_node;
 int bird_flying = 0;
 int bird_current_frame = 0;
 int bird_direction = 0;
@@ -156,21 +157,26 @@ void init_bird_position()
     {
     case 0:
         bird_x = 0;
-        bird_y = rand() % (HEIGHT * TILE_SIZE);
+        bird_y = (rand() % HEIGHT) * TILE_SIZE; // random case, puis * taille case
         break;
     case 1:
-        bird_x = WIDTH * TILE_SIZE - TILE_SIZE;
-        bird_y = rand() % (HEIGHT * TILE_SIZE);
+        bird_x = (WIDTH - 1) * TILE_SIZE;
+        bird_y = (rand() % HEIGHT) * TILE_SIZE;
         break;
     case 2:
-        bird_x = rand() % (WIDTH * TILE_SIZE);
+        bird_x = (rand() % WIDTH) * TILE_SIZE;
         bird_y = 0;
         break;
     case 3:
-        bird_x = rand() % (WIDTH * TILE_SIZE);
-        bird_y = HEIGHT * TILE_SIZE - TILE_SIZE;
+        bird_x = (rand() % WIDTH) * TILE_SIZE;
+        bird_y = (HEIGHT - 1) * TILE_SIZE;
         break;
     }
+
+    int case_x = bird_x / TILE_SIZE;
+    int case_y = bird_y / TILE_SIZE;
+    bird_node = case_y * WIDTH + case_x;
+
     bird_dx = 0;
     bird_dy = 0;
     bird_flying = 0;
@@ -180,8 +186,8 @@ void init_bird_position()
 
 void bird_fly_to_random_point()
 {
-    int dest_x = rand() % (WIDTH * TILE_SIZE);
-    int dest_y = rand() % (HEIGHT * TILE_SIZE);
+    int dest_x = (rand() % WIDTH) * TILE_SIZE; // générer coordonnée alignée à la grille
+    int dest_y = (rand() % HEIGHT) * TILE_SIZE;
 
     float dx = dest_x - bird_x;
     float dy = dest_y - bird_y;
@@ -189,6 +195,12 @@ void bird_fly_to_random_point()
 
     bird_dx = dx / distance * BIRD_SPEED;
     bird_dy = dy / distance * BIRD_SPEED;
+
+    // Conversion pixels -> cases
+    int case_x = bird_x / TILE_SIZE;
+    int case_y = bird_y / TILE_SIZE;
+    bird_node = case_y * WIDTH + case_x;
+
     bird_flying = 1;
 
     // Déterminer direction de vol
@@ -619,6 +631,10 @@ int main()
                     bird_y = (rand() % HEIGHT) * TILE_SIZE;
                     break;
                 }
+
+                int case_x = bird_x / TILE_SIZE;
+                int case_y = bird_y / TILE_SIZE;
+                bird_node = case_y * WIDTH + case_x;
             }
         }
         else if (bird_landed)
@@ -781,6 +797,13 @@ int main()
         {
             x_affiche = joueur_x * TILE_SIZE;
             y_affiche = joueur_y * TILE_SIZE;
+        }
+        printf("%d ||| %d\n", bird_node, noeud_joueur);
+
+        if (bird_node == noeud_joueur && bird_landed == 1)
+        {
+            bird_landed = 0;
+            bird_fly_to_random_point(); // redécolle
         }
 
         // Animation sprite
