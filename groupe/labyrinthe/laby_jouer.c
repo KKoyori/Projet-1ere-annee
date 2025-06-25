@@ -24,9 +24,18 @@
 #define ATTACK_FRAME_H 16
 #define ATTACK_DURATION_MS 200
 
+#define NUM_COINS 10
+
+typedef struct
+{
+    int cx, cy;
+    int alive;
+} Coin;
+
+Coin coins[NUM_COINS];
+
 int attaque_en_cours = 0;
 Uint32 debut_attaque = 0;
-SDL_Texture *attack_texture = NULL;
 
 int atk_dx = 1, atk_dy = 0; /* vecteur de l’effet (1,0)=droite) */
 double atk_angle = 0.0;     /* rotation en degrés            */
@@ -137,6 +146,37 @@ int main()
     cible_x = joueur_x;
     cible_y = joueur_y;
 
+    int placed = 0;
+    while (placed < NUM_COINS)
+    {
+        int idx = rand() % (WIDTH * HEIGHT);
+        int cx = idx % WIDTH;
+        int cy = idx / WIDTH;
+
+        // c ase libre
+        if (matrice[cy][cx] != 0)
+            continue;
+
+        // pas sur le joueur et pas la ou ya deja piece
+        if (cx == (int)joueur_x && cy == (int)joueur_y)
+            continue;
+
+        int dupe = 0;
+        for (int k = 0; k < placed; ++k)
+            if (coins[k].cx == cx && coins[k].cy == cy)
+            {
+                dupe = 1;
+                break;
+            }
+        if (dupe)
+            continue;
+
+        coins[placed].cx = cx;
+        coins[placed].cy = cy;
+        coins[placed].alive = 1;
+        ++placed;
+    }
+
     int orientation = 1;
 
     int annulation_mouvement = 0;
@@ -226,7 +266,26 @@ int main()
         return 1;
     }
 
-    attack_texture = IMG_LoadTexture(renderer, "sword_effect.png");
+    SDL_Texture *coinTexture = IMG_LoadTexture(renderer, "coin_anim_strip_6.png");
+    if (!coinTexture)
+    {
+        SDL_Log("Erreur chargement texture : %s", SDL_GetError());
+    }
+
+    int frameWidth = 8;
+    int frameHeight = 8;
+    int numFrames = 6;
+
+    SDL_Rect srcRects[6];
+    for (int i = 0; i < numFrames; ++i)
+    {
+        srcRects[i].x = i * frameWidth;
+        srcRects[i].y = 0;
+        srcRects[i].w = frameWidth;
+        srcRects[i].h = frameHeight;
+    }
+
+    SDL_Texture *attack_texture = IMG_LoadTexture(renderer, "sword_effect.png");
     if (!attack_texture)
     {
         printf("Erreur sword_effect : %s\n", IMG_GetError());
@@ -243,6 +302,10 @@ int main()
     int quit = 0;
     int dx = 0, dy = 0;
     Uint32 last_move_time = SDL_GetTicks();
+
+    int frame_pieces = 0;
+    Uint32 lastTime_pieces = SDL_GetTicks();
+    Uint32 animDelay_pieces = 100;
 
     while (!quit)
     {
@@ -524,6 +587,28 @@ int main()
                 SDL_RenderCopyEx(renderer, attack_texture,
                                  &src, &dst,
                                  atk_angle, NULL, atk_flip);
+            }
+        }
+
+        Uint32 currentTime = SDL_GetTicks();
+        if (currentTime > lastTime_pieces + animDelay_pieces)
+        {
+            frame_pieces = (frame_pieces + 1) % numFrames;
+            lastTime_pieces = currentTime;
+        }
+
+        for (int i = 0; i < NUM_COINS; ++i)
+        {
+            if (coins[i].alive)
+            {
+                int coin_size = TILE_SIZE / 3;            // 32 px si TILE_SIZE = 96
+                int offset = (TILE_SIZE - coin_size) / 2; // MOITIÉ de l’espace libre
+
+                int x = coins[i].cx * TILE_SIZE + offset;
+                int y = coins[i].cy * TILE_SIZE + offset;
+
+                SDL_Rect destRect = {x, y, coin_size, coin_size};
+                SDL_RenderCopy(renderer, coinTexture, &srcRects[frame_pieces], &destRect);
             }
         }
 
