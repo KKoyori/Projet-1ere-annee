@@ -265,6 +265,27 @@ void afficher_fantome(SDL_Renderer *r, SDL_Texture *tex,
     SDL_RenderCopyF(r, tex, &src, &dst);
 }
 
+void afficher_gobelin(SDL_Renderer *r, SDL_Texture *tex,
+                      int frame, float px, float py)
+{
+    // On limite frame dans [0..7]
+    frame = frame % NB_FRAMES_GOBELIN;
+
+    SDL_Rect src = {
+        frame * GOBELIN_WIDTH,
+        3 * GOBELIN_HEIGHT, // choix sprite
+        GOBELIN_WIDTH,
+        GOBELIN_HEIGHT};
+
+    SDL_FRect dst = {
+        px + (TILE_SIZE - GOBELIN_WIDTH * GOBELIN_SCALE) / 2.f,
+        py + (TILE_SIZE - GOBELIN_HEIGHT * GOBELIN_SCALE) / 2.f,
+        GOBELIN_WIDTH * GOBELIN_SCALE,
+        GOBELIN_HEIGHT * GOBELIN_SCALE};
+
+    SDL_RenderCopyF(r, tex, &src, &dst);
+}
+
 void afficher_ecran_victoire(SDL_Renderer *renderer, TTF_Font *font)
 {
     if (!font)

@@ -49,6 +49,12 @@
 
 #define TILE_SIZE_LADDER 16
 
+#define GOBELIN_WIDTH 64
+#define GOBELIN_HEIGHT 64
+#define GOBELIN_SCALE 2
+#define NB_FRAMES_GOBELIN 8
+#define GOBELIN_MOVE_DURATION 100
+
 typedef struct
 {
     int cx, cy;

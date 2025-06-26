@@ -35,6 +35,13 @@ int main()
     int buffer_actif = 0;
 
     float fantome_x, fantome_y;
+    float gobelin_x, gobelin_y;
+
+    do
+    {
+        gobelin_x = rand() % WIDTH;
+        gobelin_y = rand() % HEIGHT;
+    } while (gobelin_x == joueur_x && gobelin_y == joueur_y);
 
     int fantome_en_mouvement = 0;
     Uint32 fantome_move_start = 0;
@@ -43,6 +50,8 @@ int main()
     float f_target_px, f_target_py; /* position pixel d’arrivée */
 
     float f_target_x, f_target_y;
+
+    float gobelin_target_x, gobelin_target_y;
 
     // Génération du labyrinthe
     remplir_matrice(matrice);
@@ -226,6 +235,12 @@ int main()
         SDL_Log("Erreur chargement cloud : %s", SDL_GetError());
     }
 
+    SDL_Texture *texture_gobelin = IMG_LoadTexture(renderer, "gobelin.png");
+    if (!texture_clouds)
+    {
+        SDL_Log("Erreur chargement gobelin : %s", SDL_GetError());
+    }
+
     Cloud nuages[4];
     for (int i = 0; i < 4; i++)
     {
@@ -250,6 +265,10 @@ int main()
     int frame_fantome = 0;
     Uint32 lastTime_fantome = SDL_GetTicks();
     Uint32 animDelay_fantome = 100;
+
+    int frame_gobelin = 0;
+    Uint32 lastTime_gobelin = SDL_GetTicks();
+    Uint32 animDelay_gobelin = 100;
 
     SDL_Texture *attack_texture = IMG_LoadTexture(renderer, "sword_effect.png");
     if (!attack_texture)
@@ -287,11 +306,16 @@ int main()
         pickupSrc[i].w = frameWidth;
         pickupSrc[i].h = frameHeight;
     }
+    Point p;
+    p.x = gobelin_x;
+    p.y = gobelin_y;
 
     int chemin_fantome[HEIGHT * WIDTH * 2];
     int taille_chemin_fantome = 0;
     int index_chemin_fantome = 1; // commence à 1 car 0 = position actuelle
     int labyInt1D[MAX_SIZE * MAX_SIZE];
+    int taille_chemin_ennemi = 0;
+    int chemin_gobelin[HEIGHT * WIDTH * 2];
     for (int i = 0; i < HEIGHT; i++)
     {
         for (int j = 0; j < WIDTH; j++)
@@ -301,6 +325,9 @@ int main()
     }
     algo2(labyInt1D, WIDTH, HEIGHT, joueur_x, joueur_y, sortie_y, sortie_x,
           chemin_fantome, &taille_chemin_fantome);
+
+    algo1(labyInt1D, (int *)matrice, startE, destJoueur, dx, dy,
+          directionValues, chemin_noeud_ennemi, &taille_chemin_ennemi);
 
     Uint32 last_move_fantome = 0;
     Uint32 delay_fantome = 0; // tps entre chaque deplacement
