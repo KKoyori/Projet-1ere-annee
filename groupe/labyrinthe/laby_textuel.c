@@ -92,6 +92,13 @@ void affichage_jeu(char laby[2 * HEIGHT + 1][2 * WIDTH + 1]) {
 
   printlabytextuel(laby);
 
+  printf("\n");
+
+  if (nbTourJoueurEtourdi > 0) {
+    printf("Vous êtes sonné et ne pouvez pas bouger pendant %d tour(s).\n",
+           nbTourJoueurEtourdi);
+  }
+
   // Affichage des pièces
   printf("Vie restante : %d\n", nbVies);
   if (nbPieces == 0) {
@@ -388,12 +395,10 @@ int main() {
           coord_ennemi_y == coord_joueur_y) {
         printf("L'ennemi vous a attrapé !\n");
         nbVies--;
-        nbTourJoueurEtourdi = 3; // 2 tours sans déplacement
+        nbTourJoueurEtourdi = 3; // Tours sans déplacement
         ennemiEstMort = 1;
         spawn_ennemi_aléatoirement(laby);
         ennemiEstMort = 0;
-
-        printf("Il vous reste %d vies.\n", nbVies);
 
         if (nbVies <= 0) {
           joueurEstMort = 1;
