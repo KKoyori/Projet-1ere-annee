@@ -68,7 +68,7 @@ void algo2(int *maze, int width, int height, int startX, int startY, int destX,
 
     if (pointCourant.x == destX && pointCourant.y == destY) {
       printf("Destination atteinte : (%d, %d)\n", destX, destY);
-      chemin_noeud[taille] = noeudCourant.x * WIDTH + noeudCourant.y;
+      chemin_noeud[taille] = pointCourant.x * WIDTH + pointCourant.y;
       taille++;
       break;
     }
