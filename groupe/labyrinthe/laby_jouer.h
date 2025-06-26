@@ -42,7 +42,7 @@
 #define FANTOME_HEIGHT 32
 #define FANTOME_SCALE 2
 #define NB_FRAMES 8
-#define FANTOME_MOVE_DURATION 100
+#define FANTOME_MOVE_DURATION 800
 
 #define CLOUD_HEIGHT 45
 #define CLOUD_WIDTH 100
@@ -55,9 +55,6 @@
 #define GOBELIN_SCALE 2
 #define NB_FRAMES_GOBELIN 8
 #define GOBELIN_MOVE_DURATION 100
-
-typedef Point (*Transformation)(Point z_p, Point z0, double theta_max,
-                                double d0, double d1, double dmax);
 
 typedef struct {
   int cx, cy;
@@ -75,6 +72,15 @@ typedef struct {
   Uint32 *pixels;
   SDL_PixelFormat *format;
 } Image;
+
+typedef struct {
+  float x;
+  float y;
+} PointComplexe;
+
+typedef PointComplexe (*Transformation)(PointComplexe z_p, PointComplexe z0,
+                                        double theta_max, double d0, double d1,
+                                        double dmax);
 
 extern Coin coins[NUM_COINS];
 
@@ -127,15 +133,18 @@ void afficher_ecran_defaite(SDL_Renderer *renderer, TTF_Font *font);
 void afficher_gobelin(SDL_Renderer *r, SDL_Texture *tex, int frame, float px,
                       float py);
 Image gen_image(int largeur, int hauteur, SDL_PixelFormat *format);
-Point rotation_classique(Point z_p, Point z0, double theta_max, double d0,
-                         double d1, double dmax);
-Point rotation_inverse(Point z_p, Point z0, double theta_max, double d0,
-                       double d1, double dmax);
-void applique_transformation(Image originale, Image destination, Point z0,
-                             Transformation transformation, double theta_max,
-                             double d0, double d1, double dmax,
-                             Uint32 couleur_defaut);
-void rotate_window(SDL_Renderer *renderer, int largeur, int hauteur, Point *z0,
-                   Transformation transformation, double theta_max, double d0,
-                   double d1, double dmax, Uint32 couleur_defaut);
+PointComplexe rotation_classique(PointComplexe z_p, PointComplexe z0,
+                                 double theta_max, double d0, double d1,
+                                 double dmax);
+PointComplexe rotation_inverse(PointComplexe z_p, PointComplexe z0,
+                               double theta_max, double d0, double d1,
+                               double dmax);
+void applique_transformation(Image originale, Image destination,
+                             PointComplexe z0, Transformation transformation,
+                             double theta_max, double d0, double d1,
+                             double dmax, Uint32 couleur_defaut);
+void rotate_window(SDL_Renderer *renderer, int largeur, int hauteur,
+                   PointComplexe *z0, Transformation transformation,
+                   double theta_max, double d0, double d1, double dmax,
+                   Uint32 couleur_defaut);
 #endif

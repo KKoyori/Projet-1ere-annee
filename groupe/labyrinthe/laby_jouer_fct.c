@@ -351,12 +351,13 @@ Image gen_image(int largeur, int hauteur, SDL_PixelFormat *format) {
   return img;
 }
 
-Point rotation_classique(Point z_p, Point z0, double theta_max, double d0,
-                         double d1, double dmax) {
+PointComplexe rotation_classique(PointComplexe z_p, PointComplexe z0,
+                                 double theta_max, double d0, double d1,
+                                 double dmax) {
   double dx = z_p.x - z0.x;
   double dy = z_p.y - z0.y;
   double mod_z = sqrt(dx * dx + dy * dy);
-  Point z = z_p;
+  PointComplexe z = z_p;
 
   if (mod_z > d0) {
     double angle = 0;
@@ -375,12 +376,13 @@ Point rotation_classique(Point z_p, Point z0, double theta_max, double d0,
   return z;
 }
 
-Point rotation_inverse(Point z_p, Point z0, double theta_max, double d0,
-                       double d1, double dmax) {
+PointComplexe rotation_inverse(PointComplexe z_p, PointComplexe z0,
+                               double theta_max, double d0, double d1,
+                               double dmax) {
   double dx = z_p.x - z0.x;
   double dy = z_p.y - z0.y;
   double mod_z = sqrt(dx * dx + dy * dy);
-  Point z = z_p;
+  PointComplexe z = z_p;
 
   if (mod_z > d0) {
     double angle = 0;
@@ -399,30 +401,38 @@ Point rotation_inverse(Point z_p, Point z0, double theta_max, double d0,
   return z;
 }
 
-void applique_transformation(Image originale, Image destination, Point z0,
-                             Transformation transformation, double theta_max,
-                             double d0, double d1, double dmax,
-                             Uint32 couleur_defaut) {
+void applique_transformation(Image originale, Image destination,
+                             PointComplexe z0, Transformation transformation,
+                             double theta_max, double d0, double d1,
+                             double dmax, Uint32 couleur_defaut) {
+  /*Image originale;
+  originale.pixels = malloc(sizeof(Uint32) * origi.largeur * origi.hauteur);
+
+  memcpy(originale.pixels, origi.pixels,
+         origi.largeur * origi.hauteur * sizeof(Uint32));*/
   for (int i = 0; i < destination.hauteur; i++) {
     for (int j = 0; j < destination.largeur; j++) {
-      // Conversion indices (i, j) en point complexe z_p
-      Point z_p = {
+      // (i,j) -> z
+      PointComplexe z_p = {
           .x = j + 0.5,
-          .y = destination.hauteur - i - 0.5,
+          .y = destination.hauteur * 1.0 - i - 0.5,
       };
 
-      // Appliquer la transformation personnalisée
-      Point z = transformation(z_p, z0, theta_max, d0, d1, dmax);
-
-      // Conversion coordonnées complexes z en indices (u, v)
+      // transformation
+      PointComplexe z = transformation(z_p, z0, theta_max, d0, d1, dmax);
+      // Point z;
+      // z.x = z.x;
+      // z.y = z.y + 1;
+      // z -> (u,v)
       int u = (int)(originale.hauteur - z.y);
       int v = (int)(z.x);
-
-      // Vérification des limites pour éviter les bordures noires
+      // u = i;
+      // v = j;
+      // vérification des limites pour éviter les bordures noires
       u = SDL_clamp(u, 0, originale.hauteur - 1);
       v = SDL_clamp(v, 0, originale.largeur - 1);
 
-      // Copier le pixel transformé dans l'image destination
+      // copie du pixel transformé dans l'image destination
       if (u >= 0 && u < originale.hauteur && v >= 0 && v < originale.largeur) {
         destination.pixels[i * destination.largeur + j] =
             originale.pixels[u * originale.largeur + v];
@@ -433,9 +443,10 @@ void applique_transformation(Image originale, Image destination, Point z0,
   }
 }
 
-void rotate_window(SDL_Renderer *renderer, int largeur, int hauteur, Point *z0,
-                   Transformation transformation, double theta_max, double d0,
-                   double d1, double dmax, Uint32 couleur_defaut) {
+void rotate_window(SDL_Renderer *renderer, int largeur, int hauteur,
+                   PointComplexe *z0, Transformation transformation,
+                   double theta_max, double d0, double d1, double dmax,
+                   Uint32 couleur_defaut) {
   SDL_bool running = SDL_TRUE;
 
   Uint32 start_time = SDL_GetTicks(); // Temps de départ en millisecondes
