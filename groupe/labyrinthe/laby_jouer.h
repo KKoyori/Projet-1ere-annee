@@ -2,14 +2,15 @@
 #define LABY_GAME_H
 
 #include "../parcours/a_star.h"
+#include "../parcours/algo2.h"
 #include "../parcours/bfs.h"
 #include "../parcours/dijkstra.h"
 #include "../parcours/fisher-yate.h"
-#include "../parcours/algo2.h"
 #include "afficher_laby.h"
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>
 #include <SDL2/SDL_ttf.h>
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
@@ -55,11 +56,25 @@
 #define NB_FRAMES_GOBELIN 8
 #define GOBELIN_MOVE_DURATION 100
 
-typedef struct
-{
-    int cx, cy;
-    int alive;
+typedef Point (*Transformation)(Point z_p, Point z0, double theta_max,
+                                double d0, double d1, double dmax);
+
+typedef struct {
+  int cx, cy;
+  int alive;
 } Coin;
+
+typedef struct {
+  int x, y;
+  int alive;
+} Champi;
+
+typedef struct {
+  int largeur;
+  int hauteur;
+  Uint32 *pixels;
+  SDL_PixelFormat *format;
+} Image;
 
 extern Coin coins[NUM_COINS];
 
@@ -82,23 +97,21 @@ extern uint32_t bird_last_frame_time, bird_disappear_time, bird_land_time;
 extern int bird_landed, bird_waiting_respawn;
 extern const Uint32 PICKUP_DELAY;
 
-typedef struct
-{
-    float cloud_x, cloud_y;
-    float cloud_speed;
+typedef struct {
+  float cloud_x, cloud_y;
+  float cloud_speed;
 } Cloud;
 
 SDL_Texture *charger_textures(SDL_Renderer *r, const char *file);
 SDL_Color get_gradient_color(int value, int max);
 
 /* nuages */
-void afficher_nuage(SDL_Renderer *r, SDL_Texture *t,
-                    int frame, const Cloud *n);
+void afficher_nuage(SDL_Renderer *r, SDL_Texture *t, int frame, const Cloud *n);
 void update_nuage(Cloud *n, float dt, int screen_w_px);
 
 /* joueur */
-void afficher_joueur(SDL_Renderer *r, SDL_Texture *t,
-                     float x, float y, int frame, int orient);
+void afficher_joueur(SDL_Renderer *r, SDL_Texture *t, float x, float y,
+                     int frame, int orient);
 void start_attack(int dx, int dy, Uint32 now);
 
 /* oiseau */
@@ -107,10 +120,22 @@ void bird_fly_to_random_point(void);
 void afficher_bird(SDL_Renderer *r, SDL_Texture *t);
 
 /* fantôme */
-void afficher_fantome(SDL_Renderer *r, SDL_Texture *tex,
-                      int frame, float px, float py);
+void afficher_fantome(SDL_Renderer *r, SDL_Texture *tex, int frame, float px,
+                      float py);
 void afficher_ecran_victoire(SDL_Renderer *renderer, TTF_Font *font);
 void afficher_ecran_defaite(SDL_Renderer *renderer, TTF_Font *font);
-void afficher_gobelin(SDL_Renderer *r, SDL_Texture *tex,
-                      int frame, float px, float py);
+void afficher_gobelin(SDL_Renderer *r, SDL_Texture *tex, int frame, float px,
+                      float py);
+Image gen_image(int largeur, int hauteur, SDL_PixelFormat *format);
+Point rotation_classique(Point z_p, Point z0, double theta_max, double d0,
+                         double d1, double dmax);
+Point rotation_inverse(Point z_p, Point z0, double theta_max, double d0,
+                       double d1, double dmax);
+void applique_transformation(Image originale, Image destination, Point z0,
+                             Transformation transformation, double theta_max,
+                             double d0, double d1, double dmax,
+                             Uint32 couleur_defaut);
+void rotate_window(SDL_Renderer *renderer, int largeur, int hauteur, Point *z0,
+                   Transformation transformation, double theta_max, double d0,
+                   double d1, double dmax, Uint32 couleur_defaut);
 #endif

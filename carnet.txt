@@ -416,6 +416,22 @@ Nous avons ensemble factorisé et réorganisé notre code pour qu'il soit plus c
 -- Maxime :
 - algo1 pas fonctionnel : correction de l'algo pour qu'il prenne le bon chemin (il faisait un bfs normal..)
 
+-- Lucas : 
+- mise en place d'un oiseau pour rajouter une couche visuelles
+- interaction avec l'oiseau : si l'on se trouve dans la même case il décole
+- l'oiseau se déplace aléaoirement et respawn en 8 secondes
+- mise en place de l'animation de l'oiseau
+- mise en place des attaques du joueur
+- le joueur peut ataquer avec zqsd
+- mise en place du systeme de pieces en SDL
+- mise en place du ramassage de pièces 
+- mise en place du compteur de pièces
+
+-- difficultés : 
+- les intéractions avec l'oiseau était parfois compliqué à gérer avec le joueur
+
+Globalement nous commençons à avoir un labyrinthe avec quelques détails, les déplacements sont fluides.
+Les algorithmes sont prêts.
 
 # Après-midi :
 
@@ -424,7 +440,33 @@ réponses :
 - améliorations possibles, mais ok
 - faire une sortie du labyrinthe random et qu'elle ne soit pas toujours sur les côtés, sinon l'algo2 n'est pas le plus approprié pour ce type de recherche de sortie. (algo de la main droite)
 
+
 -- Maxime :
 - animation 1 algo1
 - animation 2 algo1
 - animation algo2
+
+-- Lucas :
+- corrections de bugs avec l'oiseau
+- mise en place du sprite fantôme
+- mise en place de nuages
+- animations fantômes
+- le fantôme utilise l'algo 2 et fait la course contre le joueur
+- animations nuages
+- les nuages spawnent à gauche et à une hauteur aléatoire dans la map 
+
+
+--- Jeudi 26 Juin 2025 ---
+
+# Matin :
+
+-- Lucas :
+- réglage de l'opacité des nuages
+- réglage sur le sprite du fantôme
+- mise en place d'une sortie fonctionnelle avec le sprite d'une échelle
+- mise en d'un écran de victoire et de défaite
+- victoire si le joueur est sur la case de l'échelle (sortie)
+- défaite si le fantôme est sur la case de l'échelle (sortie) avant le joueur
+- réglage de la vitesse du fantôme pour que le jeu soit plus difficile
+- mise en place d'un sprite ennemi (gobelin)
+
