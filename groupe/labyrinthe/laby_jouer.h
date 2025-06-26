@@ -129,6 +129,8 @@ void afficher_gobelin(SDL_Renderer *r, SDL_Texture *tex, int frame, float px,
 Image gen_image(int largeur, int hauteur, SDL_PixelFormat *format);
 Point rotation_classique(Point z_p, Point z0, double theta_max, double d0,
                          double d1, double dmax);
+Point rotation_inverse(Point z_p, Point z0, double theta_max, double d0,
+                       double d1, double dmax);
 void applique_transformation(Image originale, Image destination, Point z0,
                              Transformation transformation, double theta_max,
                              double d0, double d1, double dmax,

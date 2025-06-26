@@ -750,6 +750,8 @@ int main() {
 
       rotate_window(renderer, 800, 800, &z0, rotation_classique, M_PI / 64, d0,
                     d1, dmax, couleur_defaut);
+      rotate_window(renderer, 800, 800, &z0, rotation_inverse, M_PI / 64, d0,
+                    d1, dmax, couleur_defaut);
     }
 
     if ((int)fantome_x == (int)sortie_x && (int)fantome_y == (int)sortie_y) {

@@ -375,6 +375,30 @@ Point rotation_classique(Point z_p, Point z0, double theta_max, double d0,
   return z;
 }
 
+Point rotation_inverse(Point z_p, Point z0, double theta_max, double d0,
+                       double d1, double dmax) {
+  double dx = z_p.x - z0.x;
+  double dy = z_p.y - z0.y;
+  double mod_z = sqrt(dx * dx + dy * dy);
+  Point z = z_p;
+
+  if (mod_z > d0) {
+    double angle = 0;
+    if (mod_z <= dmax) {
+      angle = theta_max / (dmax - d0) * (mod_z - d0);
+    } else if (mod_z <= d1) {
+      angle = theta_max + theta_max / (d1 - dmax) * (mod_z - dmax);
+    }
+
+    double x = z_p.x - z0.x;
+    double y = z_p.y - z0.y;
+    z.x = cos(angle) * x - sin(angle) * y + z0.x;
+    z.y = sin(angle) * x + cos(angle) * y + z0.y;
+  }
+
+  return z;
+}
+
 void applique_transformation(Image originale, Image destination, Point z0,
                              Transformation transformation, double theta_max,
                              double d0, double d1, double dmax,
@@ -415,7 +439,7 @@ void rotate_window(SDL_Renderer *renderer, int largeur, int hauteur, Point *z0,
   SDL_bool running = SDL_TRUE;
 
   Uint32 start_time = SDL_GetTicks(); // Temps de départ en millisecondes
-  Uint32 duration = 5000; // Durée de la transformation en millisecondes
+  Uint32 duration = 4000; // Durée de la transformation en millisecondes
 
   // Créer une surface pour capturer le rendu actuel
   Uint32 *pixels = (Uint32 *)malloc(largeur * hauteur * sizeof(Uint32));
