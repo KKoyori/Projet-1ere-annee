@@ -14,12 +14,20 @@
 #include <stdlib.h>
 #include <time.h>
 
+int gobelin_en_mouvement = 0;
+Uint32 gobelin_move_start = 0;
+float gobelin_start_px, gobelin_start_py;
+float gobelin_target_px, gobelin_target_py;
+int gobelin_target_x, gobelin_target_y;
+float gobelin_affiche_x, gobelin_affiche_y;
+
 int main() {
 
   srand(time(NULL));
   Point J;
 
   Point E;
+  int matrice_gob[HEIGHT * WIDTH] = {0};
   const int dx_algo1[] = {1, 0, -1, 0};
   const int dy_algo1[] = {0, 1, 0, -1};
   const int directionValues[] = {4, 2, 1, 8};
@@ -29,6 +37,7 @@ int main() {
   float x_affiche = 0, y_affiche = 0;
   float start_x_pixel = 0, start_y_pixel = 0;
   float target_x_pixel = 0, target_y_pixel = 0;
+  float last_joueur_x, last_joueur_y;
 
   arete aretes[HEIGHT * WIDTH * 2];
   int nb_ar = 0;
@@ -337,15 +346,27 @@ int main() {
       labyInt1D[i * WIDTH + j] = matrice[i][j];
     }
   }
+
+  int labyInt1D_bis[HEIGHT * WIDTH];
+
   algo2(labyInt1D, WIDTH, HEIGHT, joueur_x, joueur_y, sortie_y, sortie_x,
         chemin_fantome, &taille_chemin_fantome);
 
+  for (int i = 0; i < HEIGHT; i++) {
+    for (int j = 0; j < WIDTH; j++) {
+      labyInt1D_bis[i * WIDTH + j] = matrice[i][j];
+      // printf("%2d ", labyInt1D_bis[i * WIDTH + j]);
+    }
+    // printf("\n");
+  }
+
   Uint32 last_move_fantome = 0;
   Uint32 delay_fantome = 0; // tps entre chaque deplacement
-
+  Uint32 last_update_gobelin_path = 0;
   while (!quit) {
     Uint32 now = SDL_GetTicks();
     SDL_Event e;
+    static Uint32 last_update_gobelin_path = 0;
 
     while (SDL_PollEvent(&e)) {
       if (e.type == SDL_QUIT)
@@ -445,7 +466,7 @@ int main() {
         dx = dy = 0;
       }
     }
-    now = SDL_GetTicks();
+
     int nb_points = taille_chemin_fantome;
 
     if (!fantome_en_mouvement &&
@@ -675,6 +696,55 @@ int main() {
       last_frame_time = now;
     }
 
+    if (!gobelin_en_mouvement && indice_chemin_gobelin < taille_chemin_ennemi &&
+        SDL_GetTicks() - gobelin_move_start >= DELAI_GOBELIN) {
+
+      int next = chemin_gobelin[indice_chemin_gobelin];
+      gobelin_target_x = next % WIDTH;
+      gobelin_target_y = next / WIDTH;
+
+      gobelin_start_px = gobelin_x * TILE_SIZE;
+      gobelin_start_py = gobelin_y * TILE_SIZE;
+      gobelin_target_px = gobelin_target_x * TILE_SIZE;
+      gobelin_target_py = gobelin_target_y * TILE_SIZE;
+
+      gobelin_en_mouvement = 1;
+      gobelin_move_start = SDL_GetTicks();
+    }
+
+    if (gobelin_en_mouvement) {
+      float tg =
+          (float)(SDL_GetTicks() - gobelin_move_start) / GOBELIN_MOVE_DURATION;
+      if (tg >= 1.f) {
+        gobelin_en_mouvement = 0;
+        gobelin_x = gobelin_target_x;
+        gobelin_y = gobelin_target_y;
+        indice_chemin_gobelin++;
+      } else {
+        gobelin_affiche_x =
+            gobelin_start_px + (gobelin_target_px - gobelin_start_px) * tg;
+        gobelin_affiche_y =
+            gobelin_start_py + (gobelin_target_py - gobelin_start_py) * tg;
+      }
+    } else {
+      gobelin_affiche_x = gobelin_x * TILE_SIZE;
+      gobelin_affiche_y = gobelin_y * TILE_SIZE;
+    }
+
+    if (joueur_x != last_joueur_x || joueur_y != last_joueur_y) {
+      E.x = gobelin_y;
+      E.y = gobelin_x;
+      J.x = joueur_y;
+      J.y = joueur_x;
+
+      algo1(labyInt1D_bis, matrice_gob, E, J, dx_algo1, dy_algo1,
+            directionValues, chemin_gobelin, &taille_chemin_ennemi);
+      indice_chemin_gobelin = 0;
+
+      last_joueur_x = joueur_x;
+      last_joueur_y = joueur_y;
+    }
+
     static Uint32 last_pickup_tick = 0;
     if (now - last_pickup_tick >= PICKUP_DELAY) {
       last_pickup_tick = now;
@@ -705,25 +775,6 @@ int main() {
     } else {
       f_px = fantome_x * TILE_SIZE;
       f_py = fantome_y * TILE_SIZE;
-    }
-
-    E.x = gobelin_x;
-    E.y = gobelin_y;
-
-    J.x = joueur_x;
-    J.y = joueur_y;
-
-    indice_chemin_gobelin = 0;
-
-    algo1(labyInt1D, (int *)matrice, E, J, dx_algo1, dy_algo1, directionValues,
-          chemin_gobelin, &taille_chemin_ennemi);
-
-    if (taille_chemin_ennemi > 0 &&
-        indice_chemin_gobelin < taille_chemin_ennemi) {
-      int noeud = chemin_gobelin[indice_chemin_gobelin];
-      gobelin_x = (float)(noeud % WIDTH);
-      gobelin_y = (float)(noeud / WIDTH);
-      indice_chemin_gobelin++;
     }
 
     if ((int)joueur_x == (int)sortie_x && (int)joueur_y == (int)sortie_y) {
@@ -769,7 +820,7 @@ int main() {
     afficher_bird(renderer, bird_texture);
     afficher_fantome(renderer, fantome_texture, frame_fantome, f_px, f_py);
     afficher_gobelin(renderer, texture_gobelin, frame_gobelin,
-                     gobelin_x * TILE_SIZE, gobelin_y * TILE_SIZE);
+                     gobelin_affiche_x, gobelin_affiche_y);
     if (attaque_en_cours) {
       Uint32 t = now - debut_attaque;
       if (t >= ATTACK_DURATION_MS) {
@@ -871,6 +922,7 @@ int main() {
   SDL_DestroyTexture(bird_texture);
   SDL_DestroyTexture(texture_clouds);
   SDL_DestroyTexture(echelle_texture);
+  SDL_DestroyTexture(texture_gobelin);
   SDL_DestroyRenderer(renderer);
   SDL_DestroyWindow(window);
   TTF_CloseFont(font);

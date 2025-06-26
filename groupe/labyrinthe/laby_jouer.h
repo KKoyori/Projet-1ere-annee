@@ -42,7 +42,7 @@
 #define FANTOME_HEIGHT 32
 #define FANTOME_SCALE 2
 #define NB_FRAMES 8
-#define FANTOME_MOVE_DURATION 800
+#define FANTOME_MOVE_DURATION 400
 
 #define CLOUD_HEIGHT 45
 #define CLOUD_WIDTH 100
@@ -54,7 +54,8 @@
 #define GOBELIN_HEIGHT 64
 #define GOBELIN_SCALE 2
 #define NB_FRAMES_GOBELIN 8
-#define GOBELIN_MOVE_DURATION 100
+#define GOBELIN_MOVE_DURATION 200
+#define DELAI_GOBELIN 0
 
 typedef struct {
   int cx, cy;
