@@ -1,9 +1,24 @@
-#include "transformations_images.h"
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
+
+typedef struct {
+  int x;
+  int y;
+} Point;
+
+typedef struct {
+  int largeur;
+  int hauteur;
+  Uint32 *pixels;
+  SDL_PixelFormat *format;
+} Image;
+
+// Définir un type pour une fonction de rotation
+typedef Point (*Transformation)(Point z_p, Point z0, double theta_max,
+                                double d0, double d1, double dmax);
 
 // Génération d'une image vide
 Image gen_image(int largeur, int hauteur, SDL_PixelFormat *format) {
@@ -48,9 +63,9 @@ void charger_image(Image *img, const char *path, SDL_PixelFormat *format) {
   SDL_FreeSurface(surface);
 }
 
-// Rotation classique
-Point rotation_classique(Point z_p, Point z0, double theta_max, double d0,
-                         double d1, double dmax) {
+// Exemple de fonction de transformation rotation
+Point rotation_personnalisee(Point z_p, Point z0, double theta_max, double d0,
+                             double d1, double dmax) {
   double dx = z_p.x - z0.x;
   double dy = z_p.y - z0.y;
   double mod_z = sqrt(dx * dx + dy * dy);
@@ -73,7 +88,6 @@ Point rotation_classique(Point z_p, Point z0, double theta_max, double d0,
   return z;
 }
 
-// Rotation sinusoidale
 Point rotation_sinusoidale(Point z_p, Point z0, double theta_max, double d0,
                            double d1, double dmax) {
   double dx = z_p.x - z0.x;
@@ -98,59 +112,62 @@ Point rotation_sinusoidale(Point z_p, Point z0, double theta_max, double d0,
   return z;
 }
 
-// Animation générique avec fonction de rotation passée en paramètre
-void animation_rotation(SDL_Renderer *renderer, Image originale,
-                        Image destination, Point *z0, RotationFunc func,
-                        double theta_max, double d0, double d1, double dmax,
-                        Uint32 couleur_defaut, int delay_ms) {
+// Mise à jour de la fonction de transformation
+void applique_transformation(Image originale, Image destination, Point z0,
+                             Transformation transformation, double theta_max,
+                             double d0, double d1, double dmax,
+                             Uint32 couleur_defaut) {
+  for (int i = 0; i < destination.hauteur; i++) {
+    for (int j = 0; j < destination.largeur; j++) {
+      // Conversion indices (i, j) en point complexe z_p
+      Point z_p = {
+          .x = j + 0.5,
+          .y = destination.hauteur - i - 0.5,
+      };
+
+      // Appliquer la transformation personnalisée
+      Point z = transformation(z_p, z0, theta_max, d0, d1, dmax);
+
+      // Conversion coordonnées complexes z en indices (u, v)
+      int u = (int)(originale.hauteur - z.y);
+      int v = (int)(z.x);
+
+      // Vérification et copie des pixels
+      if (u >= 0 && u < originale.hauteur && v >= 0 && v < originale.largeur) {
+        destination.pixels[i * destination.largeur + j] =
+            originale.pixels[u * originale.largeur + v];
+      } else {
+        destination.pixels[i * destination.largeur + j] = couleur_defaut;
+      }
+    }
+  }
+}
+
+// Animation pilotable avec fonction personnalisée
+void fonc_princ(SDL_Renderer *renderer, Image originale, Image destination,
+                Point *z0, Transformation transformation, double theta_max,
+                double d0, double d1, double dmax, Uint32 couleur_defaut) {
   SDL_bool running = SDL_TRUE;
 
   while (running) {
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
-      if (event.type == SDL_QUIT ||
-          (event.type == SDL_KEYDOWN && event.key.keysym.sym == SDLK_ESCAPE)) {
+      if (event.type == SDL_QUIT) {
         running = SDL_FALSE;
       } else if (event.type == SDL_KEYDOWN) {
         switch (event.key.keysym.sym) {
-        case SDLK_q:
-          z0->x -= 10;
-          break;
-        case SDLK_d:
-          z0->x += 10;
-          break;
-        case SDLK_s:
-          z0->y -= 10;
-          break;
-        case SDLK_z:
-          z0->y += 10;
+        case SDLK_ESCAPE:
+          running = SDL_FALSE;
           break;
         }
       }
     }
 
-    for (int i = 0; i < destination.hauteur; i++) {
-      for (int j = 0; j < destination.largeur; j++) {
-        Point z_p = {
-            .x = j + 0.5,
-            .y = destination.hauteur - i - 0.5,
-        };
+    // Appel de la transformation
+    applique_transformation(originale, destination, *z0, transformation,
+                            theta_max, d0, d1, dmax, couleur_defaut);
 
-        Point z = func(z_p, *z0, theta_max, d0, d1, dmax);
-
-        int u = (int)(originale.hauteur - z.y);
-        int v = (int)(z.x);
-
-        if (u >= 0 && u < originale.hauteur && v >= 0 &&
-            v < originale.largeur) {
-          destination.pixels[i * destination.largeur + j] =
-              originale.pixels[u * originale.largeur + v];
-        } else {
-          destination.pixels[i * destination.largeur + j] = couleur_defaut;
-        }
-      }
-    }
-
+    // Affichage de l'image transformée
     SDL_Texture *texture = SDL_CreateTexture(
         renderer, destination.format->format, SDL_TEXTUREACCESS_STREAMING,
         destination.largeur, destination.hauteur);
@@ -159,12 +176,9 @@ void animation_rotation(SDL_Renderer *renderer, Image originale,
     SDL_RenderCopy(renderer, texture, NULL, NULL);
     SDL_RenderPresent(renderer);
     SDL_DestroyTexture(texture);
-    SDL_Delay(delay_ms);
   }
 }
 
-/*
-// Fonction principale
 int main() {
   if (SDL_Init(SDL_INIT_VIDEO) != 0 || IMG_Init(IMG_INIT_PNG) != IMG_INIT_PNG) {
     fprintf(stderr, "Erreur d'initialisation de SDL2 : %s\n", SDL_GetError());
@@ -186,42 +200,12 @@ int main() {
       gen_image(image_originale.largeur, image_originale.hauteur, format);
 
   Point z0 = {image_originale.largeur / 2.0, image_originale.hauteur / 2.0};
+  // Point z0 = {500, 500};
   Uint32 couleur_defaut = SDL_MapRGB(format, 0, 0, 0);
 
-  // Choix de la fonction de rotation
-  SDL_bool running = SDL_TRUE;
-  printf("Menu : \n");
-  printf("& : animation de rotation basique \n");
-  printf("é : animation de rotation sinusoîdale \n");
-  printf("ESC : quitter \n");
-  while (running) {
-    SDL_Event event;
-    while (SDL_PollEvent(&event)) {
-      if (event.type == SDL_KEYDOWN) {
-        if (event.key.keysym.sym == SDLK_1) {
-          // Animation avec rotation classique
-          printf("z pour aller en haut \n");
-          printf("s pour aller en bas \n");
-          printf("q pour aller à gauche \n");
-          printf("d pour aller à droite \n");
-          animation_rotation(renderer, image_originale, image_destination, &z0,
-                             rotation_classique, M_PI / 8, 50, 200, 125,
-                             couleur_defaut, 30);
-        } else if (event.key.keysym.sym == SDLK_2) {
-          // Animation avec rotation sinusoidale
-          printf("z pour aller en haut \n");
-          printf("s pour aller en bas \n");
-          printf("q pour aller à gauche \n");
-          printf("d pour aller à droite \n");
-          animation_rotation(renderer, image_originale, image_destination, &z0,
-                             rotation_sinusoidale, M_PI / 8, 50, 200, 125,
-                             couleur_defaut, 30);
-        } else if (event.key.keysym.sym == SDLK_ESCAPE) {
-          running = SDL_FALSE;
-        }
-      }
-    }
-  }
+  // Appel de l'animation avec la nouvelle fonction de distorsion radiale
+  fonc_princ(renderer, image_originale, image_destination, &z0,
+             rotation_sinusoidale, 50, 5, 20, 50, couleur_defaut);
 
   free(image_originale.pixels);
   free(image_destination.pixels);
@@ -234,4 +218,3 @@ int main() {
 
   return 0;
 }
-*/
