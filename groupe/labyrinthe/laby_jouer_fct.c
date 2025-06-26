@@ -146,6 +146,7 @@ void init_bird_position() {
 
   int case_x = bird_x / TILE_SIZE;
   int case_y = bird_y / TILE_SIZE;
+  // printf("x bird = %2d, x bird = %2d\n", case_x, case_y);
   bird_node = case_y * WIDTH + case_x;
 
   bird_dx = 0;

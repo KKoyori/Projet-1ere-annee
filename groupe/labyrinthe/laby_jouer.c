@@ -233,6 +233,8 @@ int main() {
   champignon.y = case_champi_y;
   champignon.alive = 1;
 
+  init_bird_position();
+
   SDL_Texture *coinTexture = IMG_LoadTexture(renderer, "coin_anim_strip_6.png");
   if (!coinTexture) {
     SDL_Log("Erreur chargement texture : %s", SDL_GetError());
