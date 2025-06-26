@@ -736,7 +736,7 @@ int main() {
       champignon.alive = 0;
       champi_node = -1;
       SDL_PixelFormat *format = SDL_AllocFormat(SDL_PIXELFORMAT_ARGB8888);
-      Point z0 = {800 / 2.0, 800 / 2.0};
+      PointComplexe z0 = {800 / 2.0, 800 / 2.0};
       double largeur = 800;
       double hauteur = 800;
       double d_coin =
