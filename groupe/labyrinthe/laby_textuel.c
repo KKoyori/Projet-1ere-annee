@@ -31,6 +31,7 @@ int spawn_ennemi_y; // Position de l'ennemi au spawn
 int coord_ennemi_x; // Position de l'ennemi actuelle
 int coord_ennemi_y;
 int ennemiEstMort = 0;
+int toursAvantRespawnEnnemi = 0;
 
 //--- Pièces ---
 int pieces_x[MAX_PIECES];
@@ -113,10 +114,10 @@ void affichage_jeu(char laby[2 * HEIGHT + 1][2 * WIDTH + 1]) {
   if (nbPieces == 0) {
     printf("Vous n'avez pas de pièce.\n");
   } else {
-    printf("Vous avez %d pièces.\n", nbPieces);
+    printf("Pièces : %d\n", nbPieces);
   }
 
-  printf("Commandes :\n");
+  printf("\nCommandes :\n");
   printf(" z, q, s, d : Se déplacer\n");
   printf(" e : Attaquer (coûte 5 pièces)\n");
   printf(" p : Quitter le programme\n");
@@ -389,6 +390,7 @@ int main() {
                                 coord_joueur_x == coord_ennemi_x))) {
           ennemiEstMort = 1; // Ennemi tué
           nbPieces += 2;     // Récompense
+          toursAvantRespawnEnnemi = 5;
           printf("Vous avez tué l'ennemi et gagné 2 pièces !\n");
         } else {
           printf("Aucun ennemi à attaquer à proximité (-5 pièces).\n");
@@ -444,6 +446,15 @@ int main() {
           joueurEstMort = 1;
           program_on = 0;
         }
+      }
+    } else { // Ennemi mort
+      if (toursAvantRespawnEnnemi > 0) {
+        toursAvantRespawnEnnemi--;
+      }
+      if (toursAvantRespawnEnnemi == 0) {
+        spawn_ennemi_aléatoirement(laby);
+        ennemiEstMort = 0;
+        printf("L'ennemi est de retour !\n");
       }
     }
 
