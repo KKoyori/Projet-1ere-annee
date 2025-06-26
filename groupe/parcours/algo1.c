@@ -106,8 +106,8 @@ void algo1(int *laby, int *matrice_decouverte, Point start, Point destination,
   // calculDist(dx, dy, directionValues, distance, laby);
 
   Point noeudCourant = start;
-  printf("Commencement aux coordonnées: (%d, %d)\n", noeudCourant.x,
-         noeudCourant.y);
+  // printf("Commencement aux coordonnées: (%d, %d)\n", noeudCourant.x,
+  //       noeudCourant.y);
   int taille = 0;
   // chemin_noeud[taille - 1] = noeudCourant.x * WIDTH + noeudCourant.y;
 
@@ -128,10 +128,10 @@ void algo1(int *laby, int *matrice_decouverte, Point start, Point destination,
       return;
     }
     noeudCourant = prochainNoeud;
-    printf("Déplacement aux coordonnées: (%d, %d)\n", noeudCourant.x,
+    // printf("Déplacement aux coordonnées: (%d, %d)\n", noeudCourant.x,
            noeudCourant.y);
-    free(distance);
-    free(parents);
+           free(distance);
+           free(parents);
   }
   printf("Destination atteinte aux coordonnées: (%d, %d)\n", noeudCourant.x,
          noeudCourant.y);

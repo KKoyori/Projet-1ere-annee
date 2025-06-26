@@ -273,8 +273,8 @@ void crea_laby(char laby[2 * HEIGHT + 1][2 * WIDTH + 1],
   int x;
   int y;
   generer_co_alea(&x, &y);
-  printf("x = %d\n", x);
-  printf("y = %d\n", y);
+  // printf("x = %d\n", x);
+  // printf("y = %d\n", y);
   *x_laby_sortie = x * 2 + 1;
   *y_laby_sortie = y * 2 + 1;
   *numero_case_sortie = x * WIDTH + y;
