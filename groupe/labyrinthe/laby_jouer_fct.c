@@ -328,7 +328,7 @@ void afficher_ecran_defaite(SDL_Renderer *renderer, TTF_Font *font) {
   SDL_Rect dest;
   dest.w = surface_texte->w;
   dest.h = surface_texte->h;
-  dest.x = w / 2;
+  dest.x = w / 2 + 40;
   dest.y = h / 2 + 250;
 
   SDL_RenderCopy(renderer, texture_texte, NULL, &dest);

@@ -117,8 +117,8 @@ void algo1(int *laby, int *matrice_decouverte, Point start, Point destination,
       return;
     }
     noeudCourant = prochainNoeud;
-    printf("Déplacement aux coordonnées: (%d, %d)\n", noeudCourant.x,
-           noeudCourant.y);
+    // printf("Déplacement aux coordonnées: (%d, %d)\n", noeudCourant.x,
+    //      noeudCourant.y);
     free(distance);
   }
   // printf("Destination atteinte aux coordonnées: (%d, %d)\n", noeudCourant.x,
