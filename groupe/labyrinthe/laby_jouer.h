@@ -35,17 +35,25 @@
 #define BIRD_FRAME_COUNT 2
 #define BIRD_ANIM_SPEED 800
 #define BIRD_FLY_CHANCE 20000
-#define BIRD_SPEED 0.05f
+#define BIRD_SPEED 0.2f
 
 #define FANTOME_WIDTH 32
 #define FANTOME_HEIGHT 32
 #define FANTOME_SCALE 2
 #define NB_FRAMES 8
-#define FANTOME_MOVE_DURATION 250
+#define FANTOME_MOVE_DURATION 100
 
 #define CLOUD_HEIGHT 45
 #define CLOUD_WIDTH 100
 #define CLOUD_SCALE 3
+
+#define TILE_SIZE_LADDER 16
+
+#define GOBELIN_WIDTH 64
+#define GOBELIN_HEIGHT 64
+#define GOBELIN_SCALE 2
+#define NB_FRAMES_GOBELIN 8
+#define GOBELIN_MOVE_DURATION 100
 
 typedef struct
 {
@@ -101,5 +109,8 @@ void afficher_bird(SDL_Renderer *r, SDL_Texture *t);
 /* fantôme */
 void afficher_fantome(SDL_Renderer *r, SDL_Texture *tex,
                       int frame, float px, float py);
-
-#endif /* LABY_GAME_H */
+void afficher_ecran_victoire(SDL_Renderer *renderer, TTF_Font *font);
+void afficher_ecran_defaite(SDL_Renderer *renderer, TTF_Font *font);
+void afficher_gobelin(SDL_Renderer *r, SDL_Texture *tex,
+                      int frame, float px, float py);
+#endif

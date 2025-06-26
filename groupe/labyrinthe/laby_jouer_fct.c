@@ -64,6 +64,8 @@ void afficher_nuage(SDL_Renderer *renderer, SDL_Texture *texture,
                     int frame, const Cloud *nuage)
 {
     // la frame correspond à la ligne verticale
+    SDL_SetTextureAlphaMod(texture, 180);
+
     SDL_Rect src = {
         0,                    // colonne 0
         frame * CLOUD_HEIGHT, // ligne verticale selon frame
@@ -250,7 +252,7 @@ void afficher_fantome(SDL_Renderer *r, SDL_Texture *tex,
 
     SDL_Rect src = {
         frame * FANTOME_WIDTH,
-        5 * FANTOME_HEIGHT, // choix sprite
+        3 * FANTOME_HEIGHT, // choix sprite
         FANTOME_WIDTH,
         FANTOME_HEIGHT};
 
@@ -261,4 +263,116 @@ void afficher_fantome(SDL_Renderer *r, SDL_Texture *tex,
         FANTOME_HEIGHT * FANTOME_SCALE};
 
     SDL_RenderCopyF(r, tex, &src, &dst);
+}
+
+void afficher_gobelin(SDL_Renderer *r, SDL_Texture *tex,
+                      int frame, float px, float py)
+{
+    // On limite frame dans [0..7]
+    frame = frame % NB_FRAMES_GOBELIN;
+
+    SDL_Rect src = {
+        frame * GOBELIN_WIDTH,
+        3 * GOBELIN_HEIGHT, // choix sprite
+        GOBELIN_WIDTH,
+        GOBELIN_HEIGHT};
+
+    SDL_FRect dst = {
+        px + (TILE_SIZE - GOBELIN_WIDTH * GOBELIN_SCALE) / 2.f,
+        py + (TILE_SIZE - GOBELIN_HEIGHT * GOBELIN_SCALE) / 2.f,
+        GOBELIN_WIDTH * GOBELIN_SCALE,
+        GOBELIN_HEIGHT * GOBELIN_SCALE};
+
+    SDL_RenderCopyF(r, tex, &src, &dst);
+}
+
+void afficher_ecran_victoire(SDL_Renderer *renderer, TTF_Font *font)
+{
+    if (!font)
+    {
+        SDL_Log("Erreur : police non chargée !");
+        return;
+    }
+
+    int w = 800;
+    int h = 800;
+
+    // Nettoyer l'écran
+    SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
+    SDL_RenderClear(renderer);
+
+    // Créer le texte
+    SDL_Color couleur_texte = {255, 215, 0, 255};
+    SDL_Surface *surface_texte = TTF_RenderText_Solid(font, "VICTOIRE !", couleur_texte);
+    if (!surface_texte)
+    {
+        SDL_Log("Erreur surface texte : %s", TTF_GetError());
+        return;
+    }
+
+    printf("Texte dimensions : %d x %d\n", surface_texte->w, surface_texte->h); // debug
+
+    SDL_Texture *texture_texte = SDL_CreateTextureFromSurface(renderer, surface_texte);
+    if (!texture_texte)
+    {
+        SDL_Log("Erreur texture texte : %s", SDL_GetError());
+        SDL_FreeSurface(surface_texte);
+        return;
+    }
+
+    // Centrage
+    SDL_Rect dest;
+    dest.w = surface_texte->w;
+    dest.h = surface_texte->h;
+    dest.x = w / 2;
+    dest.y = h / 2 + 250;
+
+    SDL_RenderCopy(renderer, texture_texte, NULL, &dest);
+    SDL_RenderPresent(renderer);
+
+    SDL_FreeSurface(surface_texte);
+    SDL_DestroyTexture(texture_texte);
+}
+
+void afficher_ecran_defaite(SDL_Renderer *renderer, TTF_Font *font)
+{
+    if (!font)
+    {
+        SDL_Log("Erreur : police non chargée !");
+        return;
+    }
+
+    int w = 800;
+    int h = 800;
+
+    SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255); // fond noir
+    SDL_RenderClear(renderer);
+
+    SDL_Color couleur_texte = {255, 0, 0, 255}; // rouge
+    SDL_Surface *surface_texte = TTF_RenderText_Solid(font, "DEFAITE !", couleur_texte);
+    if (!surface_texte)
+    {
+        SDL_Log("Erreur surface texte : %s", TTF_GetError());
+        return;
+    }
+
+    SDL_Texture *texture_texte = SDL_CreateTextureFromSurface(renderer, surface_texte);
+    if (!texture_texte)
+    {
+        SDL_Log("Erreur texture texte : %s", SDL_GetError());
+        SDL_FreeSurface(surface_texte);
+        return;
+    }
+
+    SDL_Rect dest;
+    dest.w = surface_texte->w;
+    dest.h = surface_texte->h;
+    dest.x = w / 2;
+    dest.y = h / 2 + 250;
+
+    SDL_RenderCopy(renderer, texture_texte, NULL, &dest);
+    SDL_RenderPresent(renderer);
+
+    SDL_FreeSurface(surface_texte);
+    SDL_DestroyTexture(texture_texte);
 }
