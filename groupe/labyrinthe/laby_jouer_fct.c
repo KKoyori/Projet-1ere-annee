@@ -264,3 +264,26 @@ void afficher_fantome(SDL_Renderer *r, SDL_Texture *tex,
 
     SDL_RenderCopyF(r, tex, &src, &dst);
 }
+
+void afficher_ecran_victoire(SDL_Renderer *renderer, TTF_Font *font)
+{
+    SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255); // fond noir
+    SDL_RenderClear(renderer);
+
+    SDL_Color couleur_texte = {255, 215, 0, 255};
+
+    SDL_Surface *surface_texte = TTF_RenderText_Solid(font, "VICTOIRE !", couleur_texte);
+    SDL_Texture *texture_texte = SDL_CreateTextureFromSurface(renderer, surface_texte);
+
+    SDL_Rect dest;
+    dest.x = 400 - surface_texte->w / 2;
+    dest.y = 400 - surface_texte->h / 2;
+    dest.w = surface_texte->w;
+    dest.h = surface_texte->h;
+
+    SDL_RenderCopy(renderer, texture_texte, NULL, &dest);
+    SDL_RenderPresent(renderer);
+
+    SDL_FreeSurface(surface_texte);
+    SDL_DestroyTexture(texture_texte);
+}

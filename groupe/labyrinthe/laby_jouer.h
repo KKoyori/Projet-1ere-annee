@@ -41,11 +41,13 @@
 #define FANTOME_HEIGHT 32
 #define FANTOME_SCALE 2
 #define NB_FRAMES 8
-#define FANTOME_MOVE_DURATION 250
+#define FANTOME_MOVE_DURATION 120
 
 #define CLOUD_HEIGHT 45
 #define CLOUD_WIDTH 100
 #define CLOUD_SCALE 3
+
+#define TILE_SIZE_LADDER 16
 
 typedef struct
 {
@@ -101,5 +103,6 @@ void afficher_bird(SDL_Renderer *r, SDL_Texture *t);
 /* fantôme */
 void afficher_fantome(SDL_Renderer *r, SDL_Texture *tex,
                       int frame, float px, float py);
+void afficher_ecran_victoire(SDL_Renderer *renderer, TTF_Font *font);
 
-#endif /* LABY_GAME_H */
+#endif

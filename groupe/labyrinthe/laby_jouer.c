@@ -46,7 +46,7 @@ int main()
 
     // Génération du labyrinthe
     remplir_matrice(matrice);
-    crea_laby(laby, aretes, &nb_ar, matrice, &numero_case_sortie, 1, 0.4, &num_sortie_text_x, &num_sortie_text_y);
+    crea_laby(laby, aretes, &nb_ar, matrice, &numero_case_sortie, 1, 0.1, &num_sortie_text_x, &num_sortie_text_y);
 
     joueur_x = (float)(noeud_joueur % WIDTH);
     joueur_y = (float)(noeud_joueur / WIDTH);
@@ -55,6 +55,9 @@ int main()
 
     fantome_x = joueur_x;
     fantome_y = joueur_y;
+
+    float sortie_x = (float)(numero_case_sortie % WIDTH);
+    float sortie_y = (float)(numero_case_sortie / WIDTH);
 
     int placed = 0;
     while (placed < NUM_COINS)
@@ -176,6 +179,27 @@ int main()
         return 1;
     }
 
+    SDL_Texture *echelle_texture = IMG_LoadTexture(renderer, "ladder.png");
+    if (!echelle_texture)
+    {
+        SDL_Log("Erreur chargement texture échelle : %s", SDL_GetError());
+    }
+
+    // spritesheet (ligne 4, colonne 10)
+    SDL_Rect src_echelle;
+    src_echelle.x = 9 * TILE_SIZE_LADDER;
+    src_echelle.y = 3 * TILE_SIZE_LADDER;
+    src_echelle.w = TILE_SIZE_LADDER;
+    src_echelle.h = TILE_SIZE_LADDER;
+
+    int ladder_display_size = 64;
+
+    SDL_Rect dest_echelle;
+    dest_echelle.x = (sortie_x)*TILE_SIZE + (TILE_SIZE - ladder_display_size) / 2;
+    dest_echelle.y = (sortie_y)*TILE_SIZE + (TILE_SIZE - ladder_display_size) / 2;
+    dest_echelle.w = ladder_display_size;
+    dest_echelle.h = ladder_display_size;
+
     SDL_Texture *coinTexture = IMG_LoadTexture(renderer, "coin_anim_strip_6.png");
     if (!coinTexture)
     {
@@ -207,13 +231,6 @@ int main()
         nuages[i].cloud_y = (float)(rand() % (HEIGHT));
         nuages[i].cloud_speed = 0.002f + i * 5 * 0.001f; // vitesse différente pour chaque nuage
     }
-
-    SDL_Rect dest_fantome;
-    dest_fantome.x = fantome_x * TILE_SIZE + (TILE_SIZE - FANTOME_WIDTH) / 2;
-    dest_fantome.y = fantome_y * TILE_SIZE + (TILE_SIZE - FANTOME_HEIGHT) / 2;
-
-    dest_fantome.w = FANTOME_WIDTH * FANTOME_SCALE;
-    dest_fantome.h = FANTOME_HEIGHT * FANTOME_SCALE;
 
     int frameWidth = 8;
     int frameHeight = 8;
@@ -280,16 +297,17 @@ int main()
             labyInt1D[i * WIDTH + j] = matrice[i][j];
         }
     }
-    algo2(labyInt1D, WIDTH, HEIGHT, joueur_x, joueur_y, num_sortie_text_x, num_sortie_text_y,
+    algo2(labyInt1D, WIDTH, HEIGHT, joueur_x, joueur_y, sortie_y, sortie_x,
           chemin_fantome, &taille_chemin_fantome);
 
     Uint32 last_move_fantome = 0;
-    Uint32 delay_fantome = 500; // tps entre chaque deplacement
+    Uint32 delay_fantome = 0; // tps entre chaque deplacement
 
     while (!quit)
     {
         Uint32 now = SDL_GetTicks();
         SDL_Event e;
+
         while (SDL_PollEvent(&e))
         {
             if (e.type == SDL_QUIT)
@@ -411,15 +429,14 @@ int main()
         now = SDL_GetTicks();
         int nb_points = taille_chemin_fantome;
 
-        if (!fantome_en_mouvement               /* pas déjà en train de bouger   */
-            && index_chemin_fantome < nb_points /* il reste une case à suivre   */
+        if (!fantome_en_mouvement && index_chemin_fantome < nb_points // il reste une case a suivre
             && now - last_move_fantome >= delay_fantome)
         {
-            /* 1) quelle est la prochaine case ? */
+            // next case
             int next_y = chemin_fantome[index_chemin_fantome] / WIDTH;
             int next_x = chemin_fantome[index_chemin_fantome] % WIDTH;
 
-            /* 2) on initialise l’animation */
+            // anim
             fantome_en_mouvement = 1;
             fantome_move_start = now;
 
@@ -696,10 +713,10 @@ int main()
                 int frame_fantome = (SDL_GetTicks() / 100) % NB_FRAMES;
                 tf = 1.f;
                 fantome_en_mouvement = 0;
-                last_move_fantome = now; /* pour timer IA */
-                fantome_x = f_target_x;  /* case réelle atteinte */
+                last_move_fantome = now;
+                fantome_x = f_target_x; // case reel atteinte
                 fantome_y = f_target_y;
-                index_chemin_fantome++; /* on avance dans le chemin */
+                index_chemin_fantome++; // on avance
             }
             f_px = f_start_px + (f_target_px - f_start_px) * tf;
             f_py = f_start_py + (f_target_py - f_start_py) * tf;
@@ -708,6 +725,13 @@ int main()
         {
             f_px = fantome_x * TILE_SIZE;
             f_py = fantome_y * TILE_SIZE;
+        }
+
+        if ((int)joueur_x == (int)sortie_x && (int)joueur_y == (int)sortie_y)
+        {
+            afficher_ecran_victoire(renderer, font);
+            SDL_Delay(3000); // Attend 3 secondes pour laisser le joueur voir l'écran
+            quit = 1;        // Quitte ensuite le jeu
         }
 
         // Rendu
@@ -745,6 +769,7 @@ int main()
                                  atk_angle, NULL, atk_flip);
             }
         }
+        SDL_RenderCopy(renderer, echelle_texture, &src_echelle, &dest_echelle);
 
         Uint32 currentTime = SDL_GetTicks();
         if (currentTime > lastTime_pieces + animDelay_pieces)
@@ -827,6 +852,7 @@ int main()
     SDL_DestroyTexture(attack_texture);
     SDL_DestroyTexture(bird_texture);
     SDL_DestroyTexture(texture_clouds);
+    SDL_DestroyTexture(echelle_texture);
     SDL_DestroyRenderer(renderer);
     SDL_DestroyWindow(window);
     TTF_CloseFont(font);
