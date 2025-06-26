@@ -34,7 +34,8 @@ void crea_laby(char laby[2 * HEIGHT + 1][2 * WIDTH + 1],
                arete aretes[HEIGHT * WIDTH * 2], int *nb_ar,
                int matrice[WIDTH][HEIGHT], int *numero_case_sortie,
                int avec_alpha, float p, int *x_laby_sortie, int *y_laby_sortie);
-void printlaby(char laby[2 * HEIGHT + 1][2 * WIDTH + 1]);
+void printlaby(char laby[2 * HEIGHT + 1][2 * WIDTH + 1], int x_sortie,
+               int y_sortie);
 void remplir_matrice(int tab[WIDTH][HEIGHT]);
 void afficher_matrice(int tab[WIDTH][HEIGHT]);
 void afficher_arete(arete a);

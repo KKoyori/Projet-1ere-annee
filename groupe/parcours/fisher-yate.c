@@ -218,7 +218,7 @@ void crea_laby(char laby[2 * HEIGHT + 1][2 * WIDTH + 1],
 
   *nb_ar = nb_arete;
 
-  int x_sortie;
+  /*int x_sortie;
   int y_sortie;
   int rdm;
   int pos_arete = rand() % 4; // 0: haut, 1: bas, 2: gauche, 3: droite
@@ -252,7 +252,7 @@ void crea_laby(char laby[2 * HEIGHT + 1][2 * WIDTH + 1],
   *x_laby_sortie = x_sortie;
   *y_laby_sortie = y_sortie;
 
-  /*if (x_sortie == 0) {
+  if (x_sortie == 0) {
     y_sortie = (y_sortie / 2);
     matrice[x_sortie][y_sortie] = matrice[x_sortie][y_sortie] - 1;
   } else if (x_sortie == 2 * HEIGHT) {
@@ -273,13 +273,20 @@ void crea_laby(char laby[2 * HEIGHT + 1][2 * WIDTH + 1],
   int x;
   int y;
   generer_co_alea(&x, &y);
+  printf("x = %d\n", x);
+  printf("y = %d\n", y);
+  *x_laby_sortie = x * 2 + 1;
+  *y_laby_sortie = y * 2 + 1;
   *numero_case_sortie = x * WIDTH + y;
 }
 
-void printlaby(char laby[2 * HEIGHT + 1][2 * WIDTH + 1]) {
+void printlaby(char laby[2 * HEIGHT + 1][2 * WIDTH + 1], int x_sortie,
+               int y_sortie) {
   for (int x = 0; x < 2 * HEIGHT + 1; x++) {
     for (int y = 0; y < 2 * WIDTH + 1; y++) {
-      if (laby[x][y] == '#') {
+      if (x == x_sortie && y == y_sortie) {
+        printf("S");
+      } else if (laby[x][y] == '#') {
         printf("█"); // Mur
         // printf("x");
       } else if ((x == 0 && y == 20) || (x == 1 && y == 0)) {
@@ -315,8 +322,7 @@ void afficher_arete(arete a) {
   printf("(%d %d) - (%d %d) : %d \n", a.x1, a.y1, a.x2, a.y2, a.weight);
 }
 
-/*
-int main() {
+/*int main() {
   srand(time(NULL));
   char laby[2 * HEIGHT + 1][2 * WIDTH + 1];
   arete aretes[HEIGHT * WIDTH * 2];
@@ -327,7 +333,7 @@ int main() {
   int x;
   int y;
   crea_laby(laby, aretes, &nb_ar, matrice, &numero_case_sortie, 0, 0, &x, &y);
-  printlaby(laby);
+  printlaby(laby, x, y);
   printf("\n");
   printf("%d\n", numero_case_sortie);
   for (int i = 0; i < HEIGHT; i++) {
@@ -337,5 +343,4 @@ int main() {
     printf("\n");
   }
   return 0;
-}
-*/
+}*/
