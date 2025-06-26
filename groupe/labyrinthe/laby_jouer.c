@@ -55,6 +55,7 @@ int main() {
   float gobelin_x, gobelin_y;
 
   int display_gobelin = 1;
+  Uint32 respawn_gobelin;
 
   do {
     gobelin_x = rand() % WIDTH;
@@ -368,6 +369,20 @@ int main() {
   Uint32 last_update_gobelin_path = 0;
   while (!quit) {
     Uint32 now = SDL_GetTicks();
+    if (display_gobelin == 0 && now - respawn_gobelin > 3000) {
+      // // respawn gobelin
+      do {
+        gobelin_x = rand() % WIDTH;
+        gobelin_y = rand() % HEIGHT;
+      } while (gobelin_x == joueur_x && gobelin_y == joueur_y);
+
+      // E.x = gobelin_x;
+      // E.y = gobelin_y;
+
+      gobelin_node = (int)gobelin_y * WIDTH + (int)gobelin_x;
+      display_gobelin = 1;
+    }
+
     SDL_Event e;
     static Uint32 last_update_gobelin_path = 0;
     gobelin_node = (int)gobelin_y * WIDTH + (int)gobelin_x;
@@ -421,6 +436,7 @@ int main() {
               gobelin_node = -1; // gobelin tué
               gobelin_x = -1;
               gobelin_y = -1;
+              respawn_gobelin = SDL_GetTicks();
             }
           }
         } else if (key == SDLK_s) {
@@ -436,6 +452,7 @@ int main() {
               gobelin_node = -1; // gobelin tué
               gobelin_x = -1;
               gobelin_y = -1;
+              respawn_gobelin = SDL_GetTicks();
             }
           }
         } else if (key == SDLK_q) {
@@ -451,6 +468,7 @@ int main() {
               gobelin_node = -1; // gobelin tué
               gobelin_x = -1;
               gobelin_y = -1;
+              respawn_gobelin = SDL_GetTicks();
             }
           }
         } else if (key == SDLK_d) {
@@ -466,6 +484,7 @@ int main() {
               gobelin_node = -1; // gobelin tué
               gobelin_x = -1;
               gobelin_y = -1;
+              respawn_gobelin = SDL_GetTicks();
             }
           }
         }
@@ -852,7 +871,7 @@ int main() {
       quit = 1;        // Quitte ensuite le jeu
     }
 
-    if ((int)gobelin_x == (int)joueur_x && (int)gobelin_y == (int)joueur_y) {
+    if (gobelin_node == noeud_joueur) {
       afficher_ecran_defaite(renderer, font_victoire);
       SDL_Delay(3000); // Attend 3 secondes pour laisser le joueur voir l'écran
       quit = 1;        // Quitte ensuite le jeu
