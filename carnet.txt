@@ -399,6 +399,8 @@ Nous avons ensemble factorisé et réorganisé notre code pour qu'il soit plus c
 
 -- Marin :
 - implémentation textuelle commencée, il reste les ennemis à mettre en place + faut peut être changer l'affichage SDL qui affiche mal un des sprites dans un certain cas
+- mouvements du joueur gérés en textuel
+- ajout des autres algos (Dijkstra et A*) dans animation.c avec les différents chemins
 
 -- Lucas :
 - question à Mr. DANIEL : au sujet des déplacements
@@ -407,6 +409,13 @@ Nous avons ensemble factorisé et réorganisé notre code pour qu'il soit plus c
 - implémentation des mouvements du joueur avec zqsd.
 - implémentation du buffer de mouvements
 - implémentation du fait de pouvoir "cancel" son mouvement 
+
+# Après-midi 
+
+-- Marin :
+- le fantôme fonctionne pas encore correctement, et l'autre pas encore mis en place (attente de l'algo de Maxime) 
+- l'ennemi de base (gobelin) peut être tué et donne 2 pièces si on le tue mais il bouge pas encore
+- modification d'un sprite où il manquait un pixel
 
 
 --- Mercredi 25 Juin 2025 ---
@@ -429,6 +438,12 @@ Nous avons ensemble factorisé et réorganisé notre code pour qu'il soit plus c
 
 -- difficultés : 
 - les intéractions avec l'oiseau était parfois compliqué à gérer avec le joueur
+
+-- Marin
+- ajout de différents sprites (oiseau, attaque, etc.)
+- spawn aléatoire de l'ennemi
+- un peu de factorisation du code textuel (c'est encore gros)
+- mise en place de l'algo2 pour le fantôme (devrait être fonctionnel)
 
 Globalement nous commençons à avoir un labyrinthe avec quelques détails, les déplacements sont fluides.
 Les algorithmes sont prêts.
@@ -455,6 +470,11 @@ réponses :
 - animations nuages
 - les nuages spawnent à gauche et à une hauteur aléatoire dans la map 
 
+-- Marin 
+- changement des .h qui faisaient des includes foireux
+- mise en place d'une taille dynamique (mais ça reste carré)
+- mise en palce de l'algo1 pour le gobelin
+
 
 --- Jeudi 26 Juin 2025 ---
 
@@ -470,3 +490,13 @@ réponses :
 - réglage de la vitesse du fantôme pour que le jeu soit plus difficile
 - mise en place d'un sprite ennemi (gobelin)
 
+-- Marin 
+- ajout des vies
+- ajout du vortex qui tp le joueur si il marche dessus, le vortex bouge lorsqu'il est utilisé
+- le gobelin meurt et respawn si il nous touche et on perd une vie + stun pendant 3 tours
+- si on tue le gobelin sans qu'il nous touche, il respawn 3 tours plus tard et on gagne 2 pièces
+
+# Après-midi :
+
+-- Marin : 
+- ajout de la boucle au labyrinthe textuel (si on sort, on retourne dans un laby et on doit faire 5 laby pour gagner)
