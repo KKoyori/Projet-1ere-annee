@@ -64,6 +64,8 @@ void afficher_nuage(SDL_Renderer *renderer, SDL_Texture *texture,
                     int frame, const Cloud *nuage)
 {
     // la frame correspond à la ligne verticale
+    SDL_SetTextureAlphaMod(texture, 180);
+
     SDL_Rect src = {
         0,                    // colonne 0
         frame * CLOUD_HEIGHT, // ligne verticale selon frame
@@ -250,7 +252,7 @@ void afficher_fantome(SDL_Renderer *r, SDL_Texture *tex,
 
     SDL_Rect src = {
         frame * FANTOME_WIDTH,
-        5 * FANTOME_HEIGHT, // choix sprite
+        3 * FANTOME_HEIGHT, // choix sprite
         FANTOME_WIDTH,
         FANTOME_HEIGHT};
 

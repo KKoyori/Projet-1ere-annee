@@ -200,8 +200,8 @@ int main()
         SDL_Log("Erreur chargement cloud : %s", SDL_GetError());
     }
 
-    Cloud nuages[3];
-    for (int i = 0; i < 3; i++)
+    Cloud nuages[4];
+    for (int i = 0; i < 4; i++)
     {
         nuages[i].cloud_x = (float)(rand() % (WIDTH)); // position x aléatoire entre 0 et WIDTH
         nuages[i].cloud_y = (float)(rand() % (HEIGHT));
@@ -508,7 +508,7 @@ int main()
         }
 
         float delta_time = 0.016f; // 16ms typiquement (60fps)
-        for (int i = 0; i < 3; i++)
+        for (int i = 0; i < 4; i++)
         {
             update_nuage(&nuages[i], delta_time, WIDTH * TILE_SIZE);
             afficher_nuage(renderer, texture_clouds, i + 1, &nuages[i]); // frame = i+1 par exemple
@@ -812,7 +812,7 @@ int main()
         SDL_RenderCopy(renderer, tex, NULL, &dst);
         SDL_DestroyTexture(tex);
 
-        for (int i = 0; i < 3; i++)
+        for (int i = 0; i < 4; i++)
         {
             update_nuage(&nuages[i], delta_time, WIDTH * TILE_SIZE);
             afficher_nuage(renderer, texture_clouds, i + 1, &nuages[i]); // frame = i+1 par exemple
