@@ -44,6 +44,10 @@ int coord_fantome_x;                        // Position du fantôme actuelle
 int coord_fantome_y;
 int fantomeAGagne = 0;
 
+//--- Vortex ---
+int coord_vortex_x = 0;
+int coord_vortex_y = 0;
+
 void afficher_aretes(arete *arretes, int nb_ar) {
   printf("Liste des arêtes (%d) :\n", nb_ar);
   for (int i = 0; i < nb_ar; i++) {
@@ -78,8 +82,13 @@ void printlabytextuel(char laby[2 * HEIGHT + 1][2 * WIDTH + 1]) {
             break;
           }
         }
-        if (!est_piece)
-          printf(" ");
+        if (!est_piece) {
+          if (x == coord_vortex_x && y == coord_vortex_y) {
+            printf("@"); // Vortex
+          } else {
+            printf(" "); // Vide
+          }
+        }
       }
     }
     printf("\n");
@@ -119,6 +128,7 @@ void affichage_jeu(char laby[2 * HEIGHT + 1][2 * WIDTH + 1]) {
   printf("\033[93m█\033[0m : Fantôme\n");
   printf("\033[32m█\033[0m : Sortie\n");
   printf("◦ : Pièce non ramassée\n");
+  printf("@ : Vortex (téléporte aléatoirement)\n");
   printf("\n");
 }
 
@@ -161,6 +171,20 @@ void verifier_ramassage_piece() {
   }
 }
 
+void generer_vortex(char laby[2 * HEIGHT + 1][2 * WIDTH + 1]) {
+  int trouve = 0;
+  while (!trouve) {
+    int x = (rand() % HEIGHT) * 2 + 1;
+    int y = (rand() % WIDTH) * 2 + 1;
+
+    if (laby[x][y] != '#' && !(x == coord_joueur_x && y == coord_joueur_y)) {
+      coord_vortex_x = x;
+      coord_vortex_y = y;
+      trouve = 1;
+    }
+  }
+}
+
 void deplacer_joueur(int dx, int dy, char laby[2 * HEIGHT + 1][2 * WIDTH + 1]) {
   int entre_x = coord_joueur_x + dx;
   int entre_y = coord_joueur_y + dy;
@@ -194,6 +218,21 @@ void deplacer_joueur(int dx, int dy, char laby[2 * HEIGHT + 1][2 * WIDTH + 1]) {
     if (coord_joueur_x == x_laby_sortie && coord_joueur_y == y_laby_sortie) {
       estSorti = 1;
       program_on = 0;
+    }
+
+    // Vortex : téléportation si on marche dessus
+    if (coord_joueur_x == coord_vortex_x && coord_joueur_y == coord_vortex_y) {
+      int tx, ty;
+      do {
+        tx = (rand() % HEIGHT) * 2 + 1;
+        ty = (rand() % WIDTH) * 2 + 1;
+      } while (laby[tx][ty] == '#' ||
+               (tx == coord_joueur_x && ty == coord_joueur_y));
+
+      coord_joueur_x = tx;
+      coord_joueur_y = ty;
+      printf("Vous avez été téléporté par le vortex !\n");
+      generer_vortex(laby); // Regénère le vortex à une nouvelle position
     }
 
     verifier_ramassage_piece();
@@ -257,6 +296,7 @@ int main() {
   printf("Position de la sortie : (%d, %d)\n", x_laby_sortie, y_laby_sortie);
 
   generer_pieces(laby);
+  generer_vortex(laby);
 
   // On fait spawn l'ennemi aléatoirement sur un bord du labyrinthe
   spawn_ennemi_aléatoirement(laby);
