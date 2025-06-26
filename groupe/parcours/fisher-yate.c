@@ -314,12 +314,15 @@ void afficher_matrice(int tab[WIDTH][HEIGHT]) {
 void afficher_arete(arete a) {
   printf("(%d %d) - (%d %d) : %d \n", a.x1, a.y1, a.x2, a.y2, a.weight);
 }
+
 /*
 int main() {
+  srand(time(NULL));
   char laby[2 * HEIGHT + 1][2 * WIDTH + 1];
   arete aretes[HEIGHT * WIDTH * 2];
   int nb_ar;
   int matrice[WIDTH][HEIGHT];
+  remplir_matrice(matrice);
   int numero_case_sortie;
   int x;
   int y;
@@ -327,5 +330,12 @@ int main() {
   printlaby(laby);
   printf("\n");
   printf("%d\n", numero_case_sortie);
+  for (int i = 0; i < HEIGHT; i++) {
+    for (int j = 0; j < WIDTH; j++) {
+      printf("%2d ", matrice[i][j]);
+    }
+    printf("\n");
+  }
   return 0;
-}*/
+}
+*/
