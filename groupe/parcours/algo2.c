@@ -112,9 +112,9 @@ void algo2(int *maze, int width, int height, int startX, int startY, int destX,
       // Si aucun mouvement n'est possible, revenir en arrière
       Point previousPoint = depiler(&stack);
       // printf("Backtracking à la position: (%d, %d)\n", previousPoint.x,
-             previousPoint.y);
-             empiler(&stack, previousPoint.x,
-                     previousPoint.y); // Réempiler pour continuer l'exploration
+      // previousPoint.y);
+      empiler(&stack, previousPoint.x,
+              previousPoint.y); // Réempiler pour continuer l'exploration
     }
     /*chemin_noeud[taille] = destX * WIDTH + destY;
     taille++;*/
