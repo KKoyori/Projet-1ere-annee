@@ -228,7 +228,8 @@ void deplacer_joueur(int dx, int dy, char laby[2 * HEIGHT + 1][2 * WIDTH + 1]) {
         tx = (rand() % HEIGHT) * 2 + 1;
         ty = (rand() % WIDTH) * 2 + 1;
       } while (laby[tx][ty] == '#' ||
-               (tx == coord_joueur_x && ty == coord_joueur_y));
+               (tx == coord_joueur_x && ty == coord_joueur_y) ||
+               (tx == coord_ennemi_x && ty == coord_ennemi_y));
 
       coord_joueur_x = tx;
       coord_joueur_y = ty;
