@@ -274,12 +274,6 @@ int main() {
       distance_max = distances[i];
   }
 
-  int aretes_int[nb_ar][2];
-  for (int i = 0; i < nb_ar; i++) {
-    aretes_int[i][0] = aretes[i].x1 * WIDTH + aretes[i].y1;
-    aretes_int[i][1] = aretes[i].x2 * WIDTH + aretes[i].y2;
-  }
-
   indice_pas = 0;
 
   memset(connaissance, 0, sizeof(connaissance));
@@ -312,13 +306,13 @@ int main() {
       }
       afficher_distances(renderer, font, distances, distance_max);
       // Distance des cases à partir de la sortie
-      printf("Distances à partir de la sortie :\n");
+      /*printf("Distances à partir de la sortie :\n");
       for (int i = 0; i < WIDTH; i++) {
         for (int j = 0; j < HEIGHT; j++) {
           printf("%2d ", distances[i * WIDTH + j]);
         }
         printf("\n");
-      }
+      }*/
     }
 
     if (affichage_chemin) {
