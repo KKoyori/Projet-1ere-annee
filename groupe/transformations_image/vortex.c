@@ -63,9 +63,8 @@ void charger_image(Image *img, const char *path, SDL_PixelFormat *format) {
   SDL_FreeSurface(surface);
 }
 
-// Exemple de fonction de transformation rotation
-Point rotation_personnalisee(Point z_p, Point z0, double theta_max, double d0,
-                             double d1, double dmax) {
+Point rotation_classique(Point z_p, Point z0, double theta_max, double d0,
+                         double d1, double dmax) {
   double dx = z_p.x - z0.x;
   double dy = z_p.y - z0.y;
   double mod_z = sqrt(dx * dx + dy * dy);
@@ -77,30 +76,6 @@ Point rotation_personnalisee(Point z_p, Point z0, double theta_max, double d0,
       angle = -theta_max / (dmax - d0) * (mod_z - d0);
     } else if (mod_z <= d1) {
       angle = -theta_max - theta_max / (d1 - dmax) * (mod_z - dmax);
-    }
-
-    double x = z_p.x - z0.x;
-    double y = z_p.y - z0.y;
-    z.x = cos(angle) * x - sin(angle) * y + z0.x;
-    z.y = sin(angle) * x + cos(angle) * y + z0.y;
-  }
-
-  return z;
-}
-
-Point rotation_sinusoidale(Point z_p, Point z0, double theta_max, double d0,
-                           double d1, double dmax) {
-  double dx = z_p.x - z0.x;
-  double dy = z_p.y - z0.y;
-  double mod_z = sqrt(dx * dx + dy * dy);
-  Point z = z_p;
-
-  if (mod_z > d0) {
-    double angle = 0;
-    if (mod_z <= dmax) {
-      angle = -theta_max * sin(M_PI * (mod_z - d0) / (dmax - d0));
-    } else if (mod_z <= d1) {
-      angle = -theta_max - theta_max * sin(M_PI * (mod_z - dmax) / (d1 - dmax));
     }
 
     double x = z_p.x - z0.x;
@@ -132,7 +107,11 @@ void applique_transformation(Image originale, Image destination, Point z0,
       int u = (int)(originale.hauteur - z.y);
       int v = (int)(z.x);
 
-      // Vérification et copie des pixels
+      // Vérification des limites pour éviter les bordures noires
+      u = SDL_clamp(u, 0, originale.hauteur - 1);
+      v = SDL_clamp(v, 0, originale.largeur - 1);
+
+      // Copier le pixel transformé dans l'image destination
       if (u >= 0 && u < originale.hauteur && v >= 0 && v < originale.largeur) {
         destination.pixels[i * destination.largeur + j] =
             originale.pixels[u * originale.largeur + v];
@@ -203,9 +182,20 @@ int main() {
   // Point z0 = {500, 500};
   Uint32 couleur_defaut = SDL_MapRGB(format, 0, 0, 0);
 
-  // Appel de l'animation avec la nouvelle fonction de distorsion radiale
+  // Calcul de la distance maximale à partir du centre
+  double largeur = image_originale.largeur;
+  double hauteur = image_originale.hauteur;
+  double d_coin =
+      sqrt((largeur / 2) * (largeur / 2) + (hauteur / 2) * (hauteur / 2));
+
+  // Paramètres mis à jour
+  double d0 = 10; // Petite zone centrale non transformée
+  double dmax =
+      0.95 * d_coin;  // Transformation active jusqu'à 95% de la diagonale
+  double d1 = d_coin; // Transformation constante après dmax
+
   fonc_princ(renderer, image_originale, image_destination, &z0,
-             rotation_sinusoidale, 50, 5, 20, 50, couleur_defaut);
+             rotation_classique, M_PI / 2, d0, d1, dmax, couleur_defaut);
 
   free(image_originale.pixels);
   free(image_destination.pixels);
