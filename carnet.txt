@@ -407,3 +407,24 @@ Nous avons ensemble factorisé et réorganisé notre code pour qu'il soit plus c
 - implémentation des mouvements du joueur avec zqsd.
 - implémentation du buffer de mouvements
 - implémentation du fait de pouvoir "cancel" son mouvement 
+
+
+--- Mercredi 25 Juin 2025 ---
+
+# Matin
+
+-- Maxime :
+- algo1 pas fonctionnel : correction de l'algo pour qu'il prenne le bon chemin (il faisait un bfs normal..)
+
+
+# Après-midi :
+
+14h30 : Question à Mr. Daniel concernant le travail, afin de savoir si cela correspondait au travail attendu.
+réponses : 
+- améliorations possibles, mais ok
+- faire une sortie du labyrinthe random et qu'elle ne soit pas toujours sur les côtés, sinon l'algo2 n'est pas le plus approprié pour ce type de recherche de sortie. (algo de la main droite)
+
+-- Maxime :
+- animation 1 algo1
+- animation 2 algo1
+- animation algo2
