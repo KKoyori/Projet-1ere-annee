@@ -116,6 +116,8 @@ int main()
         return 1;
     }
 
+    TTF_Font *font_victoire = TTF_OpenFont("PixelOperator8-Bold.ttf", 72);
+
     TTF_Font *font = TTF_OpenFont("PixelOperator8-Bold.ttf", 28);
     if (!font)
     {
@@ -729,7 +731,14 @@ int main()
 
         if ((int)joueur_x == (int)sortie_x && (int)joueur_y == (int)sortie_y)
         {
-            afficher_ecran_victoire(renderer, font);
+            afficher_ecran_victoire(renderer, font_victoire);
+            SDL_Delay(3000); // Attend 3 secondes pour laisser le joueur voir l'écran
+            quit = 1;        // Quitte ensuite le jeu
+        }
+
+        if ((int)fantome_x == (int)sortie_x && (int)fantome_y == (int)sortie_y)
+        {
+            afficher_ecran_defaite(renderer, font_victoire);
             SDL_Delay(3000); // Attend 3 secondes pour laisser le joueur voir l'écran
             quit = 1;        // Quitte ensuite le jeu
         }

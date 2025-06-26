@@ -267,19 +267,87 @@ void afficher_fantome(SDL_Renderer *r, SDL_Texture *tex,
 
 void afficher_ecran_victoire(SDL_Renderer *renderer, TTF_Font *font)
 {
+    if (!font)
+    {
+        SDL_Log("Erreur : police non chargée !");
+        return;
+    }
+
+    int w = 800;
+    int h = 800;
+
+    // Nettoyer l'écran
+    SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
+    SDL_RenderClear(renderer);
+
+    // Créer le texte
+    SDL_Color couleur_texte = {255, 215, 0, 255};
+    SDL_Surface *surface_texte = TTF_RenderText_Solid(font, "VICTOIRE !", couleur_texte);
+    if (!surface_texte)
+    {
+        SDL_Log("Erreur surface texte : %s", TTF_GetError());
+        return;
+    }
+
+    printf("Texte dimensions : %d x %d\n", surface_texte->w, surface_texte->h); // debug
+
+    SDL_Texture *texture_texte = SDL_CreateTextureFromSurface(renderer, surface_texte);
+    if (!texture_texte)
+    {
+        SDL_Log("Erreur texture texte : %s", SDL_GetError());
+        SDL_FreeSurface(surface_texte);
+        return;
+    }
+
+    // Centrage
+    SDL_Rect dest;
+    dest.w = surface_texte->w;
+    dest.h = surface_texte->h;
+    dest.x = w / 2;
+    dest.y = h / 2 + 250;
+
+    SDL_RenderCopy(renderer, texture_texte, NULL, &dest);
+    SDL_RenderPresent(renderer);
+
+    SDL_FreeSurface(surface_texte);
+    SDL_DestroyTexture(texture_texte);
+}
+
+void afficher_ecran_defaite(SDL_Renderer *renderer, TTF_Font *font)
+{
+    if (!font)
+    {
+        SDL_Log("Erreur : police non chargée !");
+        return;
+    }
+
+    int w = 800;
+    int h = 800;
+
     SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255); // fond noir
     SDL_RenderClear(renderer);
 
-    SDL_Color couleur_texte = {255, 215, 0, 255};
+    SDL_Color couleur_texte = {255, 0, 0, 255}; // rouge
+    SDL_Surface *surface_texte = TTF_RenderText_Solid(font, "DEFAITE !", couleur_texte);
+    if (!surface_texte)
+    {
+        SDL_Log("Erreur surface texte : %s", TTF_GetError());
+        return;
+    }
 
-    SDL_Surface *surface_texte = TTF_RenderText_Solid(font, "VICTOIRE !", couleur_texte);
     SDL_Texture *texture_texte = SDL_CreateTextureFromSurface(renderer, surface_texte);
+    if (!texture_texte)
+    {
+        SDL_Log("Erreur texture texte : %s", SDL_GetError());
+        SDL_FreeSurface(surface_texte);
+        return;
+    }
 
     SDL_Rect dest;
-    dest.x = 400 - surface_texte->w / 2;
-    dest.y = 400 - surface_texte->h / 2;
     dest.w = surface_texte->w;
     dest.h = surface_texte->h;
+    dest.x = w / 2;
+    dest.y = h / 2 + 250;
 
     SDL_RenderCopy(renderer, texture_texte, NULL, &dest);
     SDL_RenderPresent(renderer);
