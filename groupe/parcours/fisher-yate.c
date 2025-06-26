@@ -64,6 +64,26 @@ int comp_ar(arete a) {
   }
 }
 
+int random_in_range(int min, int max) { return min + rand() % (max - min + 1); }
+
+void generer_co_alea(int *x, int *y) {
+  // Zones valides pour x
+  int x_zone = rand() % 2; // 0 ou 1
+  if (x_zone == 0) {
+    *x = random_in_range(0, HEIGHT / 3);
+  } else {
+    *x = random_in_range((HEIGHT / 3) * 2, HEIGHT - 1);
+  }
+
+  // Zones valides pour y
+  int y_zone = rand() % 2; // 0 ou 1
+  if (y_zone == 0) {
+    *y = random_in_range(0, WIDTH / 3);
+  } else {
+    *y = random_in_range((WIDTH / 3) * 2, WIDTH - 1);
+  }
+}
+
 void crea_laby(char laby[2 * HEIGHT + 1][2 * WIDTH + 1],
                arete aretes[HEIGHT * WIDTH * 2], int *nb_ar,
                int matrice[WIDTH][HEIGHT], int *numero_case_sortie,
@@ -232,7 +252,7 @@ void crea_laby(char laby[2 * HEIGHT + 1][2 * WIDTH + 1],
   *x_laby_sortie = x_sortie;
   *y_laby_sortie = y_sortie;
 
-  if (x_sortie == 0) {
+  /*if (x_sortie == 0) {
     y_sortie = (y_sortie / 2);
     matrice[x_sortie][y_sortie] = matrice[x_sortie][y_sortie] - 1;
   } else if (x_sortie == 2 * HEIGHT) {
@@ -248,7 +268,12 @@ void crea_laby(char laby[2 * HEIGHT + 1][2 * WIDTH + 1],
     matrice[x_sortie][y_sortie] = matrice[x_sortie][y_sortie] - 2;
   }
   // printf("Coordonnées sortie matrice : (%d %d)\n", x_sortie, y_sortie);
-  *numero_case_sortie = x_sortie * WIDTH + y_sortie;
+  *numero_case_sortie = x_sortie * WIDTH + y_sortie;*/
+
+  int x;
+  int y;
+  generer_co_alea(&x, &y);
+  *numero_case_sortie = x * WIDTH + y;
 }
 
 void printlaby(char laby[2 * HEIGHT + 1][2 * WIDTH + 1]) {
@@ -288,4 +313,19 @@ void afficher_matrice(int tab[WIDTH][HEIGHT]) {
 
 void afficher_arete(arete a) {
   printf("(%d %d) - (%d %d) : %d \n", a.x1, a.y1, a.x2, a.y2, a.weight);
+}
+
+int main() {
+  char laby[2 * HEIGHT + 1][2 * WIDTH + 1];
+  arete aretes[HEIGHT * WIDTH * 2];
+  int nb_ar;
+  int matrice[WIDTH][HEIGHT];
+  int numero_case_sortie;
+  int x;
+  int y;
+  crea_laby(laby, aretes, &nb_ar, matrice, &numero_case_sortie, 0, 0, &x, &y);
+  printlaby(laby);
+  printf("\n");
+  printf("%d\n", numero_case_sortie);
+  return 0;
 }
