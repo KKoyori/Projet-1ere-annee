@@ -128,33 +128,54 @@ void fonc_princ(SDL_Renderer *renderer, Image originale, Image destination,
                 double d0, double d1, double dmax, Uint32 couleur_defaut) {
   SDL_bool running = SDL_TRUE;
 
+  Uint32 start_time = SDL_GetTicks(); // Temps de départ en millisecondes
+  Uint32 duration = 5000; // Durée de la transformation en millisecondes
+
   while (running) {
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
       if (event.type == SDL_QUIT) {
         running = SDL_FALSE;
       } else if (event.type == SDL_KEYDOWN) {
-        switch (event.key.keysym.sym) {
-        case SDLK_ESCAPE:
+        if (event.key.keysym.sym == SDLK_ESCAPE) {
           running = SDL_FALSE;
-          break;
         }
       }
     }
 
-    // Appel de la transformation
-    applique_transformation(originale, destination, *z0, transformation,
-                            theta_max, d0, d1, dmax, couleur_defaut);
+    // Temps écoulé
+    Uint32 current_time = SDL_GetTicks();
+    Uint32 elapsed_time = current_time - start_time;
 
-    // Affichage de l'image transformée
+    // Calcul de theta_max actuel (interpolation)
+    double theta = theta_max;
+    if (elapsed_time < duration) {
+      theta = theta_max * (1.0 - (double)elapsed_time / duration);
+    } else {
+      theta = 0; // Après la durée, l'image redevient normale
+    }
+
+    // Appliquer la transformation
+    applique_transformation(originale, destination, *z0, transformation, theta,
+                            d0, d1, dmax, couleur_defaut);
+
+    // Afficher l'image transformée
     SDL_Texture *texture = SDL_CreateTexture(
         renderer, destination.format->format, SDL_TEXTUREACCESS_STREAMING,
         destination.largeur, destination.hauteur);
     SDL_UpdateTexture(texture, NULL, destination.pixels,
                       destination.largeur * sizeof(Uint32));
+    SDL_RenderClear(renderer);
     SDL_RenderCopy(renderer, texture, NULL, NULL);
     SDL_RenderPresent(renderer);
     SDL_DestroyTexture(texture);
+
+    // Arrêter après 5 secondes si nécessaire
+    if (elapsed_time >= duration) {
+      break;
+    }
+
+    SDL_Delay(16); // Limiter à environ 60 FPS
   }
 }
 
@@ -188,7 +209,6 @@ int main() {
   double d_coin =
       sqrt((largeur / 2) * (largeur / 2) + (hauteur / 2) * (hauteur / 2));
 
-  // Paramètres mis à jour
   double d0 = 10; // Petite zone centrale non transformée
   double dmax =
       0.95 * d_coin;  // Transformation active jusqu'à 95% de la diagonale
