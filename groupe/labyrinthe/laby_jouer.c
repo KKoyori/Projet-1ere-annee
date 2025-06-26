@@ -3,6 +3,7 @@
 #include "../parcours/dijkstra.h"
 #include "../parcours/fisher-yate.h"
 #include "../parcours/algo2.h"
+#include "../parcours/algo1.h"
 #include "afficher_laby.h"
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>
@@ -16,9 +17,16 @@ int main()
 {
 
     srand(time(NULL));
+    Point J;
+
+    Point E;
+    const int dx_algo1[] = {1, 0, -1, 0};
+    const int dy_algo1[] = {0, 1, 0, -1};
+    const int directionValues[] = {4, 2, 1, 8};
 
     // Position du joueur
-    float joueur_x, joueur_y, cible_x, cible_y;
+    float joueur_x,
+        joueur_y, cible_x, cible_y;
     float x_affiche = 0, y_affiche = 0;
     float start_x_pixel = 0, start_y_pixel = 0;
     float target_x_pixel = 0, target_y_pixel = 0;
@@ -100,6 +108,8 @@ int main()
     }
 
     int orientation = 1;
+
+    int indice_chemin_gobelin;
 
     int annulation_mouvement = 0;
 
@@ -306,15 +316,12 @@ int main()
         pickupSrc[i].w = frameWidth;
         pickupSrc[i].h = frameHeight;
     }
-    Point p;
-    p.x = gobelin_x;
-    p.y = gobelin_y;
 
     int chemin_fantome[HEIGHT * WIDTH * 2];
     int taille_chemin_fantome = 0;
     int index_chemin_fantome = 1; // commence à 1 car 0 = position actuelle
     int labyInt1D[MAX_SIZE * MAX_SIZE];
-    int taille_chemin_ennemi = 0;
+    int taille_chemin_ennemi;
     int chemin_gobelin[HEIGHT * WIDTH * 2];
     for (int i = 0; i < HEIGHT; i++)
     {
@@ -325,9 +332,6 @@ int main()
     }
     algo2(labyInt1D, WIDTH, HEIGHT, joueur_x, joueur_y, sortie_y, sortie_x,
           chemin_fantome, &taille_chemin_fantome);
-
-    algo1(labyInt1D, (int *)matrice, startE, destJoueur, dx, dy,
-          directionValues, chemin_noeud_ennemi, &taille_chemin_ennemi);
 
     Uint32 last_move_fantome = 0;
     Uint32 delay_fantome = 0; // tps entre chaque deplacement
@@ -756,6 +760,25 @@ int main()
             f_py = fantome_y * TILE_SIZE;
         }
 
+        E.x = gobelin_x;
+        E.y = gobelin_y;
+
+        J.x = joueur_x;
+        J.y = joueur_y;
+
+        indice_chemin_gobelin = 0;
+
+        algo1(labyInt1D, (int *)matrice, E, J, dx_algo1, dy_algo1,
+              directionValues, chemin_gobelin, &taille_chemin_ennemi);
+
+        if (taille_chemin_ennemi > 0 && indice_chemin_gobelin < taille_chemin_ennemi)
+        {
+            int noeud = chemin_gobelin[indice_chemin_gobelin];
+            gobelin_x = (float)(noeud % WIDTH);
+            gobelin_y = (float)(noeud / WIDTH);
+            indice_chemin_gobelin++;
+        }
+
         if ((int)joueur_x == (int)sortie_x && (int)joueur_y == (int)sortie_y)
         {
             afficher_ecran_victoire(renderer, font_victoire);
@@ -778,6 +801,8 @@ int main()
         afficher_bird(renderer, bird_texture);
         afficher_fantome(renderer, fantome_texture, frame_fantome,
                          f_px, f_py);
+        afficher_gobelin(renderer, texture_gobelin, frame_gobelin,
+                         gobelin_x * TILE_SIZE, gobelin_y * TILE_SIZE);
         if (attaque_en_cours)
         {
             Uint32 t = now - debut_attaque;

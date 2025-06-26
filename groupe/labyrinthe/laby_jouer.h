@@ -35,7 +35,7 @@
 #define BIRD_FRAME_COUNT 2
 #define BIRD_ANIM_SPEED 800
 #define BIRD_FLY_CHANCE 20000
-#define BIRD_SPEED 0.05f
+#define BIRD_SPEED 0.2f
 
 #define FANTOME_WIDTH 32
 #define FANTOME_HEIGHT 32
@@ -110,5 +110,7 @@ void afficher_bird(SDL_Renderer *r, SDL_Texture *t);
 void afficher_fantome(SDL_Renderer *r, SDL_Texture *tex,
                       int frame, float px, float py);
 void afficher_ecran_victoire(SDL_Renderer *renderer, TTF_Font *font);
-
+void afficher_ecran_defaite(SDL_Renderer *renderer, TTF_Font *font);
+void afficher_gobelin(SDL_Renderer *r, SDL_Texture *tex,
+                      int frame, float px, float py);
 #endif
