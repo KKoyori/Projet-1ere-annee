@@ -55,9 +55,12 @@ void printlabytextuel(char laby[2 * HEIGHT + 1][2 * WIDTH + 1]) {
   // printf("position du joueur : (%d, %d)\n", coord_joueur_x, coord_joueur_y);
   // printf("laby[%d][%d] = %c\n", coord_joueur_x, coord_joueur_y,
   //        laby[coord_joueur_x][coord_joueur_y]);
+  printf("Position de la sortie : (%d, %d)\n", x_laby_sortie, y_laby_sortie);
   for (int x = 0; x < 2 * HEIGHT + 1; x++) {
     for (int y = 0; y < 2 * WIDTH + 1; y++) {
-      if (laby[x][y] == '#') {
+      if (x == x_laby_sortie && y == y_laby_sortie) {
+        printf("S");
+      } else if (laby[x][y] == '#') {
         printf("█"); // Mur
       } else if (x == coord_ennemi_x && y == coord_ennemi_y && !ennemiEstMort) {
         printf("E"); // Position de l'ennemi
@@ -147,6 +150,7 @@ void deplacer_joueur(int dx, int dy, char laby[2 * HEIGHT + 1][2 * WIDTH + 1]) {
   int entre_y = coord_joueur_y + dy;
   int new_x = coord_joueur_x + dx * 2;
   int new_y = coord_joueur_y + dy * 2;
+  // Vérifie
 
   // Vérifie qu’on reste dans les limites du tableau
   if (new_x < 0 || new_x >= 2 * HEIGHT + 1 || new_y < 0 ||
@@ -187,6 +191,7 @@ int main() {
   remplir_matrice(matrice);
   crea_laby(laby, aretes, &nb_ar, matrice, &numero_case_sortie, 1, 0.4,
             &x_laby_sortie, &y_laby_sortie);
+  printf("Position de la sortie : (%d, %d)\n", x_laby_sortie, y_laby_sortie);
 
   generer_pieces(laby);
 
@@ -256,17 +261,6 @@ int main() {
   }
 
   Point startF = {coord_fantome_x / 2, coord_fantome_y / 2};
-
-  if (x_laby_sortie == 0) {
-    x_laby_sortie++;
-  } else if (x_laby_sortie == 2 * HEIGHT) {
-    x_laby_sortie--;
-
-  } else if (y_laby_sortie == 0) {
-    y_laby_sortie++;
-  } else {
-    y_laby_sortie--;
-  }
 
   Point sortie = {x_laby_sortie, y_laby_sortie};
 
