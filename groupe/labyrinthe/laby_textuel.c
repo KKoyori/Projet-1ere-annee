@@ -64,7 +64,7 @@ void printlabytextuel(char laby[2 * HEIGHT + 1][2 * WIDTH + 1]) {
   // printf("position du joueur : (%d, %d)\n", coord_joueur_x, coord_joueur_y);
   // printf("laby[%d][%d] = %c\n", coord_joueur_x, coord_joueur_y,
   //        laby[coord_joueur_x][coord_joueur_y]);
-  printf("Position de la sortie : (%d, %d)\n", x_laby_sortie, y_laby_sortie);
+  // printf("Position de la sortie : (%d, %d)\n", x_laby_sortie, y_laby_sortie);
   for (int x = 0; x < 2 * HEIGHT + 1; x++) {
     for (int y = 0; y < 2 * WIDTH + 1; y++) {
       if (x == x_laby_sortie && y == y_laby_sortie) {
@@ -100,7 +100,7 @@ void printlabytextuel(char laby[2 * HEIGHT + 1][2 * WIDTH + 1]) {
 }
 
 void affichage_jeu(char laby[2 * HEIGHT + 1][2 * WIDTH + 1]) {
-  // system("clear"); // On nettoie le terminal QUELQUES MINI MODIFS À FAIRE SI
+  system("clear"); // On nettoie le terminal QUELQUES MINI MODIFS À FAIRE SI
   //  ON VEUT FAIRE ÇA
 
   printlabytextuel(laby);
@@ -206,13 +206,11 @@ void deplacer_joueur(int dx, int dy, char laby[2 * HEIGHT + 1][2 * WIDTH + 1]) {
     // Vérifie qu’on reste dans les limites du tableau
     if (new_x < 0 || new_x >= 2 * HEIGHT + 1 || new_y < 0 ||
         new_y >= 2 * WIDTH + 1) {
-      printf("Déplacement hors limites.\n");
       return;
     }
 
     // Vérifie que l’on ne traverse pas de mur
     if (laby[entre_x][entre_y] == '#' || laby[new_x][new_y] == '#') {
-      printf("Déplacement impossible (mur).\n");
       return;
     }
 
@@ -465,7 +463,7 @@ int main() {
 
         if (coord_ennemi_x == coord_joueur_x &&
             coord_ennemi_y == coord_joueur_y) {
-          printf("L'ennemi vous a attrapé !\n");
+          // printf("L'ennemi vous a attrapé !\n");
           nbVies--;
           nbTourJoueurEtourdi = 3; // Tours sans déplacement
           ennemiEstMort = 1;
@@ -484,7 +482,7 @@ int main() {
         if (toursAvantRespawnEnnemi == 0) {
           spawn_ennemi_aléatoirement(laby);
           ennemiEstMort = 0;
-          printf("L'ennemi est de retour !\n");
+          // printf("L'ennemi est de retour !\n");
         }
       }
 
