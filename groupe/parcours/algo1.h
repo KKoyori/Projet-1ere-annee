@@ -17,7 +17,6 @@ typedef struct {
 bool isValid(int x, int y);
 int getLabyValue(int *laby, int x, int y);
 void initDist(Point destination, int *distance);
-void initializeVisited(bool *visited);
 void calculDist(const int dx[4], const int dy[4], const int directionValues[4],
                 int *distance, int *laby);
 void updateMatrice(int *matrice_decouverte, Point noeudCourant);

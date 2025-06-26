@@ -21,14 +21,6 @@ void initDist(Point destination, int *distance) {
   distance[destination.x * WIDTH + destination.y] = 0;
 }
 
-void initializeVisited(bool *visited) {
-  for (int i = 0; i < HEIGHT; i++) {
-    for (int j = 0; j < WIDTH; j++) {
-      visited[i * HEIGHT + j] = false;
-    }
-  }
-}
-
 void calculDist(const int dx[4], const int dy[4], const int directionValues[4],
                 int *distance, int *laby) {
   bool updated;
@@ -100,8 +92,6 @@ Point trouverProchainNoeud(int *laby, int *distance, Point noeudCourant,
 void algo1(int *laby, int *matrice_decouverte, Point start, Point destination,
            const int dx[4], const int dy[4], const int directionValues[4],
            int chemin_noeud[HEIGHT * WIDTH * 2], int *taille_chemin_noeud) {
-  bool *visited = (bool *)malloc(HEIGHT * WIDTH * sizeof(bool));
-  initializeVisited(visited);
   // initDist(destination, distance);
   // calculDist(dx, dy, directionValues, distance, laby);
 
@@ -113,7 +103,6 @@ void algo1(int *laby, int *matrice_decouverte, Point start, Point destination,
 
   while (noeudCourant.x != destination.x || noeudCourant.y != destination.y) {
     int *distance = (int *)malloc(WIDTH * HEIGHT * sizeof(int));
-    int *parents = (int *)malloc(WIDTH * HEIGHT * sizeof(int));
     initDist(destination, distance);
     matrice_decouverte[noeudCourant.x * HEIGHT + noeudCourant.y] =
         laby[noeudCourant.x * HEIGHT + noeudCourant.y];
@@ -131,13 +120,11 @@ void algo1(int *laby, int *matrice_decouverte, Point start, Point destination,
     printf("Déplacement aux coordonnées: (%d, %d)\n", noeudCourant.x,
            noeudCourant.y);
     free(distance);
-    free(parents);
   }
   // printf("Destination atteinte aux coordonnées: (%d, %d)\n", noeudCourant.x,
   // noeudCourant.y);
   chemin_noeud[taille] = noeudCourant.x * WIDTH + noeudCourant.y;
   taille++;
-  free(visited);
   *taille_chemin_noeud = taille;
 }
 
@@ -167,7 +154,8 @@ void algo1(int *laby, int *matrice_decouverte, Point start, Point destination,
 
   crea_laby(txt, aretes, &nb_aretes, mat, &sortie, 0, 0, &x_sortie_laby,
             &y_sortie_laby);
-  printlaby(txt);
+  printlaby(txt, x_sortie_laby, y_sortie_laby);
+  printf("%2d\n", sortie);
 
   destX = sortie / WIDTH;
   destY = sortie % WIDTH; // Coordonnées de destination

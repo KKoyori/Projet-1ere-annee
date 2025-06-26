@@ -146,10 +146,10 @@ int main() {
   int x_sortie_laby; // inutile mais pour mode textuel
   int y_sortie_laby; // inutile mais besoin pour mode textuel
   int numero_case_sortie;
-  int affichage_distances = 0;
-  int affichage_bfs = 0;
-  int affichage_a_star = 0;
-  int affichage_dijkstra = 0;
+  int affichage_distances = 1;
+  int affichage_bfs = 1;
+  int affichage_a_star = 1;
+  int affichage_dijkstra = 1;
 
   int noeud_joueur = (HEIGHT / 2) * WIDTH + (WIDTH / 2) -
                      1; // Position du joueur (au milieu du labyrinthe)
