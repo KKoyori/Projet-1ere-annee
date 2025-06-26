@@ -41,9 +41,9 @@ bool isVisited(bool **visited, int x, int y) { return visited[x][y]; }
 void markVisited(bool **visited, int x, int y) { visited[x][y] = true; }
 
 // Fonction principale de l'algorithme
-void algo2(int *maze, int width, int height, int startX, int startY, int destX,
-           int destY, int chemin_noeud[HEIGHT * WIDTH * 2],
-           int *taille_chemin_noeud) {
+void algo2bis(int *maze, int width, int height, int startX, int startY,
+              int destX, int destY, int chemin_noeud[HEIGHT * WIDTH * 2],
+              int *taille_chemin_noeud) {
   bool **visited = (bool **)malloc(height * sizeof(bool *));
   int taille = 0;
   for (int i = 0; i < height; i++) {
@@ -67,9 +67,8 @@ void algo2(int *maze, int width, int height, int startX, int startY, int destX,
     taille++;
 
     if (pointCourant.x == destX && pointCourant.y == destY) {
+
       printf("Destination atteinte : (%d, %d)\n", destX, destY);
-      chemin_noeud[taille] = pointCourant.x * WIDTH + pointCourant.y;
-      taille++;
       break;
     }
 
@@ -134,6 +133,16 @@ void algo2(int *maze, int width, int height, int startX, int startY, int destX,
   free(visited);
 }
 
+void algo2(int *maze, int width, int height, int startX, int startY, int destX,
+           int destY, int chemin_noeud[HEIGHT * WIDTH * 2],
+           int *taille_chemin_noeud) {
+  int taille;
+  algo2bis(maze, width, height, startX, startY, destX, destY, chemin_noeud,
+           &taille);
+  chemin_noeud[taille++] = destX * HEIGHT + destY;
+  *taille_chemin_noeud = taille;
+}
+
 /*int main() {
   srand(time(NULL));
 
@@ -155,6 +164,7 @@ void algo2(int *maze, int width, int height, int startX, int startY, int destX,
 
   crea_laby(laby, aretes, &nb_aretes, mat, &sortie, 0, 0, &x_sortie_laby,
             &y_sortie_laby);
+  printf("noeud de sortie : %d\n", sortie);
 
   for (int i = 0; i < WIDTH; i++) {
     for (int j = 0; j < HEIGHT; j++) {
@@ -172,8 +182,10 @@ void algo2(int *maze, int width, int height, int startX, int startY, int destX,
   int startX = 0, startY = 0; // Coordonnées de départ
   destX = sortie / WIDTH;
   destY = sortie % WIDTH; // Coordonnées de destination
+  printf("destX : %d\n", destX);
+  printf("destY : %d\n", destY);
 
-  printlaby(laby);
+  printlaby(laby, x_sortie_laby, y_sortie_laby);
 
   // printf("noeud : %d \n", sortie);
   // printf("coordonnées : (%d %d)\n", destX, destY);
@@ -191,4 +203,5 @@ void algo2(int *maze, int width, int height, int startX, int startY, int destX,
   printf("\n");
 
   return 0;
-}*/
+}
+*/
