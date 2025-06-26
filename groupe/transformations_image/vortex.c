@@ -204,6 +204,8 @@ int main() {
   Uint32 couleur_defaut = SDL_MapRGB(format, 0, 0, 0);
 
   // Calcul de la distance maximale à partir du centre
+
+  Point z0 = {image_originale.largeur / 2.0, image_originale.hauteur / 2.0};
   double largeur = image_originale.largeur;
   double hauteur = image_originale.hauteur;
   double d_coin =

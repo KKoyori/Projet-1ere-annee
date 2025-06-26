@@ -732,6 +732,22 @@ int main() {
 
     if (noeud_joueur == champi_node) {
       champignon.alive = 0;
+      champi_node = -1;
+      SDL_PixelFormat *format = SDL_AllocFormat(SDL_PIXELFORMAT_ARGB8888);
+      Point z0 = {800 / 2.0, 800 / 2.0};
+      double largeur = 800;
+      double hauteur = 800;
+      double d_coin =
+          sqrt((largeur / 2) * (largeur / 2) + (hauteur / 2) * (hauteur / 2));
+      Uint32 couleur_defaut = SDL_MapRGB(format, 0, 0, 0);
+
+      double d0 = 10; // Petite zone centrale non transformée
+      double dmax =
+          0.95 * d_coin;  // Transformation active jusqu'à 95% de la diagonale
+      double d1 = d_coin; // Transformation constante après dmax
+
+      rotate_window(renderer, 800, 800, &z0, rotation_classique, M_PI / 64, d0,
+                    d1, dmax, couleur_defaut);
     }
 
     if ((int)fantome_x == (int)sortie_x && (int)fantome_y == (int)sortie_y) {

@@ -69,6 +69,13 @@ typedef struct {
   int alive;
 } Champi;
 
+typedef struct {
+  int largeur;
+  int hauteur;
+  Uint32 *pixels;
+  SDL_PixelFormat *format;
+} Image;
+
 extern Coin coins[NUM_COINS];
 
 extern int pickup_px[NUM_COINS];
@@ -119,4 +126,14 @@ void afficher_ecran_victoire(SDL_Renderer *renderer, TTF_Font *font);
 void afficher_ecran_defaite(SDL_Renderer *renderer, TTF_Font *font);
 void afficher_gobelin(SDL_Renderer *r, SDL_Texture *tex, int frame, float px,
                       float py);
+Image gen_image(int largeur, int hauteur, SDL_PixelFormat *format);
+Point rotation_classique(Point z_p, Point z0, double theta_max, double d0,
+                         double d1, double dmax);
+void applique_transformation(Image originale, Image destination, Point z0,
+                             Transformation transformation, double theta_max,
+                             double d0, double d1, double dmax,
+                             Uint32 couleur_defaut);
+void rotate_window(SDL_Renderer *renderer, int largeur, int hauteur, Point *z0,
+                   Transformation transformation, double theta_max, double d0,
+                   double d1, double dmax, Uint32 couleur_defaut);
 #endif
