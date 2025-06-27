@@ -34,8 +34,8 @@ SDL_Color get_gradient_color(int value, int max) {
   SDL_Color color;
   if (max == 0) {
     color.r = 0;
-    color.g = 255;
-    color.b = 0; // Full green
+    color.g = 255; // Vert
+    color.b = 0;
   } else {
     float ratio = (float)value / max;
     color.r = (Uint8)(255 * ratio);       // Va de 0 à 255
@@ -126,7 +126,7 @@ void afficher_fruit(SDL_Renderer *renderer, SDL_Texture *fruit_texture,
   // Rectangle source dans la sprite sheet
   SDL_Rect src = {0, 48, 16, 16}; // fruit rouge en bas à gauche
 
-  // Rectangle de destination (à l'écran)
+  // Rectangle à l'écran
   SDL_Rect dest = {x + 11, y + 8, TILE_SIZE / 1.5,
                    TILE_SIZE / 1.5}; // étiré à la taille d'une case
 
@@ -143,7 +143,7 @@ int main() {
   int nb_ar = 0;
   int matrice[WIDTH][HEIGHT];
   char laby[2 * HEIGHT + 1][2 * WIDTH + 1];
-  int x_sortie_laby; // inutile mais pour mode textuel
+  int x_sortie_laby; // inutile mais besoin pour mode textuel
   int y_sortie_laby; // inutile mais besoin pour mode textuel
   int numero_case_sortie;
   int affichage_distances = 1;
@@ -257,14 +257,16 @@ int main() {
             SDLK_d) { // Touche 'd' pour afficher les distances
           affichage_distances = !affichage_distances;
         }
-        if (e.key.keysym.sym == SDLK_b) { // Touche 'b' pour afficher le chemin
+        if (e.key.keysym.sym ==
+            SDLK_b) { // Touche 'b' pour afficher le chemin BFS
           affichage_bfs = !affichage_bfs;
         }
         if (e.key.keysym.sym ==
             SDLK_a) { // Touche 'a' pour afficher le chemin A*
           affichage_a_star = !affichage_a_star;
         }
-        if (e.key.keysym.sym == SDLK_i) { // Touche 'i' pour afficher Dijkstra
+        if (e.key.keysym.sym ==
+            SDLK_i) { // Touche 'i' pour afficher le chemin Dijkstra
           affichage_dijkstra = !affichage_dijkstra;
         }
       }
@@ -322,6 +324,7 @@ int main() {
         do {
           destination = rand() % (WIDTH * HEIGHT);
         } while (destination == noeud_joueur);
+
         distances = bfs_from_laby(aretes, nb_ar, destination);
         taille_chemin_bfs = 0;
         chemin_bfs = chemin_vers_sortie(distances, noeud_joueur, aretes_int,

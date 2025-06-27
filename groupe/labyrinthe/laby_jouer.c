@@ -27,7 +27,7 @@ int main() {
   srand(time(NULL));
   Point J;
 
-  Point E;
+  Point E; // pour algo1
   int matrice_gob[HEIGHT * WIDTH] = {0};
   const int dx_algo1[] = {1, 0, -1, 0};
   const int dy_algo1[] = {0, 1, 0, -1};
@@ -65,8 +65,8 @@ int main() {
   int fantome_en_mouvement = 0;
   Uint32 fantome_move_start = 0;
 
-  float f_start_px, f_start_py;   /* position pixel au départ */
-  float f_target_px, f_target_py; /* position pixel d’arrivée */
+  float f_start_px, f_start_py;   // pos fantome pixel au depart
+  float f_target_px, f_target_py; // pos fantome pixel arrivé
 
   float f_target_x, f_target_y;
 
@@ -102,6 +102,7 @@ int main() {
     if (cx == (int)joueur_x && cy == (int)joueur_y)
       continue;
 
+    // pour que les pieces soient pas au même endroit
     int dupe = 0;
     for (int k = 0; k < placed; ++k)
       if (coins[k].cx == cx && coins[k].cy == cy) {
@@ -231,8 +232,8 @@ int main() {
   int champi_display_size = 48;
 
   SDL_Rect dest_champi;
-  dest_champi.x =
-      (rand() % WIDTH) * TILE_SIZE + (TILE_SIZE - ladder_display_size) / 2;
+  dest_champi.x = (rand() % WIDTH) * TILE_SIZE +
+                  (TILE_SIZE - ladder_display_size) / 2; // aleatoire sur la map
   dest_champi.y =
       (rand() % HEIGHT) * TILE_SIZE + (TILE_SIZE - ladder_display_size) / 2;
   dest_champi.w = champi_display_size;
@@ -347,7 +348,7 @@ int main() {
   int chemin_gobelin[HEIGHT * WIDTH * HEIGHT * WIDTH];
   for (int i = 0; i < HEIGHT; i++) {
     for (int j = 0; j < WIDTH; j++) {
-      labyInt1D[i * WIDTH + j] = matrice[i][j];
+      labyInt1D[i * WIDTH + j] = matrice[i][j]; // pour algo2
     }
   }
 
@@ -358,7 +359,7 @@ int main() {
 
   for (int i = 0; i < HEIGHT; i++) {
     for (int j = 0; j < WIDTH; j++) {
-      labyInt1D_bis[i * WIDTH + j] = matrice[i][j];
+      labyInt1D_bis[i * WIDTH + j] = matrice[i][j]; // pour algo1
       // printf("%2d ", labyInt1D_bis[i * WIDTH + j]);
     }
     // printf("\n");
@@ -392,7 +393,8 @@ int main() {
         quit = 1;
       else if (e.type == SDL_KEYDOWN && e.key.keysym.sym == SDLK_ESCAPE)
         quit = 1;
-      else if (e.type == SDL_KEYDOWN && e.key.keysym.sym == SDLK_SPACE) {
+      else if (e.type == SDL_KEYDOWN &&
+               e.key.keysym.sym == SDLK_SPACE) { // cancel anim
         if (en_mouvement) {
           annulation_mouvement = 1;
 
@@ -492,7 +494,7 @@ int main() {
       if (e.type == SDL_KEYDOWN) {
         switch (e.key.keysym.sym) {
         case SDLK_LEFT:
-          if (en_mouvement) {
+          if (en_mouvement) { // gestion des buffers
             buffered_dx = 0;
             buffered_dy = -1;
             buffer_actif = 1;
@@ -685,14 +687,14 @@ int main() {
             coins[i].alive = 0; // plus affichée
             coins_collected++;  // on ramasse
 
-            /* alloue un slot d'anim pickup */
+            // pour le pickup de coin
             for (int k = 0; k < NUM_COINS; ++k) {
               if (!pickup_active[k]) {
                 pickup_px[k] = coins[i].cx;
                 pickup_py[k] = coins[i].cy;
                 pickup_frame[k] = 0;
                 pickup_active[k] = 1;
-                /* tu peux incrémenter le score ici */
+
                 break;
               }
             }
@@ -817,7 +819,7 @@ int main() {
       }
     }
 
-    float f_px, f_py; /* position P I X E L à afficher */
+    float f_px, f_py; // pos en px
 
     if (fantome_en_mouvement) {
       float tf = (float)(now - fantome_move_start) / FANTOME_MOVE_DURATION;
@@ -839,8 +841,8 @@ int main() {
 
     if ((int)joueur_x == (int)sortie_x && (int)joueur_y == (int)sortie_y) {
       afficher_ecran_victoire(renderer, font_victoire);
-      SDL_Delay(3000); // Attend 3 secondes pour laisser le joueur voir l'écran
-      quit = 1;        // Quitte ensuite le jeu
+      SDL_Delay(3000); // attendre 3 secondes pour laisser le joueur voir écran
+      quit = 1;
     }
 
     if (noeud_joueur == champi_node) {
