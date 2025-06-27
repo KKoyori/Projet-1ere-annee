@@ -149,7 +149,7 @@ void generer_pieces(char laby[2 * HEIGHT + 1][2 * WIDTH + 1]) {
         !(x == coord_ennemi_x && y == coord_ennemi_y)) {
 
       int deja_pris = 0;
-      for (int i = 0; i < nb; i++) {
+      for (int i = 0; i < nb; i++) { // Pas 2 pièces au même endroit
         if (pieces_x[i] == x && pieces_y[i] == y) {
           deja_pris = 1;
           break;
@@ -257,7 +257,7 @@ void spawn_ennemi_aléatoirement(char laby[2 * HEIGHT + 1][2 * WIDTH + 1]) {
       i = 1;
       j = (rand() % WIDTH) * 2 + 1;
       break;
-    case 1: // Bas (dernière ligne utile)
+    case 1: // Bas (dernière ligne)
       i = 2 * HEIGHT - 1;
       j = (rand() % WIDTH) * 2 + 1;
       break;
@@ -265,7 +265,7 @@ void spawn_ennemi_aléatoirement(char laby[2 * HEIGHT + 1][2 * WIDTH + 1]) {
       i = (rand() % HEIGHT) * 2 + 1;
       j = 1;
       break;
-    case 3: // Droite
+    case 3: // Droite (dernière colonne)
       i = (rand() % HEIGHT) * 2 + 1;
       j = 2 * WIDTH - 1;
       break;
