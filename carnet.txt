@@ -518,6 +518,8 @@ réponses :
 - ajout d'un champignon dans le laby qui créé un debuff : une rotation s'effectue, suivie d'une rotation inverse pour  que l'écran redevienne (presque) comme avant
 - avec Marin : ajout de collision entre gobelin et joueur qui tue le joueur et envoie un game over + attaque du joueurs qui tue le gobelin (respawn du gobelin après un certain temps)
 
+Aujourd'hui nous avons implémenté la majorité du jeu, nous essaierons de finir d'implémenter les animations reliées au gobelin demain (collision avec le joueur, mort, respawn)
+
 --- Vendredi 27 Juin 2025 ---
 
 # Matin : 
@@ -532,3 +534,9 @@ réponses :
 - réglage des animations du gobelin
 
 
+-- Maxime :
+- tentative de fix : parfois le gobelin se tp lorsqu'il recalcule le chemin
+- fin de mise en place de commentaires
+- réflexion sur l'implémentation de plusieurs niveaux
+
+Après la soutenance, nous tenterons d'implémenter certaines des quelques améliorations que nous avons notées.
