@@ -5,7 +5,7 @@
 #include <stdlib.h>
 #include <time.h>
 
-// Fonction pour créer un nouveau nœud de pile
+// pour créer une pile de noeud
 pileNoeud *creerPileNoeud(int x, int y) {
   pileNoeud *nvNoeud = (pileNoeud *)malloc(sizeof(pileNoeud));
   nvNoeud->point.x = x;
@@ -14,14 +14,14 @@ pileNoeud *creerPileNoeud(int x, int y) {
   return nvNoeud;
 }
 
-// Fonction pour empiler un nœud
+// pour empiler un noeud
 void empiler(pileNoeud **top, int x, int y) {
   pileNoeud *nvNoeud = creerPileNoeud(x, y);
   nvNoeud->next = *top;
   *top = nvNoeud;
 }
 
-// Fonction pour dépiler un nœud
+// Fonction pour dépiler un noeud
 Point depiler(pileNoeud **top) {
   if (*top == NULL) {
     Point emptyPoint = {-1, -1};
@@ -34,13 +34,10 @@ Point depiler(pileNoeud **top) {
   return pointDepile;
 }
 
-// Fonction pour vérifier si un point a déjà été visité
 bool isVisited(bool **visited, int x, int y) { return visited[x][y]; }
 
-// Fonction pour marquer un point comme visité
 void markVisited(bool **visited, int x, int y) { visited[x][y] = true; }
 
-// Fonction principale de l'algorithme
 void algo2bis(int *maze, int width, int height, int startX, int startY,
               int destX, int destY, int chemin_noeud[HEIGHT * WIDTH * 2],
               int *taille_chemin_noeud) {

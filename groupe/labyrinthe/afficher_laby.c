@@ -7,7 +7,9 @@ void afficher_labyrinthe(SDL_Renderer *renderer, SDL_Texture *tileset,
   SDL_Rect dest = {0, 0, TILE_SIZE, TILE_SIZE};
   SDL_Rect src = {0, 0, 32, 32};
   float scale = 800.0f / (WIDTH * TILE_SIZE);
-  SDL_RenderSetScale(renderer, scale, scale);
+  SDL_RenderSetScale(
+      renderer, scale,
+      scale); // Pour que l'échelle du laby se fasse en fct de sa taille (WIDTH)
 
   for (int y = 0; y < HEIGHT; y++) {
     for (int x = 0; x < WIDTH; x++) {
