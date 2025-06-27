@@ -136,8 +136,7 @@ void dijkstra(arete aretes[], int nb_aretes, int source, int n_sommets,
   }
 }
 
-/*
-int main() {
+/*int main() {
   srand(time(NULL));
 
   arete aretes[HEIGHT * WIDTH * 2];
@@ -146,13 +145,17 @@ int main() {
   int matrice[WIDTH][HEIGHT];
   int sortie;
 
-  crea_laby(laby, aretes, &nb_aretes, matrice, &sortie, 0, 0);
+  int x_sortie_laby;
+  int y_sortie_laby;
+
+  crea_laby(laby, aretes, &nb_aretes, matrice, &sortie, 0, 0, &x_sortie_laby,
+            &y_sortie_laby);
 
   int n_sommets = WIDTH * HEIGHT;
   int pred[n_sommets];
   int dist[n_sommets];
 
-  printlaby(laby);
+  printlaby(laby, x_sortie_laby, y_sortie_laby);
 
   dijkstra(aretes, nb_aretes, 0, n_sommets, pred, dist);
 
@@ -166,11 +169,11 @@ int main() {
 
   // Affichage du chemin de l'entrée à la sortie
   printf("Chemin de l'entrée (0) à la sortie (%d) :\n", sortie);
-  afficher_chemin(pred, 0, sortie, WIDTH);
+  afficher_chemin2(pred, 0, sortie, WIDTH);
   printf("\n");
 
   visualiser_chemin(laby, pred, sortie);
-  printlaby(laby);
+  printlaby(laby, x_sortie_laby, y_sortie_laby);
 
   return 0;
 }

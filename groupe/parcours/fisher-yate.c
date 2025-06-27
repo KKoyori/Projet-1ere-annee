@@ -289,7 +289,7 @@ void printlaby(char laby[2 * HEIGHT + 1][2 * WIDTH + 1], int x_sortie,
       } else if (laby[x][y] == '#') {
         printf("█"); // Mur
         // printf("x");
-      } else if ((x == 0 && y == 20) || (x == 1 && y == 0)) {
+      } else if ((x == 0 && y == 30) || (x == 1 && y == 0)) {
         printf("█");
       } else if (laby[x][y] == ('X')) {
         printf("X");
