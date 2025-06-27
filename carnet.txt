@@ -496,6 +496,13 @@ réponses :
 - le gobelin meurt et respawn si il nous touche et on perd une vie + stun pendant 3 tours
 - si on tue le gobelin sans qu'il nous touche, il respawn 3 tours plus tard et on gagne 2 pièces
 
+-- Maxime :
+- ajout d'une sortie aléatoire MAIS pas forcément sur les bords comme avant
+- debug de algo2 qui fonctionnait mais ne prenait pas l'arrivée dans son chemin
+- printf (qui servaient à debug) inutiles retirés
+- début de réimplémentation d'une rotation (sur une image comme la semaine d'avant) puis début d'implémentation sur une fenêtre entière
+- update sortie textuelle : c'est désormais la même que la sortie graphique
+
 # Après-midi :
 
 -- Marin : 
@@ -507,6 +514,9 @@ réponses :
 - il suit l'algo1 (pourchasse le joueur)
 - travail sur la fluidité du gobelin
 
+-- Maxime :
+- ajout d'un champignon dans le laby qui créé un debuff : une rotation s'effectue, suivie d'une rotation inverse pour  que l'écran redevienne (presque) comme avant
+- avec Marin : ajout de collision entre gobelin et joueur qui tue le joueur et envoie un game over + attaque du joueurs qui tue le gobelin (respawn du gobelin après un certain temps)
 
 --- Vendredi 27 Juin 2025 ---
 
