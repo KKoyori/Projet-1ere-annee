@@ -33,7 +33,8 @@ void ecrire_graphvizint_couple(const char *filename, arete aretes[],
   fclose(f);
 
   char cmd[128];
-  snprintf(cmd, sizeof(cmd), "dot -Tpng %s -o graph_couple.png", filename);
+  snprintf(cmd, sizeof(cmd), "dot -Tpng %s -o graph_couple.png",
+           filename); // Pour que l'exécutable donne aussi le .png
   system(cmd);
 }
 
