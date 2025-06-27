@@ -500,3 +500,8 @@ réponses :
 
 -- Marin : 
 - ajout de la boucle au labyrinthe textuel (si on sort, on retourne dans un laby et on doit faire 5 laby pour gagner)
+
+-- Lucas : 
+- ajout d'un ennemi gobelin
+- il suit l'algo1 (pourchasse le joueur)
+- travail sur la fluidité du gobelin
