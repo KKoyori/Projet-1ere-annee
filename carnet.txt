@@ -525,3 +525,10 @@ réponses :
 -- Marin : 
 - ajout des vidéos au diapo + fin du diapo
 - quelques minis modifs sur le labyrinthe textuel
+
+-- Lucas : 
+- résolutions de bugs
+- commentaires
+- réglage des animations du gobelin
+
+
